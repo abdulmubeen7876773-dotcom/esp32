@@ -1,304 +1,271 @@
 slug: esp32-neopixel-music-visualizer
-title: ESP32 NeoPixel Music Visualizer (Amplitude-Reactive)
+title: 'ESP32 NeoPixel Music Visualizer: Relative Amplitude'
 category: LED Projects
-image_alt: ESP32 NeoPixel music visualizer with LED strip reacting to audio levels
+image_alt: 'Illustrative ESP32 NeoPixel Music Visualizer: Relative Amplitude scene; not a physical wiring reference
+  or tested build'
 og_image: /assets/images/og/esp32-neopixel-music-visualizer.webp
 hero_image: /assets/images/generated/esp32-neopixel-music-visualizer.webp
 featured_image: /assets/images/generated/esp32-neopixel-music-visualizer.webp
 image: /assets/images/generated/esp32-neopixel-music-visualizer.webp
-description: Build an honest amplitude-reactive WS2812B visualizer with an INMP441 I2S microphone, external 5 V LED power,
-  and no FFT claims.
-meta_description: Build a real amplitude-reactive NeoPixel visualizer with an I2S digital microphone, external LED power,
-  and honest no-FFT scope.
+description: Read a defined INMP441 I2S interface with Arduino-ESP32 3.3.2 and drive a buffered 30-pixel amplitude
+  bar; no FFT or calibrated sound-level output.
+meta_description: Read a defined INMP441 I2S interface with Arduino-ESP32 3.3.2 and drive a buffered 30-pixel amplitude
+  bar; no FFT or calibrated sound-level output.
 source_base: esp32-neopixel-music-visualizer-legacy-import
-sensor: INMP441 BCLK
-output: LED strip power
+sensor: INMP441 reference-compatible carrier
+output: Buffered 30-pixel RGB strip
 featured: false
 date_published: '2026-06-14'
-date_modified: '2026-06-27'
+date_modified: '2026-12-03'
 quality_status: golden_tutorial
 status: needs_polish
 import_tier: 2
 import_source: batch-php
 hardware:
-  sensor_pin: GPIO14
-  output_pin: External 5 V / GND
-  sensor_name: INMP441 BCLK
-  output_name: LED strip power
+  sensor_name: INMP441 reference-compatible carrier
+  output_name: Buffered 30-pixel RGB strip
   wiring:
-  - component: INMP441 BCLK
-    pin: GPIO14
-  - component: INMP441 LRCLK
-    pin: GPIO15
-  - component: INMP441 SD
-    pin: GPIO32
-  - component: WS2812B DATA
-    pin: GPIO5
-  - component: LED strip power
-    pin: External 5 V / GND
-levels:
-  beginner:
-    level: beginner
-    overview_html: <p>An amplitude-reactive LED strip that responds to volume using I2S microphone samples. Use an external
-      regulated 5 V supply for the strip, common ground, a data resistor, a bulk capacitor, and a brightness cap.</p>
-    components:
-    - ESP32 DevKit board
-    - INMP441 I2S digital microphone
-    - WS2812B LED strip, 8-30 LEDs
-    - External regulated 5 V power supply
-    - 330 ohm data resistor
-    - 1000 uF electrolytic capacitor
-    wiring:
-    - - INMP441 BCLK
-      - GPIO14
-      - Digital microphone bit clock.
-    - - INMP441 LRCLK
-      - GPIO15
-      - Boot strap pin; keep wiring passive.
-    - - INMP441 SD
-      - GPIO32
-      - I2S data input.
-    - - WS2812B DATA
-      - GPIO5
-      - Use series resistor.
-    - - LED strip power
-      - External 5 V / GND
-      - Common ground with ESP32.
-    key_concepts:
-    - I2S carries digital audio samples from the mic. GPIO5 sends timed LED data while the strip is powered from its own 5
-      V supply.
-    - The sketch calculates RMS-like amplitude, not frequency bands. BRIGHTNESS_CAP limits current draw and is part of the
-      safety design.
-    applications: &id003
-    - Volume-reactive desk light
-    - RMS amplitude lesson
-    - LED power budgeting demo
-    troubleshooting:
-    - - No sound response
-      - Check I2S pin mapping and INMP441 L/R wiring.
-    - - LED flicker
-      - Check common ground, data resistor, and external supply.
-    - - LEDs too bright or supply hot
-      - Lower BRIGHTNESS_CAP and reduce LED count.
-    improvements: &id002
-    - Add decay smoothing.
-    - Add color themes.
-    - Add a documented approximate 3-band filter.
-    code: "// ESP32 amplitude-reactive NeoPixel visualizer with INMP441 I2S microphone\n// This is volume/RMS reactive, not\
-      \ FFT or spectrum analysis.\n#include <Adafruit_NeoPixel.h>\n#include \"driver/i2s.h\"\n\nconst int I2S_BCLK = 14;\n\
-      const int I2S_LRCLK = 15;\nconst int I2S_DATA = 32;\nconst int LED_PIN = 5;\nconst int LED_COUNT = 30;\nconst int BRIGHTNESS_CAP\
-      \ = 80;\n\nAdafruit_NeoPixel strip(LED_COUNT, LED_PIN, NEO_GRB + NEO_KHZ800);\nint32_t samples[256];\n\nvoid setupI2S()\
-      \ {\n  i2s_config_t config = {};\n  config.mode = (i2s_mode_t)(I2S_MODE_MASTER | I2S_MODE_RX);\n  config.sample_rate\
-      \ = 16000;\n  config.bits_per_sample = I2S_BITS_PER_SAMPLE_32BIT;\n  config.channel_format = I2S_CHANNEL_FMT_ONLY_LEFT;\n\
-      \  config.communication_format = I2S_COMM_FORMAT_STAND_I2S;\n  config.intr_alloc_flags = ESP_INTR_FLAG_LEVEL1;\n  config.dma_buf_count\
-      \ = 4;\n  config.dma_buf_len = 256;\n  i2s_pin_config_t pins = {I2S_BCLK, I2S_LRCLK, I2S_DATA, I2S_PIN_NO_CHANGE};\n\
-      \  i2s_driver_install(I2S_NUM_0, &config, 0, nullptr);\n  i2s_set_pin(I2S_NUM_0, &pins);\n}\n\nuint32_t wheel(byte pos)\
-      \ {\n  pos = 255 - pos;\n  if (pos < 85) return strip.Color(255 - pos * 3, 0, pos * 3);\n  if (pos < 170) {\n    pos\
-      \ -= 85;\n    return strip.Color(0, pos * 3, 255 - pos * 3);\n  }\n  pos -= 170;\n  return strip.Color(pos * 3, 255\
-      \ - pos * 3, 0);\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  setupI2S();\n  strip.begin();\n  strip.setBrightness(BRIGHTNESS_CAP);\n\
-      \  strip.clear();\n  strip.show();\n  Serial.println(\"Amplitude visualizer ready. External 5 V LED power required.\"\
-      );\n}\n\nvoid loop() {\n  size_t bytesRead = 0;\n  i2s_read(I2S_NUM_0, samples, sizeof(samples), &bytesRead, portMAX_DELAY);\n\
-      \  int count = bytesRead / sizeof(samples[0]);\n  if (count <= 0) return;\n\n  double sumSquares = 0;\n  for (int i\
-      \ = 0; i < count; i++) {\n    int32_t s = samples[i] >> 14;\n    sumSquares += (double)s * (double)s;\n  }\n  float\
-      \ rms = sqrt(sumSquares / count);\n  int lit = constrain(map((int)rms, 100, 6000, 0, LED_COUNT), 0, LED_COUNT);\n\n\
-      \  strip.clear();\n  for (int i = 0; i < lit; i++) {\n    strip.setPixelColor(i, wheel(map(i, 0, LED_COUNT - 1, 100,\
-      \ 0)));\n  }\n  strip.show();\n  Serial.println(rms);\n}\n"
-    code_filename: esp32-neopixel-music-visualizer-beginner.ino
+  - component: INMP441 SCK / WS
+    pin: GPIO14 / GPIO15
+    notes: 16 kHz frame,32-bit slots; GPIO15 strap must not be externally biased.
+  - component: INMP441 SD / L-R / CHIPEN
+    pin: GPIO32 / GND / VDD
+    notes: Left slot;100k SD pull-down; enable high per carrier schematic.
+  - component: Pixel command
+    pin: GPIO25
+    notes: Changed from oldGPIO5;10k toGND. Never wire a5 V signal to GPIO.
+  - component: AHCT125 /1OE /1Y
+    pin: GND / pin3 through330 Ω
+    notes: Pin1 low enables first gate;1Y feeds DIN. Buffer VCC14 external5 V, GND7 common.
+  - component: Unused buffer gates
+    pin: A5/9/12 GND; /OE4/10/13 +5 V
+    notes: Y6/8/11 NC; exact PDIP14 numbers only.
+  - component: Strip / buffer power
+    pin: External5 V / common GND
+    notes: 1000 µF strip input plus100 nF buffer; not board3V3.
 related_slugs:
 - esp32-rgb-led-pattern-controller
 - esp32-learning-trainer
 format: golden
-meta_title: ESP32 I2S Microphone LED Music Visualizer Tutorial
+meta_title: 'ESP32 NeoPixel Music Visualizer: Relative Amplitude | ESP32 Engine'
 project:
-  icon: VU
-  mission_title: Build an Amplitude-Reactive NeoPixel Visualizer
+  tutorial_flow: true
+  mission_title: INMP441 amplitude-reactive NeoPixel bar
   difficulty: Intermediate
-  age: Ages 12+
-  recommended_age: Ages 12+
-  estimated_time: 75-90 min
-  budget: Under 35 USD
-  adult_supervision: Adult help recommended for checking external 5 V LED power wiring.
-  classroom_use: Use it to teach RMS volume measurement, not frequency-spectrum analysis.
-  parent_prompt: Ask why LED strips need their own power supply and common ground.
-  screen_free_activity: Calculate LED current budget on paper before wiring the strip.
-  skills_practiced:
-  - I2S sampling
-  - RMS amplitude
-  - NeoPixel output
-  - External power wiring
-  learning_outcomes: &id001
-  - Wire INMP441 I2S pins.
-  - Compute an RMS-like amplitude value.
-  - Drive WS2812B LEDs from GPIO5.
-  - Explain brightness cap, resistor, capacitor, and common ground.
-  mini_experiments:
-  - Change sample window size.
-  - Map amplitude to color instead of LED count.
-  - Add a decay/fade so LEDs settle smoothly.
-  next_challenge: Add a simple approximate low/mid/high split only after documenting the filter method.
-  what_you_build: An amplitude-reactive LED strip that responds to volume using I2S microphone samples.
-  story: The page avoids old FFT and spectrum-analyzer claims. It measures volume changes and maps them to addressable LED
-    output.
-  eli12: The microphone sends sound numbers to the ESP32. Louder sound makes bigger numbers, and the ESP32 lights more LEDs.
-  parent_safety: Use an external regulated 5 V supply for the strip, common ground, a data resistor, a bulk capacitor, and
-    a brightness cap. Unplug USB and external power before rewiring.
-  learning_objectives: *id001
-  components:
-  - item: ESP32 DevKit board
-    note: Main 3.3 V logic controller.
-    link: /components/esp32-devkit.html
-  - item: INMP441 I2S digital microphone
-    note: BCLK GPIO14, LRCLK GPIO15, data GPIO32.
-  - item: WS2812B LED strip, 8-30 LEDs
-    note: External 5 V supply required above a few LEDs.
-  - item: External regulated 5 V power supply
-    note: Sized for LED count; do not use ESP32 regulator.
-  - item: 330 ohm data resistor
-    note: Series resistor on LED data line.
-  - item: 1000 uF electrolytic capacitor
-    note: Across strip 5 V/GND at input.
-  bom:
-  - part: ESP32 DevKit board
-    qty: '1'
-    estimated_cost: Varies
-    notes: Main 3.3 V logic controller.
-  - part: INMP441 I2S digital microphone
-    qty: '1'
-    estimated_cost: Varies
-    notes: BCLK GPIO14, LRCLK GPIO15, data GPIO32.
-  - part: WS2812B LED strip, 8-30 LEDs
-    qty: '1'
-    estimated_cost: Varies
-    notes: External 5 V supply required above a few LEDs.
-  - part: External regulated 5 V power supply
-    qty: '1'
-    estimated_cost: Varies
-    notes: Sized for LED count; do not use ESP32 regulator.
-  - part: 330 ohm data resistor
-    qty: '1'
-    estimated_cost: Varies
-    notes: Series resistor on LED data line.
-  - part: 1000 uF electrolytic capacitor
-    qty: '1'
-    estimated_cost: Varies
-    notes: Across strip 5 V/GND at input.
-  wiring:
-    illustration_alt: ESP32 NeoPixel Music Visualizer (Amplitude-Reactive) wiring diagram
-    summary: INMP441 uses GPIO14/GPIO15/GPIO32. WS2812B DIN uses GPIO5 through a data resistor. Strip 5 V comes from an external
-      supply with common ground.
-    steps:
-    - Unplug USB and LED power before wiring.
-    - Connect INMP441 VDD to 3.3 V, GND to GND, SCK to GPIO14, WS to GPIO15, and SD to GPIO32.
-    - Connect LED DIN to GPIO5 through a 330 ohm resistor.
-    - Connect strip 5 V to external 5 V supply positive.
-    - Connect strip GND, supply GND, and ESP32 GND together.
-    - Place a 1000 uF capacitor across strip 5 V/GND near the strip input.
-  gpio_map:
-  - signal: INMP441 BCLK
-    esp32_pin: GPIO14
-    direction: I2S clock
-    notes: Digital microphone bit clock.
-  - signal: INMP441 LRCLK
-    esp32_pin: GPIO15
-    direction: I2S word select
-    notes: Boot strap pin; keep wiring passive.
-  - signal: INMP441 SD
-    esp32_pin: GPIO32
-    direction: Input
-    notes: I2S data input.
-  - signal: WS2812B DATA
-    esp32_pin: GPIO5
-    direction: Output
-    notes: Use series resistor.
-  - signal: LED strip power
-    esp32_pin: External 5 V / GND
-    direction: Power
-    notes: Common ground with ESP32.
-  circuit_explanation: I2S carries digital audio samples from the mic. GPIO5 sends timed LED data while the strip is powered
-    from its own 5 V supply.
-  engineering_explanation: The sketch calculates RMS-like amplitude, not frequency bands. BRIGHTNESS_CAP limits current draw
-    and is part of the safety design.
-  libraries:
-  - name: Adafruit NeoPixel
-    note: Install from Arduino Library Manager.
-  - name: driver/i2s.h
-    note: Bundled with Arduino ESP32 core.
+  icon: Build
+  estimated_time: Setup time varies
+  budget: Parts cost varies
+  what_you_build: Read left-channel INMP441 PCM samples and map block RMS amplitude to a colored 30-pixel bar. This
+    is a relative amplitude display, not FFT, a frequency spectrum or a calibrated sound-level meter. No music response
+    or microphone operation has been physically verified here.
+  assumptions: 'Classic ESP32-WROOM-32/32E DevKit with the listed GPIOs exposed and unused; Arduino IDE 2.x, Arduino-ESP32
+    3.3.2 review baseline (not a latest-release claim), Serial Monitor 115200 baud. Other ESP32 families need their
+    own pin map. Use an INMP441 carrier whose schematic implements the TDK reference circuit: VDD1.8–3.3 V, CHIPEN
+    high, all GND pins returned, and labelled SCK/WS/SD/L-R. It must allow the 3.3 V wiring below; an unidentified
+    board is not automatically compatible. Bare LGA chip pin numbers are not a breadboard layout. Use a documented
+    5 V RGB WS2812B/NeoPixel strip, GRB/800 kHz, exactly30 pixels, not RGBW/12 V. Install Adafruit NeoPixel 1.12.3.
+    Documentation/API and source review, not a compiled or physically tested build. Hero artwork is illustrative,
+    not a wiring diagram or a recorded result. Use the logical diagram, terminal labels and exact part documentation.'
   code:
     filename: esp32-neopixel-music-visualizer.ino
-    content: "// ESP32 amplitude-reactive NeoPixel visualizer with INMP441 I2S microphone\n// This is volume/RMS reactive,\
-      \ not FFT or spectrum analysis.\n#include <Adafruit_NeoPixel.h>\n#include \"driver/i2s.h\"\n\nconst int I2S_BCLK = 14;\n\
-      const int I2S_LRCLK = 15;\nconst int I2S_DATA = 32;\nconst int LED_PIN = 5;\nconst int LED_COUNT = 30;\nconst int BRIGHTNESS_CAP\
-      \ = 80;\n\nAdafruit_NeoPixel strip(LED_COUNT, LED_PIN, NEO_GRB + NEO_KHZ800);\nint32_t samples[256];\n\nvoid setupI2S()\
-      \ {\n  i2s_config_t config = {};\n  config.mode = (i2s_mode_t)(I2S_MODE_MASTER | I2S_MODE_RX);\n  config.sample_rate\
-      \ = 16000;\n  config.bits_per_sample = I2S_BITS_PER_SAMPLE_32BIT;\n  config.channel_format = I2S_CHANNEL_FMT_ONLY_LEFT;\n\
-      \  config.communication_format = I2S_COMM_FORMAT_STAND_I2S;\n  config.intr_alloc_flags = ESP_INTR_FLAG_LEVEL1;\n  config.dma_buf_count\
-      \ = 4;\n  config.dma_buf_len = 256;\n  i2s_pin_config_t pins = {I2S_BCLK, I2S_LRCLK, I2S_DATA, I2S_PIN_NO_CHANGE};\n\
-      \  i2s_driver_install(I2S_NUM_0, &config, 0, nullptr);\n  i2s_set_pin(I2S_NUM_0, &pins);\n}\n\nuint32_t wheel(byte pos)\
-      \ {\n  pos = 255 - pos;\n  if (pos < 85) return strip.Color(255 - pos * 3, 0, pos * 3);\n  if (pos < 170) {\n    pos\
-      \ -= 85;\n    return strip.Color(0, pos * 3, 255 - pos * 3);\n  }\n  pos -= 170;\n  return strip.Color(pos * 3, 255\
-      \ - pos * 3, 0);\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  setupI2S();\n  strip.begin();\n  strip.setBrightness(BRIGHTNESS_CAP);\n\
-      \  strip.clear();\n  strip.show();\n  Serial.println(\"Amplitude visualizer ready. External 5 V LED power required.\"\
-      );\n}\n\nvoid loop() {\n  size_t bytesRead = 0;\n  i2s_read(I2S_NUM_0, samples, sizeof(samples), &bytesRead, portMAX_DELAY);\n\
-      \  int count = bytesRead / sizeof(samples[0]);\n  if (count <= 0) return;\n\n  double sumSquares = 0;\n  for (int i\
-      \ = 0; i < count; i++) {\n    int32_t s = samples[i] >> 14;\n    sumSquares += (double)s * (double)s;\n  }\n  float\
-      \ rms = sqrt(sumSquares / count);\n  int lit = constrain(map((int)rms, 100, 6000, 0, LED_COUNT), 0, LED_COUNT);\n\n\
-      \  strip.clear();\n  for (int i = 0; i < lit; i++) {\n    strip.setPixelColor(i, wheel(map(i, 0, LED_COUNT - 1, 100,\
-      \ 0)));\n  }\n  strip.show();\n  Serial.println(rms);\n}\n"
-  code_explanation: I2S reads 256 samples, computes RMS amplitude, maps it to lit LED count, and writes a capped-brightness
-    NeoPixel bar.
-  expected_output: Claps or music increase the number of lit LEDs. Silence settles toward a low or blank state.
-  common_mistakes:
-  - text: Claiming FFT or spectrum analysis.
-  - text: Powering the strip from ESP32 3.3 V.
-  - text: Forgetting common ground.
-  - text: Skipping the data resistor or bulk capacitor.
-  troubleshooting:
-  - problem: No sound response
-    fix: Check I2S pin mapping and INMP441 L/R wiring.
-  - problem: LED flicker
-    fix: Check common ground, data resistor, and external supply.
-  - problem: LEDs too bright or supply hot
-    fix: Lower BRIGHTNESS_CAP and reduce LED count.
-  testing_checklist:
-  - Test strip with brightness cap before audio.
-  - Clap near the mic and observe response.
-  - Check silence does not flicker randomly.
-  engineer_tips:
-  - Start with fewer LEDs.
-  - Keep audio and LED power wires tidy.
-  - Use RMS values only as relative volume.
-  upgrade_ideas: *id002
-  real_world_applications: *id003
-  related_guides:
-  - title: PWM Fundamentals
-    href: /guides/pwm-fundamentals.html
-    description: Review duty cycle, LED dimming, and output timing.
-  - title: Button LED Control
-    href: /guides/button-led-control.html
-    description: Practice button-controlled outputs.
+    content: "#include <Arduino.h>\n#include <Adafruit_NeoPixel.h>\n#include <driver/i2s.h>\n#include <math.h>\n\
+      // Classic ESP32-WROOM; Arduino-ESP32 3.3.2 / IDF 5.5.1 legacy I2S.\n// Adafruit NeoPixel 1.12.3. Do not mix\
+      \ legacy and new I2S drivers.\nconstexpr int I2S_BCLK = 14, I2S_LRCLK = 15, I2S_DATA = 32;\nconstexpr uint8_t\
+      \ LED_PIN = 25; // Changed from old GPIO5; match the new diagram.\nconstexpr uint16_t LED_COUNT = 30;\nconstexpr\
+      \ uint8_t BRIGHTNESS_CAP = 80;\nconstexpr float DISPLAY_FLOOR = 6400, DISPLAY_TOP = 384000; // Tune raw PCM,\
+      \ not dB.\nAdafruit_NeoPixel strip(LED_COUNT, LED_PIN, NEO_GRB + NEO_KHZ800);\nint32_t samples[256];\nbool\
+      \ ready = false, driverInstalled = false;\n\nvoid fail(const char* operation, esp_err_t error) {\n  ready\
+      \ = false;\n  if (strip.getPixels()) { strip.clear(); strip.show(); }\n  if (driverInstalled) {\n    esp_err_t\
+      \ cleanup = i2s_driver_uninstall(I2S_NUM_0);\n    driverInstalled = false;\n    if (cleanup != ESP_OK) Serial.printf(\"\
+      I2S cleanup error: %d\\n\", int(cleanup));\n  }\n  Serial.printf(\"%s failed (%d). LEDs commanded dark; fix\
+      \ wiring/configuration then reset.\\n\",\n                operation, int(error));\n}\nbool setupI2S() {\n\
+      \  i2s_config_t config = {};\n  config.mode = i2s_mode_t(I2S_MODE_MASTER | I2S_MODE_RX);\n  config.sample_rate\
+      \ = 16000;\n  config.bits_per_sample = I2S_BITS_PER_SAMPLE_32BIT;\n  config.bits_per_chan = I2S_BITS_PER_CHAN_32BIT;\n\
+      \  config.channel_format = I2S_CHANNEL_FMT_ONLY_LEFT; // INMP441 L/R tied to GND.\n  config.communication_format\
+      \ = I2S_COMM_FORMAT_STAND_I2S;\n  config.intr_alloc_flags = ESP_INTR_FLAG_LEVEL1;\n  config.dma_buf_count\
+      \ = 4;\n  config.dma_buf_len = 256;\n  i2s_pin_config_t pins = {};\n  pins.mck_io_num = I2S_PIN_NO_CHANGE;\n\
+      \  pins.bck_io_num = I2S_BCLK;\n  pins.ws_io_num = I2S_LRCLK;\n  pins.data_out_num = I2S_PIN_NO_CHANGE;\n\
+      \  pins.data_in_num = I2S_DATA;\n  esp_err_t result = i2s_driver_install(I2S_NUM_0, &config, 0, nullptr);\n\
+      \  if (result != ESP_OK) { fail(\"i2s_driver_install\", result); return false; }\n  driverInstalled = true;\n\
+      \  result = i2s_set_pin(I2S_NUM_0, &pins);\n  if (result != ESP_OK) { fail(\"i2s_set_pin\", result); return\
+      \ false; }\n  return true;\n}\nuint32_t wheel(uint8_t pos) {\n  pos = 255 - pos;\n  if (pos < 85) return strip.Color(255\
+      \ - pos * 3, 0, pos * 3);\n  if (pos < 170) { pos -= 85; return strip.Color(0, pos * 3, 255 - pos * 3); }\n\
+      \  pos -= 170; return strip.Color(pos * 3, 255 - pos * 3, 0);\n}\nvoid setup() {\n  Serial.begin(115200);\n\
+      \  pinMode(LED_PIN, OUTPUT); digitalWrite(LED_PIN, LOW);\n  if (!strip.getPixels()) { Serial.println(\"Pixel\
+      \ allocation failed; stop and reset\"); return; }\n  strip.begin(); strip.setBrightness(BRIGHTNESS_CAP); strip.clear();\
+      \ strip.show();\n  ready = setupI2S();\n  if (!ready) return;\n  delay(300); // Allow > 2^18 BCLK startup\
+      \ cycles at 16 kHz * 64 clocks/frame.\n  Serial.println(\"Reading left-slot PCM. RMS is relative amplitude,\
+      \ not sound pressure or spectrum.\");\n}\nint32_t pcm24(int32_t word) {\n  // Discard padding with an unsigned\
+      \ shift, then explicitly sign-extend 24 bits.\n  uint32_t value = uint32_t(word) >> 8;\n  return (value &\
+      \ 0x00800000UL) ? int32_t(value) - 0x01000000L : int32_t(value);\n}\nvoid loop() {\n  if (!ready) { delay(20);\
+      \ return; }\n  size_t bytesRead = 0;\n  esp_err_t result = i2s_read(I2S_NUM_0, samples, sizeof(samples), &bytesRead,\
+      \ pdMS_TO_TICKS(100));\n  if (result != ESP_OK || bytesRead != sizeof(samples)) {\n    fail(\"i2s_read/full\
+      \ block\", result == ESP_OK ? ESP_ERR_TIMEOUT : result); return;\n  }\n  constexpr size_t count = sizeof(samples)\
+      \ / sizeof(samples[0]);\n  // 24-bit two's-complement PCM occupies the high 24 bits of each 32-bit word.\n\
+      \  // Low 8 padding bits do not contribute, including for negative PCM values.\n  double mean = 0;\n  for\
+      \ (size_t i = 0; i < count; ++i) mean += pcm24(samples[i]);\n  mean /= count;\n  double sumSquares = 0;\n\
+      \  for (size_t i = 0; i < count; ++i) {\n    double centered = (pcm24(samples[i])) - mean;\n    sumSquares\
+      \ += centered * centered;\n  }\n  float rms = sqrt(sumSquares / count);\n  if (!isfinite(rms)) { fail(\"RMS\"\
+      , ESP_ERR_INVALID_STATE); return; }\n  float fraction = (rms - DISPLAY_FLOOR) / (DISPLAY_TOP - DISPLAY_FLOOR);\n\
+      \  fraction = constrain(fraction, 0.0f, 1.0f);\n  int lit = int(fraction * LED_COUNT);\n  strip.clear();\n\
+      \  for (int i = 0; i < lit; ++i)\n    strip.setPixelColor(i, wheel(uint8_t(map(i, 0, LED_COUNT - 1, 100, 0))));\n\
+      \  strip.show();\n  static uint32_t lastPrint = 0;\n  if (millis() - lastPrint >= 250) {\n    lastPrint =\
+      \ millis(); Serial.printf(\"relative_pcm_rms=%.1f | lit=%d\\n\", rms, lit);\n  }\n}\n"
   related_projects:
-  - title: ESP32 RGB LED Pattern Controller
+  - title: RGB LED pattern controller
     href: /projects/esp32-rgb-led-pattern-controller.html
-    description: Compare addressable strips with single-LED PWM patterns.
-  - title: ESP32 LED Matrix Display
-    href: /projects/esp32-led-matrix-display.html
-    description: Explore another Golden LED output project.
-  faqs:
-  - question: Is this a spectrum analyzer?
-    answer: No. It reacts to amplitude/volume only.
-  - question: Why external LED power?
-    answer: WS2812B strips can draw more current than the ESP32 regulator can supply.
-  - question: Is the microphone decibel accurate?
-    answer: No. The values are relative for visual effects.
-  complete:
-    summary: "Before treating this example as working on your hardware, compare the observed behavior with Expected Output and complete the checks on this page. If results differ, use Troubleshooting. Reading this tutorial does not establish successful compilation or hardware operation."
-    skills:
-    - I2S sampling
-    - RMS amplitude
-    - NeoPixel output
+    description: Compare a single resistor-limited RGB LED with addressable pixels.
+  upgrade_ideas: []
+  safety_badge: Supervised low-voltage bench demonstration
+  parent_safety: Disconnect USB and external power before wiring. Strip power never comes from GPIO/3V3 or through
+    a solderless breadboard. Use suitable supply wiring/connectors and source protection. Both supply grounds join,
+    not the positive rails. Connect grounds first, apply external5 V before USB, and remove USB before external
+    power so data does not drive an unpowered buffer/strip. Commanded dark is not supply isolation.
+  components:
+  - item: Classic ESP32-WROOM DevKit and USB data cable
+    note: Free GPIO14/15/32 for I2S, GPIO25 for LED data.
+    link: /components/esp32-devkit.html
+  - item: Schematic-verified INMP441 reference-compatible carrier
+    note: Not analog INMP401 or PDM mic. Verify CHIPEN tied high; L/R low selects left slot. 100 nF VDD bypass and
+      100 kΩ SD-to-GND.
+  - item: Documented 5 V RGB WS2812B/NeoPixel strip, 30 pixels
+    note: GRB/800 kHz. Worst-case budgeting uses60 mA per pixel, not a measurement or promise for every variant.
+    link: /components/ws2812b-rgb-led-strip.html
+  - item: TI SN74AHCT125N PDIP14 level buffer, 100 nF bypass
+    note: TTL input threshold accepts3.3 V logic with4.5–5.5 V supply. Not a plain74HC125 at5 V.
+  - item: 330 Ω data resistor and 10 kΩ buffer-input pull-down
+    note: Resistor between buffer output and first DIN; pull-down at 1A/GPIO25.
+  - item: Regulated 5 V supply rated at least3 A, suitable fused leads/connectors
+    note: 30×60 mA=1.8 A conservative pixel budget plus buffer; brightness cap is not a fuse/current regulator.
+      Verify actual strip supply limits.
+  - item: 1000 µF ≥10 V capacitor
+    note: Across strip input5 V/GND, correct polarity. Keep high-current paths off the breadboard.
+  wiring:
+    full_size_link: true
+    illustration_alt: Logical INMP441 SCK14 WS15 SD32 L/R ground and CHIPEN high; GPIO25 through SN74AHCT125N TTL
+      buffer and 330 ohms to 30 RGB pixels; external5 V and common ground, not a physical module layout
+    summary: 'Mic: VDD3V3, GND common, CHIPEN high, L/R GND, SCK14/WS15/SD32. LED data moved from oldGPIO5 to GPIO25:
+      AHCT125 pin2 input, pin3 through330 Ω to DIN; pin1 OE low. Buffer/strip use external5 V and common GND.'
+    steps:
+    - Disconnect both supplies. Confirm the INMP441 carrier schematic and actual terminal labels; verify VDD and
+      signal limits before use. Do not assume the hero artwork identifies a module.
+    - Mic VDD → compatible board3V3 rail (verify it stays within the microphone recommended supply range); GND →
+      board GND; CHIPEN → VDD, directly or via verified carrier connection; L/R → GND. Fit100 nF VDD-to-GND near
+      the mic and100 kΩ SD-to-GND.
+    - 'Mic SCK → GPIO14; WS → GPIO15; SD → GPIO32. GPIO15 is a classic ESP32 strapping pin: the mic WS must be an
+      input with no carrier pull that changes reset strapping. If that cannot be verified, do not use this carrier
+      with this pin map.'
+    - 'TI SN74AHCT125N: pin14 → external5 V, pin7 → common GND,100 nF between14/7. Pin1 (/1OE) → GND; pin2 (1A)
+      → GPIO25 with10k toGND; pin3 (1Y) →330 Ω → first-pixel DIN. Follow the PDIP14 datasheet, not another package.'
+    - Unused buffer inputs5/9/12 → GND; unused /OE4/10/13 → external5 V; outputs6/8/11 unconnected. Do not float
+      CMOS inputs.
+    - Strip +5 V → external supply via suitable protected wiring; strip GND → supply negative and board/buffer ground.
+      Fit1000 µF ≥10 V across strip input; observe polarity. No external5 V-to-USB positive connection.
+    - Recheck unpowered wiring and grounds, apply external5 V thenUSB, upload the pinned example. Keep the microphone
+      powered whenever clocks are driven; removeUSB before switching external power off.
+  gpio_map:
+  - signal: INMP441 SCK / WS
+    esp32_pin: GPIO14 / GPIO15
+    direction: I2S clock outputs
+    notes: 16 kHz frame,32-bit slots; GPIO15 strap must not be externally biased.
+  - signal: INMP441 SD / L-R / CHIPEN
+    esp32_pin: GPIO32 / GND / VDD
+    direction: Data input / mode
+    notes: Left slot;100k SD pull-down; enable high per carrier schematic.
+  - signal: Pixel command
+    esp32_pin: GPIO25
+    direction: Output to buffer 1A pin2
+    notes: Changed from oldGPIO5;10k toGND. Never wire a5 V signal to GPIO.
+  - signal: AHCT125 /1OE /1Y
+    esp32_pin: GND / pin3 through330 Ω
+    direction: Buffer control / output
+    notes: Pin1 low enables first gate;1Y feeds DIN. Buffer VCC14 external5 V, GND7 common.
+  - signal: Unused buffer gates
+    esp32_pin: A5/9/12 GND; /OE4/10/13 +5 V
+    direction: Defined inputs
+    notes: Y6/8/11 NC; exact PDIP14 numbers only.
+  - signal: Strip / buffer power
+    esp32_pin: External5 V / common GND
+    direction: Load power
+    notes: 1000 µF strip input plus100 nF buffer; not board3V3.
+  libraries:
+  - name: Adafruit NeoPixel 1.12.3
+    note: Install exact Library Manager version; Adafruit_NeoPixel.h, NEO_GRB + NEO_KHZ800.
+  - name: Arduino-ESP32 3.3.2 / ESP-IDF5.5.1 legacy I2S
+    note: driver/i2s.h is included with core. This sketch uses only the legacy driver; do not mix with the new I2S
+      API.
+  configuration: L/R must be LOW for ONLY_LEFT. The pinned driver generates two32-bit wire slots per16 kHz frame
+    (1.024 MHz BCLK) and returns selected-slot32-bit words. Microphone24-bit signed PCM occupies their high24 bits.
+    LED_COUNT30 and GPIO25 must match wiring. DISPLAY_FLOOR6400/TOP384000 are illustrative PCM scaling settings
+    to tune after inspecting raw RMS; no dB calibration. Keep BRIGHTNESS_CAP80 but size wiring/supply for worst
+    case independently.
+  behavior:
+  - condition: Startup
+    result: Pixel allocation checked; command strip dark, install/configure I2S and allow300 ms microphone startup.
+      No automatic full-brightness test.
+  - condition: Install/pin/read failure or incomplete100 ms read
+    result: Command LEDs dark, uninstall owned I2S driver, report error and stop until reset; no invented samples.
+  - condition: Valid256-word block
+    result: Convert high24 bits, subtract block mean, calculate RMS and display a relative colored bar; Serial report
+      about4 times/second.
+  - condition: Silence, disconnected or incorrect mic
+    result: API success alone cannot distinguish a quiet signal from some disconnected/stuck lines. Zero/odd RMS
+      is not proof of a working microphone; inspect wiring/slot configuration.
+  - condition: Pixel transport limitation
+    result: NeoPixel show() returns void; internal RMT errors may only appear in core logs. A dark command is not
+      confirmation that pixels received it, and software does not isolate strip power.
+  code_explanation: Explicit i2s_pin_config_t fields prevent the old positional initializer from assigning BCLK
+    to the MCLK field. Installation and pin calls must return ESP_OK, and each read must return one full aligned256-word
+    block. An unsigned shift discards the low8 padding bits and explicit subtraction sign-extends the high24-bit
+    PCM; block-mean subtraction removes DC before RMS. The bar uses the same colored amplitude behavior rather than
+    adding frequency effects. Neither display thresholds nor brightness values measure loudness, electrical current
+    or musical frequency.
+  expected_output: After successful API setup Serial prints relative_pcm_rms and a lit count from0 to30. On a suitable
+    real setup, changes in microphone amplitude are expected to change bar length. On a driver/read failure the
+    sketch commands dark and prints an error. No measured RMS, sound-pressure accuracy, frame-rate, compilation
+    or music-response result is provided.
+  troubleshooting:
+  - problem: I2S setup/read error
+    fix: Check classic board selection, core3.3.2, no other I2S owner, all five pin fields and mic power. Reset
+      after correcting unpowered wiring; never fabricate buffer data.
+  - problem: Always zero or saturated bar
+    fix: Check INMP441 identity, enabled carrier, L/R grounded,100k SD resistor, clock/data labels and24-bit framing.
+      A constant value is not successful microphone validation. Tune only display scaling after meaningful readings
+      exist.
+  - problem: Strip flicker, resets or wrong colors
+    fix: Check external supply/current paths/common ground, AHCT rather thanHC buffer, gate wiring, DIN direction,
+      GRB RGB variant and capacitor polarity. Do not solve voltage-threshold errors with software brightness alone.
+  testing_checklist:
+  - Verify microphone identity/carrier enable/strapping and exact buffer package while unpowered.
+  - Check startup dark, setup/read failure messages and actual source-matched Copy text separately from hardware
+    tests.
+  - On real hardware later, record declared supply, pixel variant, RMS responses and current observations; do not
+    claim this implementation has done so.
+  engineering_explanation: At16 kHz and64 wire clocks/frame the expected BCLK is1.024 MHz;2^18 startup clocks take256
+    ms, hence300 ms settling. TI AHCT input VIH is2.0 V minimum at4.5–5.5 V supply, giving a documented3.3 V logic
+    path to5 V pixels. A330 Ω series resistor limits edge ringing but is not a level shifter. Conservative30×60
+    mA=1.8 A pixel power budgeting plus margin motivates a≥3 A supply; actual variant/current differs. A software
+    cap is not overcurrent protection. Use appropriately rated source protection and wiring, and never route the
+    strip current through a breadboard.
+  related_guides:
+  - title: PWM versus digital effects
+    href: /guides/esp32-pwm.html
+    description: Addressable pixel commands differ from a GPIO PWM waveform.
+  references:
+  - title: TDK INMP441 datasheet DS-INMP441-00 Rev1.1
+    href: https://product.tdk.cn/system/files/dam/doc/product/sw_piezo/mic/mems-mic/data_sheet/inmp441.pdf
+  - title: ESP-IDF5.5.1 legacy I2S types
+    href: https://github.com/espressif/esp-idf/blob/v5.5.1/components/driver/deprecated/driver/i2s_types_legacy.h
+  - title: ESP-IDF5.5.1 legacy clock/slot implementation
+    href: https://github.com/espressif/esp-idf/blob/v5.5.1/components/driver/deprecated/i2s_legacy.c
+  - title: Adafruit NeoPixel1.12.3 source
+    href: https://github.com/adafruit/Adafruit_NeoPixel/tree/1.12.3
+  - title: NeoPixel power and logic-level guidance
+    href: https://learn.adafruit.com/adafruit-neopixel-uberguide/logic-level
+  - title: TI SN74AHCT125 RevR pin/electrical data
+    href: https://www.ti.com/lit/ds/symlink/sn74ahct125.pdf
 keywords:
+- INMP441 reference-compatible carrier
 - ESP32
-- ESP32 NeoPixel Music Visualizer (Amplitude-Reactive)
-- INMP441 BCLK
-- LED strip power
-- Arduino tutorial
+- low-voltage bench
+- Arduino-ESP32 3.3.2

@@ -1,568 +1,230 @@
 slug: esp32-water-leak-detector
-title: ESP32 Water Leak Detector
+title: 'ESP32 Water-Contact Demo: Raw ADC and Driven Buzzer'
 category: Home Automation
-image_alt: ESP32 water leak detector with water sensor strip, buzzer, and alert indicator
+image_alt: 'Illustrative ESP32 Water-Contact Demo: Raw ADC and Driven Buzzer scene; not a physical wiring reference
+  or tested build'
 og_image: /assets/images/og/esp32-water-leak-detector.webp
 hero_image: /assets/images/generated/esp32-water-leak-detector.webp
 featured_image: /assets/images/generated/esp32-water-leak-detector.webp
 image: /assets/images/generated/esp32-water-leak-detector.webp
-description: Build an ESP32 water leak detector with a resistive water sensor strip on GPIO34/GPIO35, a buzzer on
-  GPIO25, red/green LEDs on GPIO26/GPIO27, wet/dry calibration, and corrosion-aware placement.
-meta_description: Build an ESP32 water leak detector with resistive water sensor AOUT GPIO34, DOUT GPIO35, buzzer
-  GPIO25, wet/dry threshold code, calibration, and placement tips.
+description: Read a defined low-voltage passive contact circuit and switch an active piezo through an NPN driver;
+  low conduction can mean dry or disconnected.
+meta_description: Read a defined low-voltage passive contact circuit and switch an active piezo through an NPN driver;
+  low conduction can mean dry or disconnected.
 source_base: esp32-water-leak-detector-legacy-import
-sensor: Water sensor AOUT
-output: Water sensor DOUT
+sensor: Passive water-contact divider
+output: NPN-driven active piezo and LEDs
 featured: false
 date_published: '2026-06-14'
-date_modified: '2026-08-22'
+date_modified: '2026-12-03'
 quality_status: golden_tutorial
 status: published
 import_tier: 3
 import_source: batch-php
 hardware:
-  sensor_pin: GPIO 34
-  output_pin: GPIO 35
-  sensor_name: Water sensor AOUT
-  output_name: Water sensor DOUT
+  sensor_name: Passive water-contact divider
+  output_name: NPN-driven active piezo and LEDs
   wiring:
-  - component: Water sensor AOUT
-    pin: GPIO 34
-  - component: Water sensor DOUT
-    pin: GPIO 35
-  - component: Water sensor VCC
-    pin: 3.3 V
-  - component: Water sensor GND
-    pin: GND
-  - component: Buzzer +
-    pin: GPIO 25
-  - component: Red LED anode
-    pin: GPIO 26
-  - component: Green LED anode
-    pin: GPIO 27
-levels:
-  beginner:
-    level: beginner
-    overview_html: <p>In this beginner project you will connect a resistive water sensor strip to the ESP32 ADC.
-      When the sensor strip is wet, resistance drops and the analog voltage rises above a threshold. A buzzer sounds
-      and a red LED turns on. The Serial Monitor prints the raw ADC value every second so you can calibrate the
-      wet and dry thresholds. The sensor is tested by dripping a few drops of water onto the copper tracks.</p>
-    components:
-    - 1× ESP32 DevKit V1
-    - 1× Resistive water sensor strip — Parallel copper trace strip; inexpensive module
-    - 1× Active buzzer 5 V
-    - 1× Red LED and 220 ohm resistor — Leak indicator
-    - 1× Green LED and 220 ohm resistor — Normal status indicator
-    - 1× Breadboard and jumper wires
-    wiring:
-    - - Water sensor AOUT
-      - GPIO 34
-      - Analog signal; higher voltage = wetter
-    - - Water sensor DOUT
-      - GPIO 35
-      - Digital threshold from onboard comparator
-    - - Water sensor VCC
-      - 3.3 V
-      - Power sensor only when reading to reduce electrolytic corrosion
-    - - Water sensor GND
-      - GND
-      - ''
-    - - Buzzer +
-      - GPIO 25
-      - ''
-    - - Red LED anode
-      - GPIO 26
-      - ''
-    - - Green LED anode
-      - GPIO 27
-      - ''
-    how:
-    - 'Resistive Moisture Detection: The sensor strip has two interleaved copper tracks. In dry air, resistance
-      between tracks is very high (megaohms). Water bridging the tracks reduces resistance dramatically. The sensor
-      module uses a voltage divider: lower track resistance means higher voltage at the AOUT pin.'
-    - 'Dual-Output Detection: Like the MQ-2 smoke sensor, the moisture module provides both an analog output (AOUT:
-      proportional to wetness) and a digital output (DOUT: LOW/HIGH based on onboard potentiometer threshold). Both
-      are checked for redundancy.'
-    - 'Corrosion Minimisation: Powering the sensor continuously causes electrolysis that corrodes the copper tracks
-      within weeks. Best practice is to power the sensor only when reading: connect VCC to a GPIO output, set HIGH
-      before analogRead(), read, then set LOW. For hourly checks, this reduces sensor energisation time by 99.9
-      percent.'
-    - 'Calibration from Serial Monitor: Run the sketch with the sensor dry and note the ADC value (typically 0-200).
-      Then wet the sensor with a few drops and note the wet value (typically 2000-4095 depending on water conductivity).
-      Set WET_THRESHOLD halfway between the two values.'
-    apps:
-    - Under-sink water leak detector for kitchen and bathroom
-    - Washing machine overflow alert
-    - Aquarium overflow detection sensor
-    - Basement flooding early warning system
-    troubleshooting:
-    - - Sensor reads wet with no water present
-      - Humidity can cause the sensor to read slightly elevated. Place the sensor indoors, away from direct steam
-        or condensation. Increase WET_THRESHOLD slightly above the maximum dry reading observed over 24 hours in
-        the installed location.
-    - - Copper tracks corroded within weeks
-      - 'Implement powered-only-when-reading: add a GPIO-controlled power switch. Read once per minute, powering
-        the sensor only for 100 ms each time. This reduces corrosion by several orders of magnitude.'
-    - - ADC reads zero regardless of wetness
-      - Check that the sensor VCC is connected and the AOUT wire is connected to GPIO 34 (input-only ADC pin). Verify
-        with a multimeter that the AOUT voltage changes when the sensor is wet.
-    upgrades: &id001
-    - Add Wi-Fi and send a push notification when leak is detected
-    - Add multiple sensors on different GPIO ADC pins for multi-zone detection
-    - Add a solenoid valve relay to cut main water supply automatically
-    - Add an OLED showing which zone is wet and for how long
-    code: "// ESP32 Water Leak Detector - Beginner\n// Resistive moisture sensor; buzzer + LED alert\n\nconst int\
-      \ SENSOR_AOUT = 34;\nconst int SENSOR_DOUT = 35;\nconst int BUZZER  = 25;\nconst int LED_RED = 26;\nconst\
-      \ int LED_GRN = 27;\n\nconst int WET_THRESHOLD = 2000; // tune from Serial output; 0-4095\n\nvoid setup()\
-      \ {\n  Serial.begin(115200);\n  analogReadResolution(12);\n  pinMode(SENSOR_DOUT, INPUT);\n  pinMode(BUZZER,\
-      \  OUTPUT);\n  pinMode(LED_RED, OUTPUT);\n  pinMode(LED_GRN, OUTPUT);\n}\n\nvoid loop() {\n  int raw = analogRead(SENSOR_AOUT);\n\
-      \  bool wet = (raw > WET_THRESHOLD) || (digitalRead(SENSOR_DOUT) == HIGH);\n\n  Serial.printf(\"Sensor: %d\
-      \  Status: %sn\", raw, wet ? \"WET!\" : \"dry\");\n\n  if (wet) {\n    digitalWrite(LED_RED, HIGH);\n    digitalWrite(LED_GRN,\
-      \ LOW);\n    digitalWrite(BUZZER,  HIGH);\n  } else {\n    digitalWrite(LED_RED, LOW);\n    digitalWrite(LED_GRN,\
-      \ HIGH);\n    digitalWrite(BUZZER,  LOW);\n  }\n  delay(1000);\n}"
-    code_filename: esp32-water-leak-beginner.ino
-  intermediate:
-    level: intermediate
-    overview_html: <p>The intermediate build monitors three sensor zones (under kitchen sink, bathroom, and washing
-      machine) using three moisture sensors. An OLED displays the current status of each zone. When any zone detects
-      a leak, a Telegram notification is sent immediately with the zone name. NVS logs every leak event with an
-      NTP timestamp. A manual reset button acknowledges the alert and silences the buzzer while keeping the LED
-      on until the sensor is dry.</p>
-    components:
-    - 1× ESP32 DevKit V1
-    - 3× Resistive water sensor strip — One per zone
-    - 1× SSD1306 OLED 128x64 I2C
-    - 1× Active buzzer
-    - 1× Tactile reset button — Acknowledge and silence buzzer
-    - 1× Wi-Fi router — Telegram notifications
-    wiring:
-    - - Zone 1 AOUT (kitchen)
-      - GPIO 34
-      - ''
-    - - Zone 2 AOUT (bathroom)
-      - GPIO 35
-      - ''
-    - - Zone 3 AOUT (washing machine)
-      - GPIO 36
-      - ''
-    - - OLED SDA/SCL
-      - GPIO 21/22
-      - ''
-    - - Buzzer
-      - GPIO 25
-      - ''
-    - - Reset button
-      - GPIO 0 to GND
-      - INPUT_PULLUP; active LOW
-    how:
-    - 'Rising-Edge Leak Detection: The wasWet[] array tracks the previous state of each zone. A Telegram alert and
-      NVS log entry are only created on the rising edge (was dry, now wet) rather than on every 2-second loop iteration.
-      This prevents flooding Telegram with repeated messages while a puddle persists.'
-    - 'Manual Buzzer Acknowledgement: The reset button sets buzzerAck=true, silencing the buzzer immediately. The
-      LED and OLED alert remain active until the sensor reads dry again. This is the standard fire alarm model:
-      acknowledge to silence audible alert but maintain visual alert until the hazard is resolved.'
-    - 'NVS Leak Event Log: Each new leak event is appended to NVS as a Unix timestamp combined with zone name. The
-      log persists across power cuts and can be read back and formatted as a history report via Serial or a web
-      endpoint.'
-    - 'Telegram HTTPS Request: sendTelegram() uses WiFiClientSecure with setInsecure() to skip certificate verification
-      for simplicity. The HTTP POST body uses application/x-www-form-urlencoded encoding with chat_id and text fields.
-      Telegram delivers the message to the specified chat within 1-3 seconds.'
-    apps:
-    - Whole-home leak detection network with zone-specific alerts
-    - Rental property remote monitoring for water damage prevention
-    - Holiday home protection system with instant Telegram notification
-    - Commercial kitchen under-sink monitoring for compliance logging
-    troubleshooting:
-    - - Telegram message arrives but with wrong zone name
-      - 'Verify ZONE_NAMES[] index matches SENSORS[] index. The array position must correspond: SENSORS[0] is the
-        kitchen sensor, ZONE_NAMES[0] must be "Kitchen". Swap array entries if zones are misidentified.'
-    - - Multiple Telegram messages sent for one leak event
-      - 'The rising-edge detection (if wet && !wasWet[i]) should prevent duplicate messages. If duplicates occur,
-        add a per-zone cooldown: record the last alert timestamp and skip if less than 60 seconds have passed since
-        the previous alert.'
-    - - Button press does not silence buzzer
-      - With INPUT_PULLUP, the button reads HIGH when open and LOW when pressed. Verify the button connects GPIO
-        0 to GND when pressed. Also verify that buzzerAck is set inside the if(digitalRead(RST_BTN)==LOW) block.
-    upgrades:
-    - Add a solenoid valve on the main water supply to cut water automatically
-    - Add a web page showing the full NVS leak event log with timestamps
-    - Add SMS notification as a fallback if Telegram is unavailable
-    - Add a capacitive sensor in parallel with the resistive sensor for distilled water detection
-    code: "// ESP32 Water Leak Detector - Intermediate (3-zone + Telegram + NVS log)\n#include <Wire.h>\n#include\
-      \ <Adafruit_SSD1306.h>\n#include <WiFi.h>\n#include <WiFiClientSecure.h>\n#include <Preferences.h>\n#include\
-      \ <time.h>\n\nAdafruit_SSD1306 oled(128,64,&Wire,-1);\nPreferences prefs;\n\nconst char* SSID=\"YourSSID\"\
-      , *PASS=\"YourPass\";\nconst char* BOT_TOKEN=\"YOUR_BOT_TOKEN\";\nconst char* CHAT_ID=\"YOUR_CHAT_ID\";\n\n\
-      const char* ZONE_NAMES[3]={\"Kitchen\",\"Bathroom\",\"Washer\"};\nconst int SENSORS[3]={34,35,36};\nconst\
-      \ int BUZZER=25, RST_BTN=0;\nconst int WET_THRESH=2000;\nbool wasWet[3]={false};\nbool buzzerAck=false;\n\n\
-      void sendTelegram(const String &msg){\n  WiFiClientSecure client; client.setInsecure();\n  if(!client.connect(\"\
-      api.telegram.org\",443)) return;\n  String body=\"chat_id=\"+String(CHAT_ID)+\"&text=\"+msg;\n  client.printf(\"\
-      POST /bot%s/sendMessage HTTP/1.1rn\"\n    \"Host: api.telegram.orgrnContent-Type: application/x-www-form-urlencodedrn\"\
-      \n    \"Content-Length: %drnrn%s\",BOT_TOKEN,(int)body.length(),body.c_str());\n  delay(1000); client.stop();\n\
-      }\n\nvoid logLeak(int zone){\n  time_t now=time(nullptr);\n  prefs.begin(\"leaks\",false);\n  int n=prefs.getInt(\"\
-      n\",0);\n  String entry=String(now)+\":\"+ZONE_NAMES[zone];\n  prefs.putString(String(n).c_str(),entry);\n\
-      \  prefs.putInt(\"n\",n+1);\n  prefs.end();\n}\n\nvoid setup(){\n  Serial.begin(115200);\n  Wire.begin(21,22);\n\
-      \  oled.begin(SSD1306_SWITCHCAPVCC,0x3C); oled.setTextColor(WHITE);\n  analogReadResolution(12);\n  pinMode(BUZZER,OUTPUT);\
-      \ pinMode(RST_BTN,INPUT_PULLUP);\n  WiFi.begin(SSID,PASS);\n  while(WiFi.status()!=WL_CONNECTED) delay(500);\n\
-      \  configTime(0,0,\"pool.ntp.org\");\n}\n\nvoid loop(){\n  bool anyWet=false;\n  for(int i=0;i<3;i++){\n \
-      \   bool wet=(analogRead(SENSORS[i])>WET_THRESH);\n    if(wet&&!wasWet[i]){\n      logLeak(i);\n      sendTelegram(\"\
-      WATER LEAK: \"+String(ZONE_NAMES[i]));\n      buzzerAck=false;\n    }\n    wasWet[i]=wet;\n    if(wet) anyWet=true;\n\
-      \  }\n  if(digitalRead(RST_BTN)==LOW) buzzerAck=true;\n  digitalWrite(BUZZER,anyWet&&!buzzerAck?HIGH:LOW);\n\
-      \n  oled.clearDisplay(); oled.setTextSize(1); oled.setCursor(0,0);\n  for(int i=0;i<3;i++)\n    oled.printf(\"\
-      %s: %sn\",ZONE_NAMES[i],wasWet[i]?\"WET!\":\"ok\");\n  oled.println(anyWet?\"ALERT!\":\"All clear\");\n  oled.display();\n\
-      \  delay(2000);\n}"
-    code_filename: esp32-water-leak-intermediate.ino
-  advanced:
-    level: advanced
-    overview_html: <p>The advanced build adds automatic main water shutoff via a solenoid valve relay. When any
-      sensor zone detects a leak, the ESP32 immediately closes the solenoid valve, sends a Telegram alert with zone
-      details, and publishes the event to MQTT. The valve can be remotely re-opened via MQTT after the leak is repaired.
-      A watchdog timer ensures the valve closes if the ESP32 loses Wi-Fi for more than 5 minutes, preventing undetected
-      leaks during network outages.</p>
-    components:
-    - 1× ESP32 DevKit V1
-    - 3× Resistive water sensor
-    - 1× 12 V solenoid valve (normally open) — Mounts on main water supply pipe; closes on power
-    - 1× Relay module — Controls solenoid valve 12 V coil
-    - 1× 12 V 1 A power supply — Solenoid valve power
-    - 1× MQTT broker — Remote valve control and status
-    wiring:
-    - - Zone sensors AOUT
-      - GPIO 34/35/36
-      - ''
-    - - Solenoid valve relay IN
-      - GPIO 25
-      - LOW = relay on = valve closed (water off)
-    - - Relay VCC/GND
-      - 5 V / GND
-      - ''
-    - - Solenoid valve coil
-      - Relay COM/NO from 12 V
-      - When relay closes, 12 V energises solenoid; closes valve
-    how:
-    - 'Normally-Open Solenoid Valve: A normally-open solenoid valve allows water flow when de-energised. Energising
-      the coil (12 V via relay) closes the valve and stops water flow. This fail-safe design means water flows if
-      the ESP32 power fails, avoiding inadvertent water shutoff during power cuts. Change to normally-closed for
-      a safety-critical installation that cuts water on power failure.'
-    - 'Wi-Fi Watchdog Timer: lastWifi records the time of the last successful Wi-Fi connection. If Wi-Fi is continuously
-      lost for more than WIFI_WATCHDOG milliseconds (5 minutes), the valve is closed as a precaution. This protects
-      against the scenario where a leak occurs during a network outage and the Telegram alert cannot be sent.'
-    - 'MQTT Valve Remote Control: Publishing "OPEN" to water/valve/set re-opens the valve after a leak is repaired.
-      Publishing "CLOSED" manually shuts off water remotely (e.g. leaving home during a storm). The current valve
-      state is published to water/valve/state with retain=true for dashboard synchronisation.'
-    - 'Immediate Shutoff Priority: setValve(false) is called before sendTelegram() because sending an HTTPS request
-      to Telegram can take 2-5 seconds. Closing the valve immediately minimises water damage. The Telegram notification
-      arrives within seconds of the shutoff, giving the homeowner time to investigate before significant damage
-      occurs.'
-    apps:
-    - Whole-home automatic water shutoff on leak detection
-    - Vacation rental property remote water management
-    - Insurance-compliant water damage prevention system
-    - Laboratory water supply safety interlock
-    troubleshooting:
-    - - Valve closes but water continues flowing
-      - 'Verify the solenoid valve is installed on the correct pipe and in the correct flow direction (marked on
-        the valve body). Also check that the relay actually closes: measure 12 V across the solenoid coil terminals
-        when the relay is activated.'
-    - - Watchdog closes valve unnecessarily during brief Wi-Fi drops
-      - Increase WIFI_WATCHDOG from 5 to 15 minutes for environments with intermittent Wi-Fi. Also add logic to
-        attempt Wi-Fi reconnection immediately after detecting a drop, resetting the lastWifi timer on each successful
-        reconnection attempt.
-    - - Valve will not open remotely after closing
-      - The MQTT subscribe to water/valve/set must succeed before commands can be received. Verify the subscription
-        fires after reconnection in the mqtt.connect() block. Also verify the MQTT payload is exactly "OPEN" (case-sensitive).
-    upgrades:
-    - Add a flow meter to measure and log total water consumption
-    - Add Home Assistant integration for valve control from the HA dashboard
-    - Add a water pressure sensor to detect pipe burst (sudden pressure drop)
-    - Add a secondary SMS alert via a GSM module as a fallback when internet is down
-    code: "// ESP32 Water Leak Detector - Advanced (solenoid shutoff + MQTT + watchdog)\n#include <WiFi.h>\n#include\
-      \ <PubSubClient.h>\n#include <WiFiClientSecure.h>\n#include <ArduinoJson.h>\n#include <time.h>\n\nWiFiClient\
-      \ wifiClient; PubSubClient mqtt(wifiClient);\nconst char* SSID=\"YourSSID\", *PASS=\"YourPass\";\nconst char*\
-      \ MQTT_HOST=\"192.168.1.100\";\nconst char* BOT_TOKEN=\"YOUR_BOT_TOKEN\";\nconst char* CHAT_ID=\"YOUR_CHAT_ID\"\
-      ;\n\nconst int SENSORS[3]={34,35,36};\nconst char* ZONES[3]={\"Kitchen\",\"Bathroom\",\"Washer\"};\nconst\
-      \ int VALVE_RELAY=25;\nconst int WET_THRESH=2000;\nbool valveOpen=true;\nbool wasWet[3]={false};\nunsigned\
-      \ long lastWifi=0;\nconst unsigned long WIFI_WATCHDOG=300000UL; // 5 minutes\n\nvoid setValve(bool open){\n\
-      \  valveOpen=open;\n  digitalWrite(VALVE_RELAY,open?HIGH:LOW); // HIGH=relay off=valve open\n  mqtt.publish(\"\
-      water/valve/state\",open?\"OPEN\":\"CLOSED\",true);\n  Serial.printf(\"Valve: %sn\",open?\"OPEN\":\"CLOSED\"\
-      );\n}\n\nvoid sendTelegram(const String &msg){\n  WiFiClientSecure c; c.setInsecure();\n  if(!c.connect(\"\
-      api.telegram.org\",443)) return;\n  String body=\"chat_id=\"+String(CHAT_ID)+\"&text=\"+msg;\n  c.printf(\"\
-      POST /bot%s/sendMessage HTTP/1.1rnHost: api.telegram.orgrn\"\n    \"Content-Type: application/x-www-form-urlencodedrnContent-Length:\
-      \ %drnrn%s\",\n    BOT_TOKEN,(int)body.length(),body.c_str());\n  delay(1000); c.stop();\n}\n\nvoid mqttCallback(char*\
-      \ topic, byte* payload, unsigned int len){\n  String msg((char*)payload,len);\n  if(String(topic)==\"water/valve/set\"\
-      ){\n    setValve(msg==\"OPEN\");\n  }\n}\n\nvoid setup(){\n  Serial.begin(115200);\n  analogReadResolution(12);\n\
-      \  pinMode(VALVE_RELAY,OUTPUT);\n  setValve(true); // start with valve open\n  WiFi.begin(SSID,PASS);\n  while(WiFi.status()!=WL_CONNECTED)\
-      \ delay(500);\n  lastWifi=millis();\n  configTime(0,0,\"pool.ntp.org\");\n  mqtt.setServer(MQTT_HOST,1883);\n\
-      \  mqtt.setCallback(mqttCallback);\n}\n\nvoid loop(){\n  if(WiFi.status()==WL_CONNECTED) lastWifi=millis();\n\
-      \  // Watchdog: close valve if Wi-Fi lost for >5 min\n  if(millis()-lastWifi>WIFI_WATCHDOG && valveOpen){\n\
-      \    setValve(false);\n    Serial.println(\"WATCHDOG: valve closed due to Wi-Fi loss\");\n  }\n  if(!mqtt.connected()\
-      \ && WiFi.status()==WL_CONNECTED){\n    mqtt.connect(\"LeakDetector\");\n    mqtt.subscribe(\"water/valve/set\"\
-      );\n  }\n  mqtt.loop();\n  for(int i=0;i<3;i++){\n    bool wet=(analogRead(SENSORS[i])>WET_THRESH);\n    if(wet&&!wasWet[i]){\n\
-      \      setValve(false); // close main water supply immediately\n      sendTelegram(\"LEAK DETECTED: \"+String(ZONES[i])+\"\
-      \ - Water supply closed!\");\n      StaticJsonDocument<128> doc;\n      doc[\"zone\"]=ZONES[i]; doc[\"valve\"\
-      ]=\"CLOSED\";\n      char buf[128]; serializeJson(doc,buf);\n      mqtt.publish(\"water/leak\",buf);\n   \
-      \ }\n    wasWet[i]=wet;\n  }\n  delay(2000);\n}"
-    code_filename: esp32-water-leak-advanced.ino
+  - component: Contact node
+    pin: GPIO34
+    notes: 10k to GND and 100 nF to GND; no DOUT. Open contact reads near low rail.
+  - component: Probe drive
+    pin: 3V3 through 10 kΩ
+    notes: Not GPIO power. Probe B joins ADC node; no external supply here.
+  - component: NPN base
+    pin: GPIO25 through 470 Ω
+    notes: 100k base-emitter. Collector1 → buzzer minus, emitter3 → common GND.
+  - component: Buzzer S / middle
+    pin: External +5 V / NC
+    notes: Joy-IT reference only; active piezo max30 mA, no PWM/tone.
+  - component: LED anodes
+    pin: GPIO26 red / GPIO27 green
+    notes: Each has a separate 470 Ω series resistor; cathodes to GND.
 related_slugs:
 - esp32-fire-alarm-system
 - esp32-smart-mailbox
 format: golden
 keywords:
+- Passive water-contact divider
 - ESP32
-- ESP32 Water Leak Detector
-- Water sensor AOUT
-- Water sensor DOUT
-- Arduino tutorial
-- Home Automation
-meta_title: ESP32 Water Leak Detector Tutorial with ESP32
+- low-voltage bench
+- Arduino-ESP32 3.3.2
+meta_title: 'ESP32 Water-Contact Demo: Raw ADC and Driven Buzzer | ESP32 Engine'
 project:
-  icon: LEAK
-  mission_title: Build a Water Leak Detector
-  difficulty: Beginner
-  age: Ages 12+
-  estimated_time: 50-80 min
-  budget: Under 20 USD
-  what_you_build: A low-voltage ESP32 water leak alarm that reads a resistive water sensor strip through AOUT on
-    GPIO34 and DOUT on GPIO35, sounds a buzzer on GPIO25, turns on a red leak LED on GPIO26, and keeps a green normal
-    LED on GPIO27 when the sensor is dry.
-  story: 'ESP32 Water Leak Detector solves a real beginner problem: turning an ESP32 reading into a useful physical
-    or networked result. Build this to learn practical threshold sensing, corrosion limits, and how a small ESP32
-    circuit can prevent real damage.
-
-
-    The tutorial focuses on the engineering path: prove the input, understand the circuit, write readable code,
-    then test the output under real conditions.'
-  eli12: The water sensor is like two metal rails on the floor. Dry rails are mostly disconnected. Water bridges
-    them, current can pass through the module, and the ESP32 sees the change.
-  parent_safety: This is a low-voltage learning project when powered from USB or a regulated bench supply. Unplug
-    power before rewiring. Keep water, motors, relays, lamps, and high-current loads physically away from the ESP32
-    unless a proper driver, enclosure, and adult supervision are used. Keep the ESP32 board and USB cable away from
-    the wet area during every test.
-  learning_objectives:
-  - Detect water using analog and digital sensor outputs.
-  - Understand why resistive water probes corrode over time.
-  - Create a safe local buzzer/LED alarm.
-  - Choose sensor placement for real leaks.
-  - Prepare the project for future Wi-Fi alerts.
-  components:
-  - item: 1× ESP32 DevKit V1
-    note: Required for this build
-    icon: PART
-    link: /components/esp32-devkit.html
-  - item: 1× Resistive water sensor strip
-    note: Parallel copper trace strip; inexpensive module
-    icon: PART
-  - item: 1× Active buzzer 5 V
-    note: Required for this build
-    icon: PART
-  - item: 1× Red LED and 220 ohm resistor
-    note: Leak indicator
-    icon: PART
-  - item: 1× Green LED and 220 ohm resistor
-    note: Normal status indicator
-    icon: PART
-  - item: 1× Breadboard and jumper wires
-    note: Required for this build
-    icon: PART
-  - item: USB data cable
-    note: Programming and bench power
-    icon: PART
-  bom:
-  - part: 1× ESP32 DevKit V1
-    qty: '1'
-    estimated_cost: Varies
-    notes: Required for this build
-  - part: 1× Resistive water sensor strip
-    qty: '1'
-    estimated_cost: Varies
-    notes: Parallel copper trace strip; inexpensive module
-  - part: 1× Active buzzer 5 V
-    qty: '1'
-    estimated_cost: Varies
-    notes: Required for this build
-  - part: 1× Red LED and 220 ohm resistor
-    qty: '1'
-    estimated_cost: Varies
-    notes: Leak indicator
-  - part: 1× Green LED and 220 ohm resistor
-    qty: '1'
-    estimated_cost: Varies
-    notes: Normal status indicator
-  - part: 1× Breadboard and jumper wires
-    qty: 1 set
-    estimated_cost: Varies
-    notes: Required for this build
-  wiring:
-    illustration_alt: ESP32 Water Leak Detector wiring diagram
-    summary: Wire the resistive water sensor strip first and confirm dry and wet readings in Serial Monitor. Then
-      connect the buzzer and LEDs so the local alarm behavior is easy to test.
-    steps:
-    - Unplug USB before changing wires.
-    - Connect Water sensor AOUT to GPIO 34 (Analog signal; higher voltage = wetter).
-    - Connect Water sensor DOUT to GPIO 35 (Digital threshold from onboard comparator).
-    - Connect Water sensor VCC to 3.3 V for the beginner build; power the sensor only while reading in longer-term
-      versions to reduce electrolytic corrosion.
-    - Connect Water sensor GND to GND.
-    - Connect Buzzer + to GPIO 25.
-    - Connect Red LED anode to GPIO 26.
-    - Connect Green LED anode to GPIO 27.
-    - Reconnect USB, upload the sketch, and open Serial Monitor at 115200 baud unless the code says otherwise.
-  gpio_map:
-  - signal: Water sensor AOUT
-    esp32_pin: GPIO 34
-    direction: Input
-    notes: Analog signal; higher voltage = wetter
-  - signal: Water sensor DOUT
-    esp32_pin: GPIO 35
-    direction: Input
-    notes: Digital threshold from onboard comparator
-  - signal: Water sensor VCC
-    esp32_pin: 3.3 V
-    direction: Power
-    notes: Beginner wiring uses 3.3 V; longer-term builds should switch sensor power only during readings.
-  - signal: Water sensor GND
-    esp32_pin: GND
-    direction: Ground
-    notes: Match this wire to the code constant.
-  - signal: Buzzer +
-    esp32_pin: GPIO 25
-    direction: Output
-    notes: Match this wire to the code constant.
-  - signal: Red LED anode
-    esp32_pin: GPIO 26
-    direction: Output
-    notes: Match this wire to the code constant.
-  - signal: Green LED anode
-    esp32_pin: GPIO 27
-    direction: Output
-    notes: Match this wire to the code constant.
-  circuit_explanation: The water strip exposes conductive traces. When water touches the traces, resistance changes
-    and the module output changes. The ESP32 can read the analog output for wetness level or digital output for
-    simple leak/no-leak detection. LEDs and buzzer provide immediate local feedback.
-  engineering_explanation: Water detection is simple electrically but tricky in real installations. Minerals in
-    water, corrosion, condensation, sensor placement, and cable length affect reliability. A good detector powers
-    the sensor only while reading, tests both wet and dry states, and places the probe where water appears first.
-  libraries:
-  - name: Arduino ESP32 core
-    note: Install ESP32 board support in Arduino IDE.
+  tutorial_flow: true
+  mission_title: Water-contact and driven-buzzer bench
+  difficulty: Intermediate
+  icon: Build
+  estimated_time: Setup time varies
+  budget: Parts cost varies
+  what_you_build: Observe raw ADC counts when water or a test contact bridges two isolated metal probes, then switch
+    a documented active piezo buzzer through a transistor. Green means low conduction, which can mean dry OR a disconnected
+    probe. This is not a certified leak alarm or an unattended protection system.
+  assumptions: Classic ESP32-WROOM-32/32E DevKit with the listed GPIOs exposed and unused; Arduino IDE 2.x, Arduino-ESP32
+    3.3.2 review baseline (not a latest-release claim), Serial Monitor 115200 baud. Other ESP32 families need their
+    own pin map. No unknown AOUT/DOUT sensor module is used. The supported sensing interface is two passive stainless
+    contacts, two 10 kΩ 1% resistors and a 100 nF node capacitor, powered only from board 3V3. Use Joy-IT COM-KY012APB/KY-012
+    active piezo as documented in its May 2024 manual, and onsemi P2N2222A TO-92 CASE29 STYLE17. Other buzzer/module
+    variants need a separate design. Documentation/API and source review, not a compiled or physically tested build.
+    Hero artwork is illustrative, not a wiring diagram or a recorded result. Use the logical diagram, terminal labels
+    and exact part documentation.
   code:
-    filename: esp32-water-leak-detector.ino
-    content: "// ESP32 Water Leak Detector - Beginner\n// Resistive moisture sensor; buzzer + LED alert\n\nconst\
-      \ int SENSOR_AOUT = 34;\nconst int SENSOR_DOUT = 35;\nconst int BUZZER  = 25;\nconst int LED_RED = 26;\nconst\
-      \ int LED_GRN = 27;\n\nconst int WET_THRESHOLD = 2000; // tune from Serial output; 0-4095\n\nvoid setup()\
-      \ {\n  Serial.begin(115200);\n  analogReadResolution(12);\n  pinMode(SENSOR_DOUT, INPUT);\n  pinMode(BUZZER,\
-      \  OUTPUT);\n  pinMode(LED_RED, OUTPUT);\n  pinMode(LED_GRN, OUTPUT);\n}\n\nvoid loop() {\n  int raw = analogRead(SENSOR_AOUT);\n\
-      \  bool wet = (raw > WET_THRESHOLD) || (digitalRead(SENSOR_DOUT) == HIGH);\n\n  Serial.printf(\"Sensor: %d\
-      \  Status: %sn\", raw, wet ? \"WET!\" : \"dry\");\n\n  if (wet) {\n    digitalWrite(LED_RED, HIGH);\n    digitalWrite(LED_GRN,\
-      \ LOW);\n    digitalWrite(BUZZER,  HIGH);\n  } else {\n    digitalWrite(LED_RED, LOW);\n    digitalWrite(LED_GRN,\
-      \ HIGH);\n    digitalWrite(BUZZER,  LOW);\n  }\n  delay(1000);\n}"
-  code_explanation: The sketch starts Serial Monitor, defines readable pin constants, configures input and output
-    pins in setup(), then repeats the measurement and decision logic in loop(). The loop prints the live reading
-    first, compares it with a threshold, then changes the output. Printing before controlling the output makes debugging
-    much easier because you can see what the ESP32 believes is happening.
-  expected_output: Serial Monitor should print the raw sensor value and "dry" while the strip is clean and dry.
-    When water bridges the copper traces and the reading rises above WET_THRESHOLD or DOUT goes HIGH, the red LED
-    and buzzer should turn on while the green LED turns off.
-  common_mistakes:
-  - text: Leaving a resistive water sensor powered continuously for months.
-  - text: Placing the sensor where water reaches it too late.
-  - text: Using the buzzer before proving the sensor reading works.
-  - text: Ignoring corrosion after repeated wet tests.
-  - text: Forgetting to dry the sensor completely before retesting.
+    filename: water-contact.ino
+    content: "#include <Arduino.h>\n// Classic ESP32-WROOM; Arduino-ESP32 3.3.2. No sensor module or DOUT.\n// 3V3--10k--probe\
+      \ A; water/contact--probe B/node--10k--GND.\n// Node to GPIO34 and 100 nF to GND. GPIO25 drives NPN base through\
+      \ 470 ohms.\nconstexpr uint8_t CONTACT_PIN = 34, BUZZER_PIN = 25, RED_PIN = 26, GREEN_PIN = 27;\nconstexpr\
+      \ uint16_t WET_ON = 800, WET_OFF = 600; // Illustrative, not calibrated.\nconstexpr uint32_t SAMPLE_MS = 200;\n\
+      bool contact = false;\nuint8_t wetStreak = 0;\nuint32_t lastAttempt = 0;\n\nvoid indicators(bool valid) {\n\
+      \  digitalWrite(BUZZER_PIN, valid && contact ? HIGH : LOW);\n  digitalWrite(RED_PIN, valid && contact ? HIGH\
+      \ : LOW);\n  digitalWrite(GREEN_PIN, valid && !contact ? HIGH : LOW);\n}\nvoid setup() {\n  const uint8_t\
+      \ outputs[] = {BUZZER_PIN, RED_PIN, GREEN_PIN};\n  for (uint8_t pin : outputs) {\n    pinMode(pin, OUTPUT);\
+      \ digitalWrite(pin, LOW);\n  }\n  Serial.begin(115200);\n  analogReadResolution(12);\n  analogSetPinAttenuation(CONTACT_PIN,\
+      \ ADC_11db);\n  lastAttempt = millis();\n  Serial.println(\"Starts OFF. Supervised water-contact demo, NOT\
+      \ a protective alarm.\");\n  Serial.println(\"Green means low conduction: dry OR disconnected; never proof\
+      \ of no leak.\");\n}\nvoid loop() {\n  uint32_t now = millis();\n  if (now - lastAttempt < SAMPLE_MS) { delay(1);\
+      \ return; }\n  lastAttempt = now;\n  uint32_t sum = 0;\n  bool nearFullScale = false;\n  for (int i = 0; i\
+      \ < 16; ++i) {\n    uint16_t raw = analogRead(CONTACT_PIN);\n    sum += raw;\n    if (raw >= 4000) nearFullScale\
+      \ = true;\n    delay(1);\n  }\n  uint16_t counts = sum / 16;\n  if (nearFullScale) {\n    contact = false;\
+      \ wetStreak = 0; indicators(false);\n    Serial.println(\"CHECK_WIRING: unexpected near-full-scale sample;\
+      \ buzzer OFF\");\n    return;\n  }\n  if (counts >= WET_ON) {\n    if (wetStreak < 2) ++wetStreak;\n    if\
+      \ (wetStreak >= 2) contact = true;\n  } else {\n    wetStreak = 0;\n    if (counts <= WET_OFF) contact = false;\n\
+      \  }\n  indicators(true);\n  Serial.printf(\"raw_counts=%u | %s\\n\", unsigned(counts),\n    contact ? \"\
+      CONDUCTION_DETECTED\" : \"LOW_CONDUCTION: dry OR open connection\");\n}\n"
+  related_projects: []
+  upgrade_ideas: []
+  safety_badge: Supervised low-voltage bench demonstration
+  parent_safety: Short supervised bench test only. Keep board, USB, supply and breadboard dry; only the passive
+    tips touch a small damp test surface away from electronics. No mains, plumbing valve or automatic shutoff. Unplug
+    before moving connections. DC contacts can corrode/contaminate; neither low conduction nor a sounding buzzer
+    establishes protection.
+  components:
+  - item: Classic ESP32-WROOM DevKit and USB data cable
+    note: GPIO34 ADC1 input, GPIO25/26/27 outputs.
+    link: /components/esp32-devkit.html
+  - item: Two separate bare stainless contacts and insulated leads
+    note: No powered sensor module or comparator. Keep only tips exposed; geometry/water conductivity change the
+      response.
+  - item: Two 10 kΩ 1% resistors and 100 nF capacitor
+    note: Series 10k limits probe current; bottom 10k holds the ADC node low when open.
+  - item: Joy-IT COM-KY012APB active piezo and regulated external 5 V
+    note: S is the powered terminal, minus is its return, middle NC. Verify actual supply within documented 3.3–5
+      V; allow at least 100 mA supply capacity for ≤30 mA buzzer.
+    link: /components/active-buzzer-module.html
+  - item: onsemi P2N2222A, 470 Ω base resistor and 100 kΩ base-emitter pull-down
+    note: 'Exact package: pin1 collector, pin2 base, pin3 emitter; not a universal 2N2222 order.'
+    link: /components/2n2222-npn-transistor.html
+  - item: Red/green LEDs, one 470 Ω series resistor each
+    note: Red GPIO26, green GPIO27; both cathodes to common GND.
+  - item: Breadboard/short leads, 100 nF + 10 µF supply decoupling
+    note: Fit across buzzer external rail/ground; electrolytic positive to +5 V, rating ≥10 V.
+  wiring:
+    full_size_link: true
+    illustration_alt: Logical passive water-contact divider to GPIO34, P2N2222A low-side Joy-IT active piezo driver
+      on GPIO25, individual LED resistors on GPIO26 and GPIO27; terminal names not physical positions
+    summary: Board 3V3 → 10k → probe A; conductive test path → probe B/node; node → 10k and 100 nF to GND, and GPIO34.
+      External +5 V → KY-012 S; minus → NPN collector; emitter → common ground. GPIO25 → 470 Ω → base; 100k base-to-emitter.
+    steps:
+    - Unplug USB and external supply. Identify exact P2N2222A numbered package view and Joy-IT terminal labels;
+      do not infer order from generic artwork.
+    - Wire 3V3 → 10 kΩ → contact A. Wire contact B to node, GPIO34, 10 kΩ → GND and 100 nF → GND. The only path
+      between A and B is the damp test surface or deliberate unpowered test arrangement. No VCC/AOUT/DOUT board
+      is connected.
+    - External regulated +5 V → KY-012 S; KY-012 minus → P2N2222A collector pin1. Emitter pin3 → external supply
+      negative and ESP32 GND. Middle KY-012 terminal NC. Never connect switched minus directly to common ground.
+    - GPIO25 → 470 Ω → base pin2; 100 kΩ base-to-emitter. Add 100 nF and 10 µF across the external buzzer rail/GND;
+      observe capacitor polarity.
+    - GPIO26 → its own 470 Ω → red LED anode; GPIO27 → its own 470 Ω → green LED anode. Both cathodes → common GND.
+    - Before connecting the ESP32 input, verify the divider rail is board 3V3 in 3.0–3.45 V, never VIN/5V. Check
+      resistance/continuity unpowered. Then reconnect, upload and inspect raw counts before trying a small damp
+      contact away from the board.
+  gpio_map:
+  - signal: Contact node
+    esp32_pin: GPIO34
+    direction: ADC1 input
+    notes: 10k to GND and 100 nF to GND; no DOUT. Open contact reads near low rail.
+  - signal: Probe drive
+    esp32_pin: 3V3 through 10 kΩ
+    direction: Board supply
+    notes: Not GPIO power. Probe B joins ADC node; no external supply here.
+  - signal: NPN base
+    esp32_pin: GPIO25 through 470 Ω
+    direction: Output
+    notes: 100k base-emitter. Collector1 → buzzer minus, emitter3 → common GND.
+  - signal: Buzzer S / middle
+    esp32_pin: External +5 V / NC
+    direction: Load power
+    notes: Joy-IT reference only; active piezo max30 mA, no PWM/tone.
+  - signal: LED anodes
+    esp32_pin: GPIO26 red / GPIO27 green
+    direction: Output
+    notes: Each has a separate 470 Ω series resistor; cathodes to GND.
+  libraries:
+  - name: Arduino-ESP32 3.3.2
+    note: Built-in GPIO/ADC; no additional sensor library or piezo tone library.
+  configuration: Raw 12-bit analogRead with ADC_11db; this is not a millivolt, water-depth or moisture-percentage
+    measurement. WET_ON800/WET_OFF600 are illustrative counts, not universal limits. With buzzer power disconnected,
+    record clean/dry and damp raw counts for your probe spacing/water; choose thresholds separating those records
+    or report that the arrangement is unsuitable. Do not force plausible readings.
+  behavior:
+  - condition: Boot/reset
+    result: All commanded outputs LOW; 100k base pull-down holds transistor off while GPIO floats. First ADC attempt
+      after 200 ms.
+  - condition: Two consecutive attempts at/above WET_ON
+    result: CONDUCTION_DETECTED; red and active buzzer ON. Below/equal WET_OFF clears state; the hold band retains
+      it.
+  - condition: Low reading or open contact
+    result: LOW_CONDUCTION, green ON. A broken wire/open probe is indistinguishable from dry; green is not an all-clear
+      indicator.
+  - condition: Unexpected near-full-scale sample ≥4000
+    result: CHECK_WIRING; all indicators/buzzer OFF and detection streak reset. Next attempts may recover; not a
+      complete disconnect/fault diagnostic.
+  code_explanation: Sixteen raw samples form each displayed average; any individual near-full-scale sample triggers
+    the explicit fault branch. The loop schedules about five attempts per second but acquisition adds time. Two
+    high attempts suppress isolated spikes; this is neither a calibrated threshold nor fail-safe leak protection.
+    The active piezo has its own oscillator, so digital HIGH powers its NPN driver; a passive buzzer is not a substitute.
+  expected_output: Expected labels are raw_counts, LOW_CONDUCTION or CONDUCTION_DETECTED; near-full-scale wiring
+    anomalies print CHECK_WIRING. A deliberate short between contact tips should raise counts relative to open tips
+    with this network; water response varies. These are expected observations, not supplied measurements or hardware
+    success.
   troubleshooting:
-  - problem: Alarm always stays on
-    fix: Dry the sensor completely, clean residue between traces, and record raw dry readings before raising WET_THRESHOLD.
-  - problem: Alarm never triggers
-    fix: Touch the traces with a damp cloth and verify 3.3 V, GND, AOUT on GPIO34, DOUT on GPIO35, and the sensor
-      module threshold potentiometer if present.
-  - problem: False alarms happen overnight
-    fix: Move the sensor away from condensation sources or raise the threshold after logging dry readings.
-  - problem: Sensor corrodes after repeated tests
-    fix: Use brief wet tests, dry the strip afterward, and switch sensor power only during readings for longer-term
-      monitoring.
-  - problem: Buzzer is weak
-    fix: Use an active buzzer module and check whether it needs 5 V or a transistor driver.
+  - problem: No response to damp tips
+    fix: Observe raw counts with buzzer supply disconnected. Water conductivity/spacing may give insufficient contrast.
+      Check continuity while unpowered; do not remove the series resistor or connect a 5 V module.
+  - problem: Green despite removed probe
+    fix: 'That is the stated limitation: open wiring and dry both produce low conduction. Do not deploy this as
+      protective monitoring.'
+  - problem: Buzzer clicks or does not sound
+    fix: Confirm exact Joy-IT active piezo, actual supply ≤5 V, collector/emitter orientation and shared ground.
+      Passive devices require a different waveform. Never move buzzer power onto GPIO.
+  - problem: Near-full-scale warning
+    fix: Stop, disconnect and check that 3V3, top/bottom resistors and node are correct. It cannot identify every
+      possible miswire.
   testing_checklist:
-  - Upload a simple Blink sketch first to confirm the board and USB cable work.
-  - Wire only power and ground, then confirm the board still boots.
-  - Connect the input signal and print raw readings before using thresholds.
-  - Trigger the real-world condition slowly and watch Serial Monitor.
-  - Connect the output only after the input reading is believable.
-  - Power-cycle the project and confirm it starts in a safe state.
-  engineer_tips:
-  - Power the sensor only during measurement to reduce electrolysis.
-  - Keep the ESP32 board away from the wet area.
-  - Use a drip loop in cables so water cannot run toward electronics.
-  - Test with a damp cloth, not a cup of water near the board.
-  - Use a plastic enclosure for permanent monitoring.
-  performance_tips:
-  - Sleep between checks for battery operation.
-  - Use digital output for simple alarms and analog output for wetness trend.
-  - Require two wet readings before sounding the alarm.
-  - Send network alerts only when the state changes.
-  upgrade_ideas: *id001
-  real_world_applications:
-  - Sink cabinet leak alarm
-  - Water heater drip monitor
-  - Basement early warning sensor
-  - Appliance overflow detector
-  downloads:
-  - text: ESP32 Water Leak Detector Arduino sketch
-    note: Use the code section as the source sketch.
-  - text: Bench test checklist
-    note: Follow the testing checklist before permanent installation.
+  - With supplies disconnected, verify each resistor path, transistor pins and LED polarity.
+  - Compare open tips and a deliberate contact, then a damp surface; record raw counts without claiming calibration.
+  - Check startup, hold band and wiring-warning behavior; explicitly record that removing a probe cannot prove a
+    leak-free state.
+  - Disconnect and dry tips after the brief exercise; do not install beside a water heater or unattended appliance.
+  engineering_explanation: For conductive-path resistance Rw≥0, Vnode=Vrail×Rbottom/(Rtop+Rw+Rbottom). With 3.45
+    V maximum rail and 1% 10k resistors, maximum is 3.45×10100/(9900+10100)=1.74225 V; worst short-contact current
+    is about 0.174 mA. This leaves headroom below the classic ESP32 11 dB documented approximate upper measurement
+    range of 3.1 V and below GPIO limits; dry near-zero counts are not calibrated voltage. Nominal buzzer base-drive
+    estimate (3.3−0.8)/470≈5.3 mA, separate from up to30 mA collector load. The 100k pull-down and supply decoupling
+    serve startup/noise behavior. The specified active piezo is not a magnetic coil, so no motor/relay flyback circuit
+    is implied; an inductive replacement needs its own driver/protection design.
   related_guides:
-  - title: Mission 01 - Blink LED
-    href: /guides/blink-led-esp32.html
-    description: Verify uploads and simple outputs before adding hardware.
-  - title: Mission 08 - Analog Inputs
+  - title: Raw ADC input limits
     href: /guides/analog-inputs.html
-    description: Understand changing sensor values before building threshold projects.
-  - title: Mission 10 - I2C Communication
-    href: /guides/i2c-communication.html
-    description: Use structured communication thinking before connecting multiple modules.
-  - title: ESP32 Sensors Learning Path
-    href: /learning.html#sensor-basics
-    description: Review the beginner sequence for sensor readings, thresholds, and real projects.
-  - title: ESP32 IoT Learning Path
-    href: /learning.html#iot-basics
-    description: Continue from local leak alarms to network alerts and smart-home monitoring.
-  related_projects:
-  - title: ESP32 Motion Security Alert
-    href: /projects/esp32-motion-security-alert.html
-    description: Compare another home-alert project with a digital sensor and buzzer-style output.
-  - title: ESP32 Soil Moisture Monitor
-    href: /projects/esp32-soil-moisture-monitor.html
-    description: Compare moisture sensing in soil with water-strip leak detection.
-  - title: ESP32 Smart Irrigation System
-    href: /projects/esp32-smart-irrigation-system.html
-    description: Continue to a related smart-home water project after the leak detector works locally.
-  faqs:
-  - question: Can the sensor detect tiny droplets?
-    answer: Only if the droplets bridge the sensor traces enough to change the reading. Test with small amounts of
-      water before trusting a placement.
-  - question: Where should I place the leak sensor?
-    answer: Put it where water would reach early, such as the lowest point near a pipe, tray, or appliance base. A
-      sensor placed too high may trigger too late.
-  - question: What happens after the sensor dries?
-    answer: The reading should fall back below the alarm threshold, but corrosion or residue can cause false alarms.
-      Clean and dry the strip after wet tests.
+    description: Counts, attenuation and input voltage are different concepts.
+  - title: Hysteresis and invalid states
+    href: /guides/esp32-sensor-hysteresis.html
+    description: Use separate thresholds without claiming calibration.
   references:
-  - title: ESP32 Deep Sleep Guide
-    href: https://docs.espressif.com/projects/esp-idf/en/latest/esp32/api-reference/system/sleep_modes.html
-  - title: Arduino ESP32 Core Documentation
-    href: https://docs.espressif.com/projects/arduino-esp32/en/latest/
-  complete:
-    summary: "Before treating this example as working on your hardware, compare the observed behavior with Expected Output and complete the checks on this page. If results differ, use Troubleshooting. Reading this tutorial does not establish successful compilation or hardware operation."
-    skills:
-    - Read and verify project input hardware
-    - Map signals to safe ESP32 GPIO pins
-    - Debug with Serial Monitor
-    - Apply safety and performance checks
-    - Plan the next learning step
-  build_photos:
-  - title: Breadboard overview
-    note: Show ESP32, module, output device, and power rails.
-  - title: Close-up wiring
-    note: Show signal pins clearly enough for learners to compare.
-  - title: Working output
-    note: Show Serial Monitor, LEDs, display, or dashboard after the condition changes.
+  - title: Arduino-ESP32 3.3.2 ADC API/ranges
+    href: https://github.com/espressif/arduino-esp32/blob/3.3.2/docs/en/api/adc.rst
+  - title: Joy-IT KY-012 manual, May 2024
+    href: https://joy-it.net/files/files/Produkte/COM-KY012APB/COM-KY012APB_Manual_2024-05-06.pdf
+  - title: Joy-IT active piezo current and supply
+    href: https://www.sensorkit.joy-it.net/en/sensors/ky-012
+  - title: onsemi P2N2222A datasheet, Rev7
+    href: https://www.onsemi.com/pdf/datasheet/p2n2222a-d.pdf

@@ -2,12 +2,24 @@
 
 Full validation and build/release reports remain the responsibility of build_all.
 Unscoped builds retain their existing behavior.
+Project-lastmod scopes may opt into preserve_feed_dates to retain the existing
+RSS publication records while refreshing selected titles and descriptions.
 """
 import json
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+
+
+def preserve_feed_pub_date(existing: str, replacement: str) -> str:
+    """Keep an existing RSS item's publication record during an editorial edit."""
+    pattern = r"<pubDate>[^<]+</pubDate>"
+    old = re.findall(pattern, existing)
+    new = re.findall(pattern, replacement)
+    if len(old) != 1 or len(new) != 1:
+        raise ValueError("Scoped feed date preservation requires one pubDate per item")
+    return re.sub(pattern, lambda _: old[0], replacement)
 
 
 def component_sitemap_lastmods(sitemap: str, components: list[dict], *, section: str = "components") -> str:
@@ -56,7 +68,7 @@ def generate_scope(manifest: Path):
 
     scope = json.loads(manifest.read_text(encoding="utf-8"))
     required = {"guides", "projects", "categories"}
-    if set(scope) not in (required, required | {"components"}, required | {"homepage"}, required | {"navigation"}, required | {"pages"}, required | {"guide_catalog_only"}, required | {"components", "component_updates_only"}, required | {"guide_catalog_only", "pages", "refresh_project_counts"}, required | {"project_lastmods"}):
+    if set(scope) not in (required, required | {"components"}, required | {"homepage"}, required | {"navigation"}, required | {"pages"}, required | {"guide_catalog_only"}, required | {"components", "component_updates_only"}, required | {"guide_catalog_only", "pages", "refresh_project_counts"}, required | {"project_lastmods"}, required | {"project_lastmods", "preserve_feed_dates"}):
         raise ValueError("Scope requires guides, projects and categories; optional selectors include components with component_updates_only, homepage, navigation, pages or guide_catalog_only")
     if "navigation" in scope and (scope["navigation"] is not True or any(scope[k] for k in required)):
         raise ValueError("Navigation-only scope requires true and empty article selections")
@@ -68,10 +80,12 @@ def generate_scope(manifest: Path):
         raise ValueError("Project count refresh must be true")
     if "project_lastmods" in scope and (scope["project_lastmods"] is not True or not scope["projects"] or scope["guides"]):
         raise ValueError("Project lastmod scope requires true, selected projects and no guides")
+    if "preserve_feed_dates" in scope and scope["preserve_feed_dates"] is not True:
+        raise ValueError("Feed date preservation must be true when selected")
     if "component_updates_only" in scope and (scope["component_updates_only"] is not True or not scope["components"] or any(scope[k] for k in required)):
         raise ValueError("Component update scope requires true, selected components and empty guide/project/category selections")
     if any(not isinstance(v, list) or any(not isinstance(s, str) for s in v)
-           for k, v in scope.items() if k not in {"homepage", "navigation", "guide_catalog_only", "component_updates_only", "refresh_project_counts", "project_lastmods"}):
+           for k, v in scope.items() if k not in {"homepage", "navigation", "guide_catalog_only", "component_updates_only", "refresh_project_counts", "project_lastmods", "preserve_feed_dates"}):
         raise ValueError("Scope values must be lists of names")
     if scope.get("component_updates_only") and len(set(scope["components"])) != len(scope["components"]):
         raise ValueError("Component update scope cannot select a component twice")
@@ -223,7 +237,10 @@ def generate_scope(manifest: Path):
                  if f"/projects/{slug}.html</link>" in item]
         if len(found) != 1:
             raise ValueError(f"Scoped RSS requires one existing item: {slug}")
-        feed = feed.replace(found[0], feed_item(projects[slug]))
+        replacement = feed_item(projects[slug])
+        if scope.get("preserve_feed_dates"):
+            replacement = preserve_feed_pub_date(found[0], replacement)
+        feed = feed.replace(found[0], replacement)
     write("feed.xml", feed)
     if selected_project_sitemap is not None:
         write("sitemap.xml", selected_project_sitemap)

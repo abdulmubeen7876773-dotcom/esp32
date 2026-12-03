@@ -1,228 +1,203 @@
 format: golden
 slug: esp32-home-climate-automation
-title: ESP32 Home Climate Automation
+title: 'ESP32 Home Climate: DHT22 Humidity Relay Demo'
 category: Home Automation
-image_alt: ESP32 home climate automation prototype with environmental sensor, relay module, and display
+image_alt: 'Illustrative ESP32 Home Climate: DHT22 Humidity Relay Demo scene; not a physical wiring reference or
+  tested build'
 image: /assets/images/generated/esp32-home-climate-automation.webp
 featured_image: /assets/images/generated/esp32-home-climate-automation.webp
 hero_image: /assets/images/generated/esp32-home-climate-automation.webp
 placeholder_image: /assets/visuals/projects/placeholders/esp32-home-climate-automation-placeholder.svg
 og_image: /assets/images/og/esp32-home-climate-automation.webp
-description: Build a room climate controller that reads environmental data and automatically controls a fan, vent,
-  or humidifier indicator.
-meta_description: Build a room climate controller that reads environmental data and automatically controls a fan,
-  vent, or humidifier indicator.
+description: Use a DHT22 and documented active-HIGH relay to switch a separate low-voltage LED, with humidity hysteresis,
+  invalid-reading OFF and qualified recovery.
+meta_description: Use a DHT22 and documented active-HIGH relay to switch a separate low-voltage LED, with humidity
+  hysteresis, invalid-reading OFF and qualified recovery.
 source_base: esp32-home-climate-automation
-sensor: DHT22 or BME280 climate sensor
-output: relay output
+sensor: DHT22
+output: STEMMA 4409 relay / battery LED
 featured: true
 date_published: '2026-06-14'
-date_modified: '2026-06-29'
+date_modified: '2026-12-03'
 keywords:
+- DHT22
 - ESP32
-- ESP32 Home Climate Automation
-- DHT22 or BME280 climate sensor
-- relay output
-- Arduino tutorial
+- low-voltage bench
+- Arduino-ESP32 3.3.2
 hardware:
-  sensor_pin: GPIO4 or I2C
-  output_pin: GPIO26
-  sensor_name: DHT22 or BME280 climate sensor
-  output_name: relay output
+  sensor_name: DHT22
+  output_name: STEMMA 4409 relay / battery LED
   wiring:
-  - component: DHT22 or BME280 climate sensor
-    pin: GPIO4 or I2C
-  - component: relay output
+  - component: DHT22 DATA
+    pin: GPIO4
+    notes: 10 kΩ DATA to 3V3; sensor VDD3V3 and GND common.
+  - component: STEMMA Signal
     pin: GPIO26
+    notes: HIGH ON, LOW OFF only for 4409; 10 kΩ Signal-to-GND.
+  - component: STEMMA Vin / GND
+    pin: External 5 V / common GND
+    notes: GPIO supplies the command, not coil power; no shared positive rails.
+  - component: COM / NO / NC
+    pin: No ESP32 GPIO
+    notes: Battery +3V → COM; NO → 330 Ω → LED → battery negative; NC unused.
 project:
-  icon: ESP
-  mission_title: Build Your Home Climate Automation
-  difficulty: Beginner
-  age: Ages 12+
-  estimated_time: 90-150 min
-  budget: Under $35
-  what_you_build: A working climate automation system with an ESP32, a real input, a controlled output, Serial Monitor
-    diagnostics, and a wiring map you can expand into a more advanced version.
-  components:
-  - item: ESP32 DevKit board
-    note: Main controller
-    icon: PART
-    link: /components/esp32-devkit.html
-  - item: Dht22 Or Bme280 Climate Sensor
-    note: Primary input for the project
-    icon: PART
-    link: /components/bme280.html
-  - item: Relay Output
-    note: Physical output controlled by ESP32
-    icon: PART
-    link: /components/relay-module.html
-  - item: Breadboard and jumper wires
-    note: Prototype wiring
-    icon: PART
-  - item: USB data cable
-    note: Programming and testing
-    icon: PART
-  bom:
-  - part: ESP32 DevKit
-    qty: '1'
-    estimated_cost: $6-$10
-    notes: USB board
-  - part: Dht22 Or Bme280 Climate Sensor
-    qty: '1'
-    estimated_cost: $2-$10
-    notes: Project input
-  - part: Relay Output
-    qty: '1'
-    estimated_cost: $3-$12
-    notes: Use low-voltage test hardware
-  - part: Breadboard and wires
-    qty: 1 set
-    estimated_cost: $3-$5
-    notes: Prototype wiring
-  wiring:
-    illustration_alt: ESP32 Home Climate Automation wiring diagram
-    summary: Wire the DHT22 or BME280 climate sensor first, verify readings, then connect the relay output.
-    steps:
-    - Unplug USB before placing modules on the breadboard.
-    - Connect the DHT22 or BME280 climate sensor power pins to the correct 3.3 V or 5 V rail according to its module
-      label.
-    - Connect the DHT22 or BME280 climate sensor signal line to GPIO4 or I2C.
-    - Connect the relay output control input to GPIO26 and share ground with the ESP32.
-    - Power the ESP32 from USB and test the input reading before enabling the output.
-  gpio_map:
-  - signal: DHT22 or BME280 climate sensor
-    esp32_pin: GPIO4 or I2C
-    direction: Input
-    notes: Read before controlling output
-  - signal: relay output
-    esp32_pin: GPIO26
-    direction: Output
-    notes: Drive through a module or driver
-  - signal: Status LED
-    esp32_pin: GPIO2
-    direction: Output
-    notes: Optional debug indicator
-  - signal: Serial Monitor
-    esp32_pin: USB
-    direction: Debug
-    notes: 115200 baud
+  tutorial_flow: true
+  mission_title: DHT22 humidity-to-relay bench
+  difficulty: Intermediate
+  icon: Build
+  estimated_time: Setup time varies
+  budget: Parts cost varies
+  what_you_build: 'Read DHT22 temperature and relative humidity every five seconds. Two valid attempts enable a
+    humidity decision: relay ON at 70 %RH or above, OFF at 62 %RH or below. A separate battery-powered LED represents
+    the load. This is not a fan, heater, humidifier or household HVAC installation.'
+  assumptions: Classic ESP32-WROOM-32/32E DevKit with the listed GPIOs exposed and unused; Arduino IDE 2.x, Arduino-ESP32
+    3.3.2 review baseline (not a latest-release claim), Serial Monitor 115200 baud. Other ESP32 families need their
+    own pin map. Use the bare DHT22 sold as Adafruit product 385 (AM2302-family), its documented 3–5 V supply compatibility,
+    and Adafruit STEMMA non-latching relay product 4409. This example powers the sensor from board 3V3 and the relay
+    control from external regulated 5 V within its 3–5 V rating. No BME280 alternative is implemented. Documentation/API
+    and source review, not a compiled or physically tested build. Hero artwork is illustrative, not a wiring diagram
+    or a recorded result. Use the logical diagram, terminal labels and exact part documentation.
   code:
     filename: home-climate-automation.ino
-    content: "#include \"DHT.h\"\n\n#define DHTPIN 4\n#define DHTTYPE DHT22\n#define RELAY_PIN 26\n\nDHT dht(DHTPIN,\
-      \ DHTTYPE);\nconst float HUMIDITY_ON = 70.0;\nconst float HUMIDITY_OFF = 62.0;\nbool fanOn = false;\n\nvoid\
-      \ setup() {\n  Serial.begin(115200);\n  pinMode(RELAY_PIN, OUTPUT);\n  digitalWrite(RELAY_PIN, LOW);\n  dht.begin();\n\
-      }\n\nvoid loop() {\n  float humidity = dht.readHumidity();\n  float tempC = dht.readTemperature();\n  if (isnan(humidity)\
-      \ || isnan(tempC)) {\n    Serial.println(\"Climate sensor read failed\");\n    delay(2000);\n    return;\n\
-      \  }\n  if (!fanOn && humidity >= HUMIDITY_ON) fanOn = true;\n  if (fanOn && humidity <= HUMIDITY_OFF) fanOn\
-      \ = false;\n  digitalWrite(RELAY_PIN, fanOn ? HIGH : LOW);\n  Serial.printf(\"Temp %.1f C | Humidity %.1f\
-      \ %% | Fan %s\\n\", tempC, humidity, fanOn ? \"ON\" : \"OFF\");\n  delay(2000);\n}\n"
-  expected_output: Serial Monitor should show a changing reading. When the DHT22 or BME280 climate sensor reaches
-    the test condition, the status LED and relay output should switch state. If the reading changes but the output
-    does not, debug the output wiring separately.
-  common_mistakes:
-  - text: Testing input and output for the first time together.
-  - text: Using a GPIO pin that does not match the code constant.
-  - text: Expecting an ESP32 GPIO to power a motor, pump, or lock directly.
-  - text: Forgetting the shared ground between modules.
+    content: "#include <Arduino.h>\n#include <DHT.h>\n#include <math.h>\n// Classic ESP32-WROOM; Arduino-ESP32 3.3.2;\
+      \ Adafruit DHT 1.4.6.\n// DHT22 DATA GPIO4, 10k to 3V3. STEMMA 4409 Signal GPIO26, 10k to GND.\nconstexpr\
+      \ uint8_t DHT_PIN = 4, RELAY_PIN = 26;\nconstexpr uint32_t SAMPLE_MS = 5000, STALE_MS = 12000;\nconstexpr\
+      \ float HUMIDITY_ON = 70.0f, HUMIDITY_OFF = 62.0f;\nDHT dht(DHT_PIN, DHT22);\nbool relayOn = false, haveGood\
+      \ = false;\nuint8_t goodStreak = 0;\nuint32_t lastAttempt = 0, lastGood = 0;\n\nvoid outputOff(const char*\
+      \ reason) {\n  relayOn = false;\n  digitalWrite(RELAY_PIN, LOW); // OFF only for the specified active-HIGH\
+      \ board.\n  haveGood = false;\n  goodStreak = 0;\n  Serial.println(reason);\n}\nvoid setup() {\n  pinMode(RELAY_PIN,\
+      \ OUTPUT);\n  digitalWrite(RELAY_PIN, LOW);\n  Serial.begin(115200);\n  dht.begin();\n  lastAttempt = millis();\n\
+      \  Serial.println(\"Starts OFF. First DHT22 attempt after 5 s; two valid attempts required.\");\n}\nvoid loop()\
+      \ {\n  uint32_t now = millis();\n  if (haveGood && now - lastGood >= STALE_MS)\n    outputOff(\"STALE: relay\
+      \ command OFF; recovery needs two valid attempts\");\n  if (now - lastAttempt < SAMPLE_MS) { delay(1); return;\
+      \ }\n  lastAttempt = now;\n  float rh = dht.readHumidity();\n  float c = dht.readTemperature(); // Reuses\
+      \ this frame via the library cache.\n  if (!isfinite(rh) || !isfinite(c) || rh < 0 || rh > 100 || c < -40\
+      \ || c > 80) {\n    outputOff(\"INVALID: relay command OFF; check DHT22 wiring and reset if needed\");\n \
+      \   return;\n  }\n  lastGood = millis(); haveGood = true;\n  if (goodStreak < 2) ++goodStreak;\n  if (goodStreak\
+      \ < 2) relayOn = false;\n  else if (rh >= HUMIDITY_ON) relayOn = true;\n  else if (rh <= HUMIDITY_OFF) relayOn\
+      \ = false;\n  digitalWrite(RELAY_PIN, relayOn ? HIGH : LOW);\n  Serial.printf(\"DHT22 %.1f C | %.1f %%RH |\
+      \ valid streak %u | relay command %s\\n\",\n                c, rh, unsigned(goodStreak), relayOn ? \"ON\"\
+      \ : \"OFF\");\n}\n"
+  related_projects: []
+  upgrade_ideas: []
+  safety_badge: Supervised low-voltage bench demonstration
+  parent_safety: Disconnect USB, relay supply and LED battery before rewiring. No mains, motor, pump or HVAC load.
+    Relay OFF and its 10k input pull-down are command behavior, not independent physical protection; welded contacts,
+    power faults or stalled firmware are not made safe by this sketch.
+  components:
+  - item: Classic ESP32-WROOM DevKit and USB data cable
+    note: GPIO4 and GPIO26 free.
+    link: /components/esp32-devkit.html
+  - item: Adafruit 385 bare DHT22 plus 10 kΩ DATA pull-up
+    note: DHT22, not DHT11. Check the actual pin view; bare part pin3 is NC.
+    link: /components/dht22.html
+  - item: Adafruit STEMMA 4409 non-latching relay and 10 kΩ Signal pull-down
+    note: Active HIGH, 3–5 V command/control supply; about 50 mA coil current comes from the external supply.
+    link: /components/relay-module.html
+  - item: External regulated 5 V supply, rated at least 100 mA
+    note: Verify actual output remains within the relay 3–5 V input rating. Join control grounds; do not join external
+      +5 V to the USB-powered board positive rail.
+  - item: Separate 3 V battery holder, red LED and 330 Ω resistor
+    note: Only contact load in this example. COM/NO switch the battery LED; NC unused.
+  - item: Breadboard and short leads
+    note: Continuity-check rail breaks while unpowered.
+  wiring:
+    full_size_link: true
+    illustration_alt: Logical DHT22 GPIO4 with 10k to 3V3; STEMMA 4409 Signal GPIO26 with 10k to GND, external 5V
+      control power and a separate 3V battery LED contact circuit; not physical pin order
+    summary: DHT22 and ESP32 use board 3V3/GND. Relay Vin uses external regulated 5 V, relay GND joins board GND,
+      and GPIO26 drives Signal with a 10k pull-down. COM/NO switch only a separate 3 V battery, 330 Ω resistor and
+      red LED.
+    steps:
+    - Unplug all three supplies. Identify the exact DHT22 pin view and STEMMA relay terminal labels.
+    - DHT22 pin1 VDD → board 3V3; pin4 GND → board GND; pin2 DATA → GPIO4 and 10 kΩ → 3V3; pin3 NC. Do not substitute
+      a 5 V-pulled module.
+    - STEMMA red Vin → regulated external +5 V; black GND → external negative and ESP32 GND. White Signal → GPIO26;
+      10 kΩ from Signal to that ground. Read labels rather than assuming a generic relay order.
+    - Separate battery +3 V → COM; NO → 330 Ω → red LED anode; LED cathode → battery negative. NC unused. Keep the
+      battery contact circuit separate from the control supply.
+    - Initially leave the LED battery disconnected. Upload for the classic board. Check startup OFF and sensor reports;
+      disconnect power before adding the battery.
+    - Observe only the documented LED demonstration. Remove all power before testing a disconnected sensor wire;
+      reapply power and verify invalid messages/OFF. Do not change live wiring.
+  gpio_map:
+  - signal: DHT22 DATA
+    esp32_pin: GPIO4
+    direction: Input/timed data
+    notes: 10 kΩ DATA to 3V3; sensor VDD3V3 and GND common.
+  - signal: STEMMA Signal
+    esp32_pin: GPIO26
+    direction: Output
+    notes: HIGH ON, LOW OFF only for 4409; 10 kΩ Signal-to-GND.
+  - signal: STEMMA Vin / GND
+    esp32_pin: External 5 V / common GND
+    direction: Control power
+    notes: GPIO supplies the command, not coil power; no shared positive rails.
+  - signal: COM / NO / NC
+    esp32_pin: No ESP32 GPIO
+    direction: Separate contacts
+    notes: Battery +3V → COM; NO → 330 Ω → LED → battery negative; NC unused.
+  libraries:
+  - name: Adafruit DHT sensor library 1.4.6
+    note: Install with Adafruit Unified Sensor 1.1.15 dependency. Use DHT22 type, not DHT11.
+  - name: Arduino-ESP32 3.3.2
+    note: No relay library; digital GPIO and millis only.
+  configuration: Keep the five-second interval. It exceeds DHT22’s two-second update interval and the library’s
+    separate 2000 ms caching policy. Humidity thresholds 70/62 %RH are illustrative control settings, not comfort,
+    safety or calibration limits. No temperature-controlled output is implemented.
+  behavior:
+  - condition: Boot/reset / first valid attempt
+    result: Command LOW/OFF. Pull-down holds the supported input low while GPIO is high impedance. First attempt
+      after five seconds; first valid result does not enable ON.
+  - condition: Two consecutive valid attempts
+    result: At ≥70 %RH command ON; at ≤62 %RH command OFF; between them retain the prior command.
+  - condition: Invalid/out-of-range sample
+    result: Immediately command OFF and clear recovery streak; need two subsequent valid attempts. Temperature is
+      logged/validated, not a heating decision.
+  - condition: Last accepted sample at least 12 seconds old
+    result: Command OFF while loop runs. This is time since a returned valid sample, not proof the sensor internally
+      updated; it cannot protect against a frozen processor.
+  code_explanation: The sensor is polled every five seconds using unsigned elapsed time. A failed read cannot bypass
+    outputOff. Temperature and humidity from the same transaction share the library cache; the next five-second
+    attempt requests a fresh transaction. Hysteresis retains state only after recovery is qualified. Serial reports
+    relay command, not measured contact position.
+  expected_output: Startup reports OFF. First and second valid attempts are expected around five and ten seconds;
+    only the second can command ON. Humidity between thresholds preserves the prior qualified command. INVALID or
+    STALE clears it. The battery LED should reflect COM/NO contact operation; no successful operation or readings
+    are supplied here.
   troubleshooting:
-  - problem: DHT22 or BME280 climate sensor never changes
-    fix: Check power, ground, signal pin, and whether the sensor is analog or digital.
-  - problem: relay output does not switch
-    fix: Test the output module with a simple blink-style sketch before using the full project.
-  - problem: ESP32 resets under load
-    fix: Use a separate supply for motors, pumps, or locks and keep only control signals connected to ESP32.
-  - problem: Behavior is reversed
-    fix: Your module may be active LOW; invert the output logic after confirming with Serial Monitor.
-  upgrade_ideas:
-  - Add OLED status feedback.
-  - Add Wi-Fi dashboard or mobile alerts.
-  - Store event history in flash or a cloud service.
-  - Add calibration settings instead of hard-coded thresholds.
-  related_guides:
-  - title: Read Temperature with DHT11
-    href: /guides/read-temperature-dht22.html
-    description: Learn the sensor-reading workflow used in many ESP32 projects.
-  - title: Connect an OLED Display
-    href: /guides/connect-oled-esp32.html
-    description: Add a local display for values, status, and debugging.
-  related_projects:
-  - title: ESP32 IoT Weather Station
-    href: /projects/esp32-iot-weather-station.html
-    description: Practice sensor readings and clean Serial output.
-  - title: ESP32 Home Climate Automation
-    href: /projects/esp32-home-climate-automation.html
-    description: Turn measurements into automatic control decisions.
-  complete:
-    summary: "Before treating this example as working on your hardware, compare the observed behavior with Expected Output and complete the checks on this page. If results differ, use Troubleshooting. Reading this tutorial does not establish successful compilation or hardware operation."
-    skills:
-    - Wire and test DHT22 or BME280 climate sensor
-    - Control relay output from ESP32
-    - Debug hardware with Serial Monitor
-    - Improve the project safely
-  story: 'ESP32 Home Climate Automation reads a DHT22 or BME280 climate sensor, compares the room conditions with
-    your chosen control rule, and switches a relay output only when the measured temperature or humidity calls for it.
-
-
-    The important lesson is not only the finished climate automation system. You learn to prove the climate reading
-    first, then prove the relay output, then join them with simple threshold logic so each fault has a clear place
-    to look.'
-  eli12: Think of the ESP32 as the brain. The DHT22 or BME280 climate sensor is how it notices the world. The relay
-    output is how it answers back. The code is the rule book that tells the brain what to do when the numbers change.
-  parent_safety: This tutorial is designed for low-voltage learning on USB or a regulated low-voltage supply. Unplug
-    the ESP32 before changing wires. Keep motors, pumps, door hardware, and relay loads separate from the USB programming
-    circuit. Do not use mains voltage on a breadboard.
-  learning_objectives:
-  - Wire and test the DHT22 or BME280 climate sensor before connecting the rest of the circuit.
-  - Map each signal to a named ESP32 GPIO and keep the code constants readable.
-  - Control relay output using a clear threshold or command instead of hidden magic numbers.
-  - Use Serial Monitor as an engineering tool, not only as a success message.
-  - Identify power, wiring, and timing faults using a repeatable test checklist.
-  circuit_explanation: The circuit is split into an input side and an output side. The DHT22 or BME280 climate sensor
-    tells the ESP32 what is happening. The relay output receives a controlled signal from the ESP32, usually through
-    a driver, relay, or module that can handle more current than a GPIO pin.
-  engineering_explanation: A reliable climate automation system is built in layers. First prove the input, then
-    prove the output, then join them with simple state logic. This prevents a common beginner problem where the
-    robot, lock, or automation fails and every wire looks suspicious at the same time.
-  code_explanation: The example uses named pins, reads the input, converts the reading into a true or false decision,
-    and then updates the output and status LED. Replace the threshold with values measured from your own DHT22 or
-    BME280 climate sensor because modules vary.
+  - problem: NaN or INVALID
+    fix: Check bare DHT22 orientation, DHT22 type, DATA pull-up, GPIO4 and wiring while unpowered. Do not compensate
+      by raising VDD to 5 V.
+  - problem: Relay/LED reversed or never off
+    fix: Stop and identify the actual board. This wiring is for active-HIGH STEMMA 4409 only. Check COM/NO versus
+      NC and the separate LED battery; do not guess polarity.
+  - problem: No switching in room conditions
+    fix: Read the humidity reports first. The thresholds may not be crossed; do not use steam or water near electronics
+      just to force a result.
   testing_checklist:
-  - ESP32 appears on the correct port and accepts a basic blink upload.
-  - Ground is shared between every module that exchanges signals with the ESP32.
-  - Each GPIO in the code matches the wire connected on the breadboard.
-  - Serial Monitor prints startup text at 115200 baud.
-  - The DHT22 or BME280 climate sensor value changes when you create a real test condition.
-  - The relay output changes only when the expected condition is reached.
-  - The circuit still behaves correctly after power is removed and restored.
-  build_photos:
-  - title: Breadboard overview
-    note: Show the ESP32, module placement, and power rails clearly.
-  - title: Close-up wiring
-    note: Capture each GPIO wire so beginners can compare their build.
-  - title: Working output
-    note: Show the Serial Monitor, display, robot, pump, or lock state after the code runs.
-  downloads:
-  - text: ESP32 Home Climate Automation Arduino sketch
-    note: Use the code section as the downloadable source until file downloads are published.
-  - text: Wiring checklist
-    note: Match the GPIO table and wiring steps before powering the circuit.
-  - text: Troubleshooting worksheet
-    note: Record symptoms, Serial output, voltage checks, and fixes.
-  real_world_applications:
-  - Classroom climate automation system trainer
-  - STEM lab demonstration
-  - Home automation prototype
-  - Engineering debugging practice
-  - IoT portfolio project
-  faqs:
-  - question: Why does my DHT22 or BME280 climate sensor reading look wrong?
-    answer: Most wrong readings come from reversed power, loose breadboard rows, the wrong GPIO number in code,
-      or reading the sensor before it has settled.
-  - question: Why does relay output not respond?
-    answer: Check the ground connection first. Then confirm the output pin, power supply capacity, and whether the
-      output module uses active HIGH or active LOW logic.
-  - question: Can this control a household HVAC system?
-    answer: No. Keep this as a low-voltage fan, vent, or indicator prototype unless a qualified adult redesigns the
-      power and enclosure outside the breadboard lesson.
+  - Check all three supply domains while unpowered before applying power.
+  - Check startup/invalid OFF, two-attempt recovery, each threshold and the hold band. Record observations, not
+    just upload completion.
+  - Keep this a battery LED test; no thermal plant or protective control is validated.
+  engineering_explanation: The relay driver already provides the coil interface; no bare relay is wired to GPIO.
+    The 10k Signal pull-down draws about 0.33 mA at 3.3 V. The separate 3 V LED current is (3 V − LED forward voltage)/330
+    Ω; even the resistor-only upper bound is about 9.1 mA at nominal 3 V. No motor flyback circuit is needed for
+    this non-inductive LED contact load; adding motors is outside this arrangement.
+  related_guides:
+  - title: DHT11 beginner lesson (different sensor)
+    href: /guides/read-temperature-dht22.html
+    description: Learn sensor wiring, then use DHT22 assumptions here.
+  - title: Hysteresis and invalid-input policy
+    href: /guides/esp32-sensor-hysteresis.html
+    description: Trace two thresholds without pretending they establish physical safety.
+  references:
+  - title: Adafruit 385 DHT22 electrical/interval reference
+    href: https://www.adafruit.com/product/385
+  - title: Adafruit DHT library 1.4.6 implementation
+    href: https://github.com/adafruit/DHT-sensor-library/blob/1.4.6/DHT.cpp
+  - title: STEMMA non-latching relay 4409
+    href: https://www.adafruit.com/product/4409
 quality_status: golden
 status: complete
+meta_title: 'ESP32 Home Climate: DHT22 Humidity Relay Demo | ESP32 Engine'
