@@ -1,318 +1,182 @@
 slug: esp32-smart-street-light
-title: ESP32 Smart Street Light
 category: Smart City
-image_alt: ESP32 smart street light demo with light sensor and low-voltage lamp output
 og_image: /assets/images/og/esp32-smart-street-light.webp
 hero_image: /assets/images/generated/esp32-smart-street-light.webp
 featured_image: /assets/images/generated/esp32-smart-street-light.webp
 image: /assets/images/generated/esp32-smart-street-light.webp
-description: Build an ESP32 smart street light prototype with an LDR on GPIO33, a relay or low-voltage lamp control
-  output on GPIO25, Serial Monitor calibration, and day/night threshold logic.
 source_base: esp32-smart-street-light-with-ota-update
-sensor: LDR light sensor
-output: street light relay
 featured: false
 date_published: '2026-06-14'
-date_modified: '2026-08-26'
-hardware:
-  sensor_pin: GPIO33
-  output_pin: GPIO25
-  sensor_name: Ldr Sensor signal
-  output_name: Street Light Relay control
-  wiring:
-  - component: Ldr Sensor signal
-    pin: GPIO33
-  - component: Street Light Relay control
-    pin: GPIO25
-  - component: VCC
-    pin: 3.3V/5V
-  - component: GND
-    pin: GND
-meta_description: Build an ESP32 smart street light with LDR analog input on GPIO33, relay or low-voltage lamp control
-  on GPIO25, threshold code, calibration, and safety notes.
-meta_title: ESP32 Smart Street Light Tutorial with ESP32
-levels:
-  beginner:
-    level: beginner
-    overview_html: "<section class=\"content-section\" id=\"overview\">\n      <h2>Project Overview</h2>\n     \
-      \ <p>ESP32 reads the LDR signal on GPIO33, compares it with a calibrated night threshold, and drives the street\
-      \ light control output on GPIO25 when the area is dark enough.</p>\n      <ul class=\"overview-list\">\n        <li>LDR sensor signal\
-      \ connects to GPIO33 (ADC input)</li><li>Threshold is set in firmware and should be adjusted from Serial Monitor readings</li><li>Street\
-      \ light relay or low-voltage lamp control is driven on GPIO25 when the night condition is met</li><li>The main loop samples every 300\
-      \ ms while powered</li>\n      </ul>\n      </section>"
-    components:
-    - ESP32 Dev Board
-    - Ldr Sensor
-    - Street Light Relay
-    - 5V Power Supply
-    wiring:
-    - - Ldr Sensor signal
-      - GPIO33
-      - ''
-    - - Street Light Relay control
-      - GPIO25
-      - ''
-    - - VCC
-      - 3.3V/5V
-      - ''
-    - - GND
-      - GND
-      - ''
-    how: []
-    apps:
-    - Automatic street light monitoring with LDR day/night sensing
-    troubleshooting: []
-    upgrades: &id001
-    - Publish readings to an MQTT broker or Home Assistant
-    - Add motion-based dimming with a PIR sensor.
-    code: "// ESP32 Street Light for Urban Node\nconst int SENSOR_PIN = 33;\nconst int OUTPUT_PIN = 25;\nconst int\
-      \ THRESHOLD = 1812;\nconst int SAMPLE_DELAY_MS = 300;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(OUTPUT_PIN,\
-      \ OUTPUT);\n  pinMode(SENSOR_PIN, INPUT);\n  Serial.println(\"Starting: street light for urban node\");\n\
-      \  Serial.print(\"Threshold: \");\n  Serial.println(THRESHOLD);\n}\n\nvoid loop() {\n  int reading = analogRead(SENSOR_PIN);\n\
-      \  Serial.print(\"Ldr Sensor signal: \");\n  Serial.println(reading);\n  bool active = reading < THRESHOLD;\n\
-      \  digitalWrite(OUTPUT_PIN, active ? HIGH : LOW);\n  delay(SAMPLE_DELAY_MS);\n}"
-    code_filename: ''
-  intermediate:
-    level: intermediate
-    overview_html: <p>After day/night switching works, add hysteresis and a moving average so the relay or lamp driver does not chatter at sunrise, sunset, or under flickering indoor light.</p>
-    code: ''
-  advanced:
-    level: advanced
-    overview_html: <p>An advanced version can add motion-aware dimming or MQTT status after the local LDR threshold is proven. Keep lamp power on a properly rated low-voltage driver or supervised relay module.</p>
-    code: ''
-quality_status: golden_tutorial
 status: published
+quality_status: golden_tutorial
 import_tier: 1
 import_source: esp32-smart-street-light-with-ota-update-project-001.html
 format: golden
+title: 'ESP32 Street Light Model: Photocell and LED'
+meta_title: 'ESP32 Street Light Model: Photocell and LED'
+description: Use a bounded passive photocell divider and low-current LED to model day/night switching with raw-count
+  hysteresis; no relay, lux calibration or outdoor lamp.
+meta_description: Use a bounded passive photocell divider and low-current LED to model day/night switching with
+  raw-count hysteresis; no relay, lux calibration or outdoor lamp.
+image_alt: 'Illustrative ESP32 Street Light Model: Photocell and LED scene; not a physical wiring reference or recorded
+  build'
+date_modified: '2026-12-04'
+sensor: Passive photocell
+output: RedLED model
 keywords:
 - ESP32
-- ESP32 Smart Street Light
-- LDR light sensor
-- street light relay
-- Arduino tutorial
-- Smart City
-project:
-  icon: LAMP
-  mission_title: Build a Smart Street Light
-  difficulty: Beginner
-  age: Ages 12+
-  estimated_time: 70-100 min
-  budget: Under 30 USD
-  what_you_build: A light-sensing ESP32 street light prototype that reads an LDR voltage divider on GPIO33, prints
-    live light readings, compares them with a night threshold, and drives a relay module or low-voltage lamp control
-    signal on GPIO25.
-  story: 'ESP32 Smart Street Light solves a real beginner problem: turning an ESP32 reading into a useful physical
-    or networked result. Build this to learn LDR analog sensing, relay/driver control, hysteresis, and smart-city
-    style automation.
-
-
-    The tutorial focuses on the engineering path: prove the input, understand the circuit, write readable code,
-    then test the output under real conditions.'
-  eli12: The LDR is the project eye. In daylight it tells the ESP32 the area is bright; after sunset the number
-    changes and the code decides the street light should turn on.
-  parent_safety: This is a low-voltage learning project when powered from USB or a regulated bench supply. Unplug
-    power before rewiring. Keep water, motors, relays, lamps, and high-current loads physically away from the ESP32
-    unless a proper driver, enclosure, and adult supervision are used.
-  learning_objectives:
-  - Read an LDR voltage divider with ESP32 analog input.
-  - Use a threshold and hysteresis for stable day/night control.
-  - Drive a relay or transistor-controlled lamp output safely.
-  - Understand why sensor placement matters outdoors.
-  - Add motion-based brightness logic as an upgrade.
-  components:
-  - item: ESP32 Dev Board
-    note: Required for this build
-    icon: PART
-    link: /components/esp32-devkit.html
-  - item: Ldr Sensor
-    note: Light-level input for day/night decisions
-    icon: PART
-  - item: Relay module or low-voltage lamp driver
-    note: Output controlled from GPIO25
-    icon: PART
-    link: /components/relay-module.html
-  - item: Low-voltage lamp supply
-    note: Use a safe bench load for learning
-    icon: PART
-  - item: Breadboard and jumper wires
-    note: For safe low-voltage prototyping
-    icon: PART
-  - item: USB data cable
-    note: Programming and bench power
-    icon: PART
-  bom:
-  - part: ESP32 Dev Board
-    qty: '1'
-    estimated_cost: Varies
-    notes: Required for this build
-  - part: Ldr Sensor
-    qty: '1'
-    estimated_cost: Varies
-    notes: Required for this build
-  - part: Street Light Relay
-    qty: '1'
-    estimated_cost: Varies
-    notes: Required for this build
-  - part: 5V Power Supply
-    qty: '1'
-    estimated_cost: Varies
-    notes: Required for this build
-  - part: Breadboard and jumper wires
-    qty: 1 set
-    estimated_cost: Varies
-    notes: For safe low-voltage prototyping
+- low-voltage bench
+- Arduino-ESP32 3.3.2
+hardware:
+  sensor_name: Passive photocell
+  output_name: RedLED model
   wiring:
-    illustration_alt: ESP32 Smart Street Light wiring diagram
-    summary: Wire the LDR input first, confirm day and night readings in Serial Monitor, then connect the GPIO25
-      output to a relay module or low-voltage lamp driver. Do not put mains lighting on a breadboard.
+  - component: Passive photocell node
+    pin: GPIO33
+    notes: 10k top series plus photocell;10k to GND and100nF atnode. No moduleoutput.
+  - component: Model LED
+    pin: GPIO25
+    notes: HIGH ON via1k series LED;10k output-to GND.
+  - component: Supply / return
+    pin: 3V3 / GND
+    notes: No 5 V, relay or external lamp. Verify rail3.0–3.45V.
+project:
+  tutorial_flow: true
+  mission_title: Light-controlled LED model
+  difficulty: Intermediate
+  icon: Build
+  estimated_time: Setup time varies
+  budget: Parts cost varies
+  what_you_build: Use one passive photocell circuit on GPIO33 and a small GPIO25 LED to model a street light. Two
+    raw thresholds provide hysteresis. This is not an outdoor lamp, relay, mains installation or lux meter.
+  assumptions: 'Classic ESP32-WROOM-32/32E DevKit with the named GPIOs free; Arduino IDE 2.x and Arduino-ESP32 3.3.2
+    review baseline, not a latest-release claim. Serial Monitor 115200. Other board families require a different
+    reviewed pin map. Use the passive two-terminal photocell supplied as Adafruit161, not a comparator/AOUT/DOUT
+    module. A fixed10k resistor is in series above the node and a second10k is below it, both1%. Board3V3 is the
+    only supply (verify3.0–3.45V). The lamp model is one KingbrightWP7113ID red LED with1k series resistor. No high-current
+    driver is needed for this bounded indicator; actual lamp/strip drivers are not implemented. Documentation/API
+    review only: no sketch compilation, physical operation or electrical/mechanical validation. Hero artwork is
+    illustrative, not a physical wiring reference or tested build. Follow the labelled logical map and exact component
+    documentation.'
+  code:
+    filename: street-light.ino
+    content: "#include <Arduino.h>\n// Classic ESP32-WROOM; Arduino-ESP32 3.3.2. Passive photocell, not a module.\n\
+      constexpr uint8_t LDR_PIN=33, LED_PIN=25;\nconstexpr uint16_t DARK_ON=500, BRIGHT_OFF=900; // Illustrative\
+      \ raw counts, not lux.\nconstexpr uint32_t SAMPLE_MS=300;\nbool lamp=false;\nuint8_t darkStreak=0;\nuint32_t\
+      \ lastSample=0;\nvoid setup() {\n  pinMode(LED_PIN,OUTPUT); digitalWrite(LED_PIN,LOW);\n  Serial.begin(115200);\n\
+      \  analogReadResolution(12); analogSetPinAttenuation(LDR_PIN,ADC_11db);\n  Serial.println(\"Starts LED OFF.\
+      \ Raw light index only; open top path can look like darkness.\");\n}\nvoid loop() {\n  uint32_t now=millis();\n\
+      \  if (now-lastSample<SAMPLE_MS) return;\n  lastSample=now;\n  uint32_t sum=0; bool nearFullScale=false;\n\
+      \  for (uint8_t i=0;i<16;i++) {\n    uint16_t raw=analogRead(LDR_PIN); sum+=raw;\n    if (raw>=4000) nearFullScale=true;\n\
+      \    delay(1);\n  }\n  uint16_t raw=sum/16;\n  if (nearFullScale) {\n    lamp=false; darkStreak=0;\n    digitalWrite(LED_PIN,LOW);\n\
+      \    Serial.println(\"CHECK_WIRING: unexpected near-full-scale input; LED OFF\"); return;\n  }\n  if (raw<=DARK_ON)\
+      \ {\n    if (darkStreak<2) ++darkStreak;\n    if (darkStreak>=2) lamp=true;\n  } else {\n    darkStreak=0;\n\
+      \    if (raw>=BRIGHT_OFF) lamp=false;\n  }\n  digitalWrite(LED_PIN,lamp?HIGH:LOW);\n  Serial.printf(\"raw_counts=%u\
+      \ | model_LED=%s\\n\",unsigned(raw),lamp?\"ON\":\"OFF\");\n}\n"
+  related_projects: []
+  upgrade_ideas: []
+  safety_badge: Supervised low-voltage bench demonstration
+  parent_safety: USB-powered indoor tabletop model only; disconnect USB before wiring. No outdoor wiring, mains,
+    relay coil, lamp or strip connects to GPIO. Raw counts cannot establish calibrated brightness or reliable unattended
+    control. An open photocell/top wire looks like darkness and can turn the model LED ON; the example does not
+    diagnose every wiring fault.
+  components:
+  - item: ESP32-WROOM DevKit
+    note: Board3V3/GND only. GPIO33 ADC1 input, GPIO25 LED output.
+    link: /components/esp32-devkit.html
+  - item: Adafruit161 passive photocell
+    note: Two leads, no polarity; no exact resistance-to-lux or calibration curve assumed.
+  - item: Two10k resistors,1% and100nF capacitor
+    note: Series feed and node pull-down bound the ADC node even if photocell is shorted.
+  - item: KingbrightWP7113ID red LED,1k1% resistor and10k pull-down
+    note: Identify LED anode/cathode from actual datasheet.1k is in series,10k from GPIO25 to GND.
+  - item: Breadboard, jumper wires andUSB data cable
+    note: Check rail continuity; no external 5V connection.
+  wiring:
+    full_size_link: true
+    illustration_alt: Logical passive photocell with10k series feed and10k node pull-down onGPIO33,100nF toground;
+      GPIO25 through1k toredLED with10k output pull-down; board 3V3 only
+    summary: 3V3 → passive photocell →10k1%→ ADC nodeGPIO33. Node →10k1%→GND and100nF→GND. GPIO25→1k→LED anode,
+      cathodeGND;10k GPIO25-to GND.
     steps:
-    - Unplug USB before changing wires.
-    - Connect Ldr Sensor signal to GPIO33.
-    - Connect the relay module input or low-voltage lamp driver control to GPIO25.
-    - Connect VCC to 3.3V/5V.
-    - Connect GND to GND.
-    - Reconnect USB, upload the sketch, and open Serial Monitor at 115200 baud unless the code says otherwise.
+    - Unplug USB. Confirm a passive two-lead photocell and actual LED polarity; do not use an unspecified sensor/relay
+      module.
+    - Board3V3 to photocell; other photocell lead through10k1% to nodeGPIO33. A second10k1% from that node to GND;100nF
+      from node to GND. Photocell lead order does not matter.
+    - GPIO25 through1k to redLED anode; cathode to GND.10k from GPIO25 to GND keeps it biased low during reset.
+      No separate lamp supply.
+    - Reconnect USB and upload. Record actual bright/covered raw counts before choosing thresholds. With this orientation
+      light lowers photocell resistance and raises counts; covering lowers counts.
+    - Keep the LED from illuminating the photocell. Move slowly between light conditions; disconnect power before
+      simulating an open wire. Never use software thresholds as a protective device.
   gpio_map:
-  - signal: Ldr Sensor signal
+  - signal: Passive photocell node
     esp32_pin: GPIO33
-    direction: Input
-    notes: Match this wire to the code constant.
-  - signal: Relay or lamp driver control
+    direction: ADC1 input
+    notes: 10k top series plus photocell;10k to GND and100nF atnode. No moduleoutput.
+  - signal: Model LED
     esp32_pin: GPIO25
     direction: Output
-    notes: Control signal only; use a proper module or driver for the lamp side.
-  - signal: VCC
-    esp32_pin: 3.3V/5V
+    notes: HIGH ON via1k series LED;10k output-to GND.
+  - signal: Supply / return
+    esp32_pin: 3V3 / GND
     direction: Power
-    notes: Match this wire to the code constant.
-  - signal: GND
-    esp32_pin: GND
-    direction: Ground
-    notes: Match this wire to the code constant.
-  circuit_explanation: An LDR forms a voltage divider so changing light becomes changing voltage. The ESP32 reads
-    that voltage on an ADC pin. A relay or driver pin controls the lamp side, but actual lamps need a properly rated
-    isolated module and safe enclosure.
-  engineering_explanation: Outdoor lighting controllers need hysteresis because light changes gradually at sunrise
-    and sunset. Without hysteresis the output may chatter around the threshold. Professional systems also separate
-    sensor placement from lamp glare so the light does not fool its own sensor.
+    notes: No 5 V, relay or external lamp. Verify rail3.0–3.45V.
   libraries:
-  - name: Arduino ESP32 core
-    note: Install ESP32 board support in Arduino IDE.
-  code:
-    filename: esp32-smart-street-light.ino
-    content: "// ESP32 Street Light for Urban Node\nconst int SENSOR_PIN = 33;\nconst int OUTPUT_PIN = 25;\nconst\
-      \ int THRESHOLD = 1812;\nconst int SAMPLE_DELAY_MS = 300;\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(OUTPUT_PIN,\
-      \ OUTPUT);\n  pinMode(SENSOR_PIN, INPUT);\n  Serial.println(\"Starting: street light for urban node\");\n\
-      \  Serial.print(\"Threshold: \");\n  Serial.println(THRESHOLD);\n}\n\nvoid loop() {\n  int reading = analogRead(SENSOR_PIN);\n\
-      \  Serial.print(\"Ldr Sensor signal: \");\n  Serial.println(reading);\n  bool active = reading < THRESHOLD;\n\
-      \  digitalWrite(OUTPUT_PIN, active ? HIGH : LOW);\n  delay(SAMPLE_DELAY_MS);\n}"
-  code_explanation: The sketch starts Serial Monitor, defines readable pin constants, configures input and output
-    pins in setup(), then repeats the measurement and decision logic in loop(). The loop prints the live reading
-    first, compares it with a threshold, then changes the output. Printing before controlling the output makes debugging
-    much easier because you can see what the ESP32 believes is happening.
-  expected_output: >-
-    Serial Monitor should print "Starting: street light for urban node", show the threshold, then print live LDR
-    readings. Covering the LDR should move the reading below the threshold and turn the GPIO25 output on; bright
-    light should turn it off.
-  common_mistakes:
-  - text: Pointing the LDR at the lamp it controls.
-  - text: Switching a mains light on a breadboard.
-  - text: Skipping hysteresis and creating relay chatter.
-  - text: Powering a relay coil from a GPIO pin.
-  - text: Using ADC2 pins while Wi-Fi is active.
+  - name: Arduino-ESP32 3.3.2
+    note: Built-in ADC/GPIO; analogReadResolution12 and ADC_11db.
+  configuration: DARK_ON 500 and BRIGHT_OFF 900 are illustrative raw counts. Record repeatable bright/dark conditions
+    on the actual part and choose DARK_ON below BRIGHT_OFF within those observations. This is threshold tuning,
+    not sensor calibration. Raw12-bit counts are not calibrated millivolts or lux; use the linked ADC lesson for
+    attenuation and calibration details.
+  behavior:
+  - condition: Boot/reset
+    result: Model LED commanded LOW/OFF;10k output pull-down during high-impedance reset.
+  - condition: Two consecutive300ms samples <=DARK_ON
+    result: LED ON. Between thresholds keep previous state; a sample aboveDARK_ON clears the pending dark streak.
+  - condition: Sample >=BRIGHT_OFF
+    result: LED OFF. No guarantee against ambient flicker or feedback from the LED.
+  - condition: Any raw sample >=4000
+    result: 'Unexpected near-full-scale: LED OFF, clear streak and CHECK_WIRING; later low samples may recover.
+      Open/disconnected top path instead looks dark and is not detected.'
+  code_explanation: Sixteen readings form each raw average. The two thresholds implement the promised hysteresis
+    instead of leaving it as a future feature. A pending dark decision needs two consecutive samples, but this does
+    not verify sensor health. INPUT_PULLUP is not used on the analog node; the external10k defines its low state.
+  expected_output: Serial should report raw_counts and model_LED. Covering the photocell may cross the chosen dark
+    threshold; bright light may cross the upper threshold. Actual values vary and no observed reading, calibration
+    or switching result is supplied. A near-full-scale wiring message is not a universal disconnected-sensor detector.
   troubleshooting:
-  - problem: Light turns on and off repeatedly
-    fix: Add hysteresis and move the LDR away from the lamp beam.
-  - problem: Relay does not click
-    fix: Use a relay module with proper VCC, GND, IN wiring and common ground. Some relay modules are active LOW,
-      so test the module before connecting any load.
-  - problem: Analog reading is stuck
-    fix: 'Check the voltage divider: the LDR and fixed resistor must not both go to the same rail.'
-  - problem: Output switches at the wrong light level
-    fix: Record Serial Monitor readings in bright light and covered or dark conditions, then adjust THRESHOLD between
-      those two real values.
-  - problem: Motion sensor retriggers oddly
-    fix: Give PIR modules warm-up time and avoid pointing them at heat sources.
+  - problem: Always ON/low raw counts
+    fix: With power removed check top feed, photocell and node; an open top path is indistinguishable from darkness.
+      Do not lower thresholds to hide a broken wire.
+  - problem: Always OFF/high or fault counts
+    fix: Check10k node-to GND and100nF connection, correctGPIO33 and no5V path; power off before changes.
+  - problem: Repeated switching
+    fix: Check actual counts, ensure thresholds are separated and keep model LED/flashlight reflections away. Hysteresis
+      already exists; no relay or motion sensor is implemented.
   testing_checklist:
-  - Upload a simple Blink sketch first to confirm the board and USB cable work.
-  - Wire only power and ground, then confirm the board still boots.
-  - Connect the input signal and print raw readings before using thresholds.
-  - Trigger the real-world condition slowly and watch Serial Monitor.
-  - Connect the output only after the input reading is believable.
-  - Power-cycle the project and confirm it starts in a safe state.
-  engineer_tips:
-  - Use an LDR divider with a known resistor such as 10 kOhm.
-  - Keep high-voltage lamp wiring out of breadboards.
-  - Add hysteresis before adding Wi-Fi.
-  - Test the LDR reading with a flashlight and by covering it with your hand.
-  - Use a MOSFET for low-voltage LED strips and a relay only when isolation is needed.
-  performance_tips:
-  - Sample light every few seconds; daylight does not change millisecond by millisecond.
-  - Use deep sleep for solar prototypes.
-  - Dim LEDs with PWM instead of hard switching when using low-voltage lighting.
-  - Publish only state changes to save network traffic.
-  upgrade_ideas: *id001
-  real_world_applications:
-  - Solar street light controller prototype
-  - Porch or garden lighting automation
-  - Smart city classroom model
-  - Warehouse aisle lighting demonstration
-  downloads:
-  - text: ESP32 Smart Street Light Arduino sketch
-    note: Use the code section as the source sketch.
-  - text: Bench test checklist
-    note: Follow the testing checklist before permanent installation.
+  - Verify resistor values, LED polarity and3V3 rail before testing.
+  - Record raw bright/dark values and ON/OFF thresholds later; no values are reported as measured here.
+  - Observe reset and simulated open-top behavior only by rewiring unpowered; do not call this fail-safe.
+  engineering_explanation: For nonnegative photocell resistance Rlight, Vnode = Vrail × Rbottom / (Rlight + Rtop
+    + Rbottom). With a 3.45 V rail and 1% 10k resistors, maximum = 3.45 × 10100 / (9900 + 10100) = 1.74225 V. This
+    leaves ADC headroom below the classic ESP32 documented approximate 11 dB upper range of 3.1 V; near-zero readings
+    are also outside a useful precision claim. Supply voltage, GPIO limits and usable ADC range differ. Ignoring
+    LED forward drop, 1k at 1% limits the model LED to at most 3.45 / 990 ≈ 3.49 mA; the 10k pull-down separately
+    draws about 0.345 mA. These are design bounds, not measurements.
   related_guides:
-  - title: Mission 01 - Blink LED
-    href: /guides/blink-led-esp32.html
-    description: Verify uploads and simple outputs before adding hardware.
-  - title: Mission 08 - Analog Inputs
+  - title: Raw ADC and voltage limits
     href: /guides/analog-inputs.html
-    description: Understand changing sensor values before building threshold projects.
-  - title: Mission 07 - PWM Fundamentals
-    href: /guides/pwm-fundamentals.html
-    description: Learn brightness and output control concepts.
-  - title: ESP32 IoT Learning Path
-    href: /learning.html#iot-basics
-    description: Continue from local lighting logic to connected smart-home and smart-city builds.
-  related_projects:
-  - title: ESP32 Voice Controlled Relay
-    href: /projects/esp32-voice-controlled-relay.html
-    description: Compare relay safety and active-low output behavior before switching real loads.
-  - title: ESP32 Motion Security Alert
-    href: /projects/esp32-motion-security-alert.html
-    description: Add PIR motion thinking after the basic day/night light logic works.
-  - title: ESP32 Smart Parking Sensor
-    href: /projects/esp32-smart-parking-sensor.html
-    description: Practice another smart-city threshold project with clear sensor readings.
-  faqs:
-  - question: Why does the light turn on and off repeatedly?
-    answer: Relay chatter usually means the LDR reading is near the threshold or the lamp is shining back onto the
-      sensor. Add hysteresis and point the LDR away from the controlled light.
-  - question: Can I switch a household street light with this breadboard build?
-    answer: No. This tutorial is a low-voltage learning build only. Do not connect mains-powered lamps or outdoor
-      wiring to a breadboard relay circuit.
-  - question: Why is the analog reading stuck?
-    answer: Check the LDR module power, ground, signal wire, and GPIO33 connection before changing thresholds in the
-      sketch.
+    description: Understand counts versus voltage before choosing thresholds.
+  - title: Hysteresis and invalid readings
+    href: /guides/esp32-sensor-hysteresis.html
+    description: Trace two thresholds without treating software as physical protection.
   references:
-  - title: ESP32 ADC Documentation
-    href: https://docs.espressif.com/projects/esp-idf/en/latest/esp32/api-reference/peripherals/adc_oneshot.html
-  - title: Arduino ESP32 Core Documentation
-    href: https://docs.espressif.com/projects/arduino-esp32/en/latest/
-  complete:
-    summary: "Before treating this example as working on your hardware, compare the observed behavior with Expected Output and complete the checks on this page. If results differ, use Troubleshooting. Reading this tutorial does not establish successful compilation or hardware operation."
-    skills:
-    - Read and verify project input hardware
-    - Map signals to safe ESP32 GPIO pins
-    - Debug with Serial Monitor
-    - Apply safety and performance checks
-    - Plan the next learning step
-  build_photos:
-  - title: Breadboard overview
-    note: Show ESP32, module, output device, and power rails.
-  - title: Close-up wiring
-    note: Show signal pins clearly enough for learners to compare.
-  - title: Working output
-    note: Show Serial Monitor, LEDs, display, or dashboard after the condition changes.
+  - title: Adafruit passive photocell161
+    href: https://www.adafruit.com/product/161
+  - title: Adafruit photocell divider guidance
+    href: https://learn.adafruit.com/photocells/using-a-photocell
+  - title: Arduino-ESP32 3.3.2 ADC ranges/API
+    href: https://github.com/espressif/arduino-esp32/blob/3.3.2/docs/en/api/adc.rst
+  - title: KingbrightWP7113ID V14A
+    href: https://www.kingbrightusa.com/images/catalog/SPEC/WP7113ID.pdf

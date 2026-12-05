@@ -1,550 +1,214 @@
 slug: esp32-smart-parking-sensor
-title: ESP32 Smart Parking Sensor
 category: Smart City
-image_alt: ESP32 smart parking sensor with ultrasonic distance sensor and parking indicator LEDs
 og_image: /assets/images/og/esp32-smart-parking-sensor.webp
 hero_image: /assets/images/generated/esp32-smart-parking-sensor.webp
 featured_image: /assets/images/generated/esp32-smart-parking-sensor.webp
 image: /assets/images/generated/esp32-smart-parking-sensor.webp
-description: Build an educational ESP32 smart parking sensor with an HC-SR04, TRIG on GPIO5, ECHO on GPIO18 through
-  a 10 kOhm / 20 kOhm divider, and LEDs or dashboard output for free/occupied status.
-meta_description: Build an ESP32 smart parking sensor with HC-SR04 TRIG GPIO5, protected ECHO GPIO18, 5 V sensor power, LED status, distance thresholds, and calibration tips.
 source_base: esp32-smart-parking-sensor-legacy-import
-sensor: HC-SR04 TRIG
-output: HC-SR04 ECHO
 featured: false
 date_published: '2026-06-14'
-date_modified: '2026-08-22'
-quality_status: golden_tutorial
 status: published
+quality_status: golden_tutorial
 import_tier: 2
 import_source: batch-php
-hardware:
-  sensor_pin: GPIO 5
-  output_pin: GPIO 18 via divider
-  sensor_name: HC-SR04 TRIG
-  output_name: HC-SR04 ECHO
-  wiring:
-  - component: HC-SR04 TRIG
-    pin: GPIO 5
-  - component: HC-SR04 ECHO
-    pin: GPIO 18 via divider
-  - component: HC-SR04 VCC
-    pin: 5 V (Vin)
-  - component: HC-SR04 GND
-    pin: GND
-  - component: Green LED anode
-    pin: GPIO 25
-  - component: Red LED anode
-    pin: GPIO 26
-levels:
-  beginner:
-    level: beginner
-    overview_html: <p>In this beginner project you will connect an HC-SR04 ultrasonic distance sensor to the ESP32
-      and detect whether a vehicle is present in a parking bay. A measured distance below 50 cm indicates an occupied
-      bay. A green LED shows the bay is free and a red LED shows it is occupied. The Serial Monitor prints the measured
-      distance in centimetres every 500 ms.</p>
-    components:
-    - 1× ESP32 DevKit V1
-    - 1× HC-SR04 ultrasonic sensor — 5 V; use voltage divider on ECHO pin
-    - 1× Green LED 5 mm — Bay free indicator
-    - 1× Red LED 5 mm — Bay occupied indicator
-    - 2× 220 ohm resistor — LED current limiting
-    - 1× 10 kohm and 20 kohm resistor — Voltage divider for ECHO pin
-    - 1× Breadboard and jumper wires
-    wiring:
-    - - HC-SR04 TRIG
-      - GPIO 5
-      - 3.3 V output is sufficient for trigger
-    - - HC-SR04 ECHO
-      - GPIO 18 via divider
-      - ECHO is 5 V; divide with 10k+20k to 3.3 V
-    - - HC-SR04 VCC
-      - 5 V (Vin)
-      - ''
-    - - HC-SR04 GND
-      - GND
-      - ''
-    - - Green LED anode
-      - GPIO 25
-      - 220 ohm resistor
-    - - Red LED anode
-      - GPIO 26
-      - 220 ohm resistor
-    how:
-    - 'Ultrasonic Time-of-Flight Measurement: A 10 us HIGH pulse on TRIG fires an 8-cycle 40 kHz ultrasonic burst.
-      The ECHO pin goes HIGH when the burst leaves and LOW when the reflection returns. pulseIn() measures this
-      pulse duration in microseconds. Distance = duration * 0.034 / 2 (speed of sound divided by round-trip).'
-    - 'Vehicle Detection Threshold: A parking bay sensor mounted at 1-2 m height above an empty bay reads 100-200
-      cm to the ground. A parked car reduces this to 10-40 cm. The 50 cm threshold reliably distinguishes an occupied
-      bay from an empty one with margin for low vehicles.'
-    - 'Timeout Handling: pulseIn() with a 30,000 us timeout returns 0 if no echo is received within 30 ms. This
-      handles the case where the beam misses the car (extreme angle) or exceeds the 400 cm maximum range, returning
-      -1 to avoid false "free bay" readings.'
-    - 'LED Status Indication: Green LED (free) and red LED (occupied) give instant visual bay status visible from
-      a distance. In a real car park, replace LEDs with larger green/red indicators or an LED matrix sign visible
-      from the car park entrance.'
-    apps:
-    - Driveway parking assist showing distance to garage wall
-    - Small car park bay occupancy detection
-    - Motorcycle bay availability indicator
-    - Loading bay monitoring for logistics operations
-    troubleshooting:
-    - - Distance always reads -1 or 0
-      - Verify TRIG produces a 10 us pulse with an oscilloscope or by checking that digitalRead(TRIG) goes HIGH
-        briefly. Also ensure the voltage divider correctly reduces the 5 V ECHO signal to below 3.3 V before it
-        reaches the ESP32 pin.
-    - - Reading fluctuates by 10-20 cm
-      - Take a rolling average of 5 readings. HC-SR04 readings vary by 1-3 cm normally. Large jumps indicate acoustic
-        interference from nearby ultrasonic sources or the sensor beam reflecting off surrounding objects at an
-        angle.
-    - - Sensor does not detect low sports cars
-      - Mount the sensor lower (40-60 cm above ground) or at an angle to ensure the beam hits the vehicle roof or
-        bonnet rather than passing over it.
-    - - LED shows occupied in an empty bay
-      - Adjust BAY_THRESHOLD_CM. Measure the actual distance from sensor to ground in an empty bay using the Serial
-        Monitor and set the threshold 20 cm below that reading.
-    upgrades: &id001
-    - Add a 4-digit 7-segment display to show remaining free spaces in a multi-bay system
-    - Add Wi-Fi and publish bay status to a web dashboard
-    - Add a buzzer that sounds when a vehicle parks in a reserved bay
-    - Add a second sensor to detect if a vehicle is entering or leaving the bay
-    code: "// ESP32 Smart Parking Sensor - Beginner\n// Single bay HC-SR04 distance + LED status\n\nconst int TRIG\
-      \ = 5;\nconst int ECHO = 18;\nconst int LED_FREE = 25;\nconst int LED_OCC  = 26;\nconst float BAY_THRESHOLD_CM\
-      \ = 50.0; // Vehicle present if closer than this\n\nlong measureCm() {\n  digitalWrite(TRIG, LOW);\n  delayMicroseconds(2);\n\
-      \  digitalWrite(TRIG, HIGH);\n  delayMicroseconds(10);\n  digitalWrite(TRIG, LOW);\n  long duration = pulseIn(ECHO,\
-      \ HIGH, 30000); // 30 ms timeout\n  if (duration == 0) return -1; // No echo received\n  return duration *\
-      \ 0.034 / 2; // Convert to cm\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(TRIG, OUTPUT);\n  pinMode(ECHO,\
-      \ INPUT);\n  pinMode(LED_FREE, OUTPUT);\n  pinMode(LED_OCC,  OUTPUT);\n}\n\nvoid loop() {\n  long dist = measureCm();\n\
-      \  bool occupied = (dist > 0 && dist < BAY_THRESHOLD_CM);\n\n  Serial.printf(\"Distance: %ld cm  Bay: %sn\"\
-      ,\n    dist, occupied ? \"OCCUPIED\" : \"FREE\");\n\n  digitalWrite(LED_FREE, occupied ? LOW  : HIGH);\n \
-      \ digitalWrite(LED_OCC,  occupied ? HIGH : LOW);\n  delay(500);\n}"
-    code_filename: esp32-smart-parking-beginner.ino
-  intermediate:
-    level: intermediate
-    overview_html: <p>The intermediate build monitors four parking bays using four HC-SR04 sensors and displays
-      the total available space count on a TM1637 four-digit LED display at the car park entrance. Each bay status
-      is also shown on an OLED with bay numbers. Wi-Fi connects the system to a web page that shows a live grid
-      of bay occupancy, updating every 3 seconds using JavaScript polling.</p>
-    components:
-    - 1× ESP32 DevKit V1
-    - 4× HC-SR04 ultrasonic sensor — One per bay
-    - 1× TM1637 4-digit LED display — Shows available space count
-    - 1× SSD1306 OLED 128x64 I2C — Shows per-bay status
-    - 1× Wi-Fi router — Web dashboard access
-    - 1× Voltage divider resistors (x4 pairs) — 10k+20k per ECHO pin
-    wiring:
-    - - Bay 1 TRIG/ECHO
-      - GPIO 5 / GPIO 18
-      - ECHO via voltage divider
-    - - Bay 2 TRIG/ECHO
-      - GPIO 17 / GPIO 16
-      - ECHO via voltage divider
-    - - Bay 3 TRIG/ECHO
-      - GPIO 4 / GPIO 2
-      - ECHO via voltage divider
-    - - Bay 4 TRIG/ECHO
-      - GPIO 15 / GPIO 13
-      - ECHO via voltage divider
-    - - TM1637 CLK/DIO
-      - GPIO 32 / GPIO 33
-      - ''
-    - - OLED SDA/SCL
-      - GPIO 21 / GPIO 22
-      - ''
-    how:
-    - 'Sequential Bay Scanning: Sensors are fired one at a time with a 60 ms gap between each to prevent cross-talk
-      (one sensor echo being received by a neighbouring sensor). The 60 ms gap corresponds to a 1020 cm round-trip,
-      well beyond the 50 cm detection range.'
-    - 'TM1637 Space Counter: The TM1637 four-digit display shows the number of free spaces at the car park entrance.
-      disp.showNumberDec() converts the integer free count to a 7-segment display pattern. Brightness is set to
-      maximum (7) for outdoor visibility.'
-    - 'OLED Per-Bay Grid: The OLED shows each bay number and its status on a separate line. This detail view is
-      useful for the car park attendant monitoring station. The web dashboard provides the same information remotely.'
-    - 'Auto-Refresh Web Dashboard: The HTML page includes a meta refresh tag with a 3-second interval, causing the
-      browser to reload the page automatically. Each reload triggers a fresh sensor scan and returns the current
-      occupancy state.'
-    apps:
-    - Office car park entrance sign showing available spaces
-    - Shopping centre parking level guidance system
-    - Hospital visitor car park real-time availability board
-    - Airport short-stay parking bay monitoring
-    troubleshooting:
-    - - Two adjacent sensors interfere with each other
-      - Increase the delay between sensor firings from 60 ms to 100 ms. Mount sensors with at least 30 cm lateral
-        separation and angle them slightly downward to minimise beam overlap.
-    - - TM1637 shows dashes instead of numbers
-      - Verify CLK and DIO are correctly connected. The TM1637 uses a custom protocol, not standard I2C. Check that
-        both pins are not floating; add 10 kohm pull-ups to 3.3 V if the signal is weak.
-    - - Web dashboard shows stale data
-      - The meta refresh tag reloads every 3 seconds. If the ESP32 is busy in the sensor scan loop, server.handleClient()
-        may be delayed. Reduce the sensor scan loop to under 2 seconds total for all four bays.
-    upgrades:
-    - Replace the meta-refresh with SSE or WebSocket for true real-time updates
-    - Add a reservation system where users can book a bay via the web page
-    - Add outdoor-rated NeoPixel panels above each bay (green=free, red=occupied)
-    - Add a second ESP32 at the car park exit to count vehicles leaving
-    code: "// ESP32 Smart Parking - Intermediate (4 bays + TM1637 + web dashboard)\n#include <Wire.h>\n#include\
-      \ <Adafruit_SSD1306.h>\n#include <TM1637Display.h>\n#include <WiFi.h>\n#include <WebServer.h>\n\nAdafruit_SSD1306\
-      \ oled(128,64,&Wire,-1);\nTM1637Display disp(32,33);\nWebServer server(80);\n\nconst char* SSID=\"YourSSID\"\
-      , *PASS=\"YourPass\";\nconst int NUM_BAYS=4;\nconst int TRIG[]={5,17,4,15};\nconst int ECHO[]={18,16,2,13};\n\
-      const float THRESH=50.0;\nbool occupied[4]={false,false,false,false};\n\nlong measureCm(int bay){\n  digitalWrite(TRIG[bay],LOW);\
-      \ delayMicroseconds(2);\n  digitalWrite(TRIG[bay],HIGH); delayMicroseconds(10);\n  digitalWrite(TRIG[bay],LOW);\n\
-      \  long d=pulseIn(ECHO[bay],HIGH,30000);\n  return d>0?d*0.034/2:-1;\n}\n\nvoid scanBays(){\n  for(int i=0;i<NUM_BAYS;i++){\n\
-      \    long d=measureCm(i);\n    occupied[i]=(d>0&&d<THRESH);\n    delay(60); // prevent sensor cross-talk\n\
-      \  }\n}\n\nint freeCount(){\n  int n=0;\n  for(int i=0;i<NUM_BAYS;i++) if(!occupied[i]) n++;\n  return n;\n\
-      }\n\nvoid serveStatus(){\n  String body=\"<h2>Parking Status</h2><table border=1>\";\n  for(int i=0;i<NUM_BAYS;i++){\n\
-      \    body+=\"<tr><td>Bay \"+String(i+1)+\"</td><td style=\"color:\"+\n          String(occupied[i]?\"red\"\
-      :\"green\")+\"\">\"\n          +String(occupied[i]?\"OCCUPIED\":\"FREE\")+\"</td></tr>\";\n  }\n  body+=\"\
-      </table><p>Free: \"+String(freeCount())+\"/\"+String(NUM_BAYS)+\"</p>\"\n        \"<meta http-equiv=\"refresh\"\
-      \ content=\"3\">\";\n  server.send(200,\"text/html\",body);\n}\n\nvoid setup(){\n  Serial.begin(115200);\n\
-      \  for(int i=0;i<NUM_BAYS;i++){\n    pinMode(TRIG[i],OUTPUT); pinMode(ECHO[i],INPUT);\n  }\n  Wire.begin(21,22);\n\
-      \  oled.begin(SSD1306_SWITCHCAPVCC,0x3C);\n  oled.setTextColor(WHITE);\n  disp.setBrightness(7);\n  WiFi.begin(SSID,PASS);\n\
-      \  while(WiFi.status()!=WL_CONNECTED) delay(500);\n  server.on(\"/\",serveStatus);\n  server.begin();\n  Serial.printf(\"\
-      Dashboard: http://%s/n\",WiFi.localIP().toString().c_str());\n}\n\nvoid loop(){\n  server.handleClient();\n\
-      \  scanBays();\n  int free=freeCount();\n  disp.showNumberDec(free,false);\n  oled.clearDisplay(); oled.setTextSize(1);\
-      \ oled.setCursor(0,0);\n  oled.printf(\"Free: %d/%dn\",free,NUM_BAYS);\n  for(int i=0;i<NUM_BAYS;i++)\n  \
-      \  oled.printf(\"Bay %d: %sn\",i+1,occupied[i]?\"OCC \":\"FREE\");\n  oled.display();\n  delay(1000);\n}"
-    code_filename: esp32-smart-parking-intermediate.ino
-  advanced:
-    level: advanced
-    overview_html: <p>The advanced build publishes real-time parking bay occupancy data to an MQTT broker with per-bay
-      topics. A Node-RED dashboard visualises a scalable car park floor plan. Vehicles entering and leaving are
-      counted to track total capacity utilisation. Predictive occupancy analytics use time-of-day patterns stored
-      in NVS to display expected peak and off-peak times on the web dashboard.</p>
-    components:
-    - 1× ESP32 DevKit V1
-    - 4× HC-SR04 ultrasonic sensors
-    - 1× MQTT broker (Mosquitto)
-    - 1× Node-RED with dashboard plugin
-    - 1× TM1637 display — Entrance sign
-    wiring:
-    - - All sensors and display
-      - Same as intermediate
-      - ''
-    how:
-    - 'Change-on-Event Publishing: Bay MQTT messages are published only when occupancy state changes (free to occupied
-      or vice versa), not on every scan cycle. This reduces broker traffic while ensuring state changes reach subscribers
-      immediately. The retain=true flag ensures new subscribers receive the current state immediately upon connection.'
-    - 'Retained MQTT Topics: Setting retain=true on MQTT publish stores the last message at the broker. When a new
-      subscriber (Node-RED dashboard, mobile app) connects, it immediately receives the current occupancy state
-      without waiting for the next publish cycle.'
-    - 'Hourly Occupancy Analytics: An exponential moving average of occupied bay count per hour is stored in NVS
-      for each of 24 hours. Over days of operation this builds a statistical occupancy profile: hour 8-9 typically
-      high, hour 14 typically low. getPeakHour() returns the historically busiest hour.'
-    - 'Node-RED Floor Plan Dashboard: Node-RED subscribes to parking/bay/1 through parking/bay/4 and updates gauge
-      widgets on the dashboard. A template widget renders an SVG floor plan with per-bay colour coding: green for
-      free, red for occupied, updating in real time as MQTT messages arrive.'
-    apps:
-    - Smart city connected parking guidance system
-    - Airport car park management with mobile app integration
-    - University campus parking permit enforcement system
-    - EV charging bay availability notification service
-    troubleshooting:
-    - - Node-RED dashboard shows stale bay status after reboot
-      - The ESP32 republishes all bay statuses on first MQTT connection. Ensure the initial publishBay() loop runs
-        in setup() after MQTT connects, not just in loop() on state change.
-    - - Occupancy analytics shows all zeros
-      - Check that NTP sync has occurred before reading tm_hour. Add a delay after configTime() to allow at least
-        one NTP sync before the first analytics update.
-    - - MQTT broker receives duplicate bay messages
-      - The change-detection logic compares occupied[i] before and after the scan. If the delay between scans allows
-        transient readings, add a 3-reading majority vote before treating a state change as confirmed.
-    upgrades:
-    - Add a mobile app using Flutter that shows real-time bay availability and navigates the driver to a free bay
-    - 'Integrate with a payment system: publish entry/exit events to a billing MQTT topic'
-    - Add LPR (licence plate recognition) using an ESP32-CAM at the entrance for permit validation
-    - 'Add predictive hold: reserve a bay 5 minutes before the historical peak hour begins'
-    code: "// ESP32 Smart Parking - Advanced (MQTT + occupancy analytics)\n#include <WiFi.h>\n#include <PubSubClient.h>\n\
-      #include <ArduinoJson.h>\n#include <Preferences.h>\n#include <time.h>\n\nWiFiClient wifiClient;\nPubSubClient\
-      \ mqtt(wifiClient);\nPreferences prefs;\n\nconst char* SSID=\"YourSSID\", *PASS=\"YourPass\";\nconst char*\
-      \ MQTT_HOST=\"192.168.1.100\";\nconst char* TOPIC_BASE=\"parking/bay/\";\nconst char* TOPIC_SUMMARY=\"parking/summary\"\
-      ;\n\nconst int NUM_BAYS=4;\nconst int TRIG[]={5,17,4,15};\nconst int ECHO[]={18,16,2,13};\nbool occupied[4]={false};\n\
-      int occupancyByHour[24]={0}; // count of occupied readings per hour\n\nlong measureCm(int bay){\n  digitalWrite(TRIG[bay],LOW);\
-      \ delayMicroseconds(2);\n  digitalWrite(TRIG[bay],HIGH); delayMicroseconds(10);\n  digitalWrite(TRIG[bay],LOW);\n\
-      \  long d=pulseIn(ECHO[bay],HIGH,30000);\n  return d>0?d*0.034/2:-1;\n}\n\nvoid publishBay(int bay){\n  String\
-      \ topic=String(TOPIC_BASE)+String(bay+1);\n  StaticJsonDocument<64> doc;\n  doc[\"bay\"]=bay+1; doc[\"occupied\"\
-      ]=occupied[bay];\n  char buf[64]; serializeJson(doc,buf);\n  mqtt.publish(topic.c_str(),buf,true); // retain=true\n\
-      }\n\nvoid publishSummary(){\n  int free=0;\n  for(int i=0;i<NUM_BAYS;i++) if(!occupied[i]) free++;\n  StaticJsonDocument<128>\
-      \ doc;\n  doc[\"free\"]=free; doc[\"total\"]=NUM_BAYS;\n  doc[\"utilisation\"]=(float)(NUM_BAYS-free)/NUM_BAYS*100.0f;\n\
-      \  struct tm ti; getLocalTime(&ti);\n  doc[\"hour\"]=ti.tm_hour;\n  doc[\"peak_hour\"]=getPeakHour();\n  char\
-      \ buf[128]; serializeJson(doc,buf);\n  mqtt.publish(TOPIC_SUMMARY,buf,true);\n}\n\nint getPeakHour(){\n  int\
-      \ peak=0,peakH=0;\n  for(int h=0;h<24;h++) if(occupancyByHour[h]>peak){peak=occupancyByHour[h];peakH=h;}\n\
-      \  return peakH;\n}\n\nvoid setup(){\n  Serial.begin(115200);\n  for(int i=0;i<NUM_BAYS;i++){ pinMode(TRIG[i],OUTPUT);\
-      \ pinMode(ECHO[i],INPUT); }\n  WiFi.begin(SSID,PASS);\n  while(WiFi.status()!=WL_CONNECTED) delay(500);\n\
-      \  configTime(0,0,\"pool.ntp.org\");\n  mqtt.setServer(MQTT_HOST,1883);\n  // Load occupancy history from\
-      \ NVS\n  prefs.begin(\"park\",true);\n  for(int h=0;h<24;h++) occupancyByHour[h]=prefs.getInt(String(h).c_str(),0);\n\
-      \  prefs.end();\n}\n\nvoid loop(){\n  if(!mqtt.connected()) mqtt.connect(\"ESP32Parking\");\n  mqtt.loop();\n\
-      \  for(int i=0;i<NUM_BAYS;i++){\n    bool prev=occupied[i];\n    long d=measureCm(i);\n    occupied[i]=(d>0&&d<50.0f);\n\
-      \    if(occupied[i]!=prev) publishBay(i);\n    delay(60);\n  }\n  // Update hourly analytics\n  struct tm\
-      \ ti; getLocalTime(&ti);\n  int occ=0; for(int i=0;i<NUM_BAYS;i++) if(occupied[i]) occ++;\n  occupancyByHour[ti.tm_hour]=(occupancyByHour[ti.tm_hour]+occ)/2;\n\
-      \  prefs.begin(\"park\",false);\n  for(int h=0;h<24;h++) prefs.putInt(String(h).c_str(),occupancyByHour[h]);\n\
-      \  prefs.end();\n  publishSummary();\n  delay(30000); // Summary every 30 s; bay changes publish immediately\n\
-      }"
-    code_filename: esp32-smart-parking-advanced.ino
-related_slugs:
-- esp32-distance-monitoring-system
-- esp32-smart-street-light
 format: golden
+title: 'ESP32 Parking Model: Valid Echo or UNKNOWN'
+meta_title: 'ESP32 Parking Model: Valid Echo or UNKNOWN'
+description: Read a 5 V TTL HC-SR04 through a 3V3 logic buffer; classify valid tabletop echoes and keep both status
+  LEDs off on timeout or out-of-range estimates.
+meta_description: Read a 5 V TTL HC-SR04 through a 3V3 logic buffer; classify valid tabletop echoes and keep both
+  status LEDs off on timeout or out-of-range estimates.
+image_alt: 'Illustrative ESP32 Parking Model: Valid Echo or UNKNOWN scene; not a physical wiring reference or recorded
+  build'
+date_modified: '2026-12-04'
+sensor: HC-SR04 viaLVC245A
+output: Two status LEDs
 keywords:
 - ESP32
-- ESP32 Smart Parking Sensor
-- HC-SR04 TRIG
-- HC-SR04 ECHO
-- Arduino tutorial
-- Smart City
-meta_title: ESP32 Smart Parking Sensor Tutorial with ESP32
-project:
-  icon: PARK
-  mission_title: Build a Smart Parking Sensor
-  difficulty: Beginner
-  age: Ages 12+
-  estimated_time: 60-90 min
-  budget: Under 25 USD
-  what_you_build: An educational parking-bay prototype that measures distance with an HC-SR04 ultrasonic sensor,
-    protects ECHO with a 10 kOhm / 20 kOhm divider before GPIO18, and uses green/red LEDs or a dashboard output
-    to show whether the bay is free or occupied.
-  story: 'ESP32 Smart Parking Sensor solves a real beginner problem: turning an ESP32 reading into a useful physical
-    or networked result. Build this if you want a practical distance-sensing project that teaches timing, voltage
-    protection, and threshold decisions.
-
-
-    The tutorial focuses on the engineering path: prove the input, understand the circuit, write readable code,
-    then test the output under real conditions. Treat this as a bench prototype for learning, not a weatherproof or
-    road-approved automotive device.'
-  eli12: The ultrasonic sensor works like a bat calling into a space and listening for the echo. The ESP32 measures
-    how long the echo takes to return and decides whether a car is close enough to count as parked.
-  parent_safety: This is a low-voltage learning project when powered from USB or a regulated bench supply. Unplug
-    power before rewiring. Keep water, motors, relays, lamps, and high-current loads physically away from the ESP32
-    unless a proper driver, enclosure, and adult supervision are used. Do not mount this educational prototype where
-    a driver depends on it for safety.
-  learning_objectives:
-  - Trigger an HC-SR04 sensor from an ESP32.
-  - Protect the ESP32 input from a 5 V echo signal.
-  - Convert echo time into distance in centimeters.
-  - Choose a parking threshold from measured data.
-  - Use LEDs or displays to communicate occupied/free status.
-  components:
-  - item: 1× ESP32 DevKit V1
-    note: Required for this build
-    icon: PART
-    link: /components/esp32-devkit.html
-  - item: 1× HC-SR04 ultrasonic sensor
-    note: 5 V; use voltage divider on ECHO pin
-    icon: PART
-    link: /components/hc-sr04.html
-  - item: 1× Green LED 5 mm
-    note: Bay free indicator
-    icon: PART
-  - item: 1× Red LED 5 mm
-    note: Bay occupied indicator
-    icon: PART
-  - item: 2× 220 ohm resistor
-    note: LED current limiting
-    icon: PART
-  - item: 1× 10 kohm and 20 kohm resistor
-    note: Voltage divider for ECHO pin
-    icon: PART
-  - item: 1× Breadboard and jumper wires
-    note: Required for this build
-    icon: PART
-  - item: USB data cable
-    note: Programming and bench power
-    icon: PART
-  bom:
-  - part: 1× ESP32 DevKit V1
-    qty: '1'
-    estimated_cost: Varies
-    notes: Required for this build
-  - part: 1× HC-SR04 ultrasonic sensor
-    qty: '1'
-    estimated_cost: Varies
-    notes: 5 V; use voltage divider on ECHO pin
-  - part: 1× Green LED 5 mm
-    qty: '1'
-    estimated_cost: Varies
-    notes: Bay free indicator
-  - part: 1× Red LED 5 mm
-    qty: '1'
-    estimated_cost: Varies
-    notes: Bay occupied indicator
-  - part: 2× 220 ohm resistor
-    qty: '1'
-    estimated_cost: Varies
-    notes: LED current limiting
-  - part: 1× 10 kohm and 20 kohm resistor
-    qty: '1'
-    estimated_cost: Varies
-    notes: Voltage divider for ECHO pin
+- low-voltage bench
+- Arduino-ESP32 3.3.2
+hardware:
+  sensor_name: HC-SR04 viaLVC245A
+  output_name: Two status LEDs
   wiring:
-    illustration_alt: ESP32 Smart Parking Sensor wiring diagram
-    summary: Wire the HC-SR04 first, confirm readings in Serial Monitor, then connect the LED output hardware. GPIO5
-      sends the trigger pulse, GPIO18 reads ECHO only after the 10 kOhm / 20 kOhm divider, and the threshold decides
-      free or occupied.
-    steps:
-    - Unplug USB before changing wires.
-    - Connect HC-SR04 TRIG to GPIO 5 (3.3 V output is sufficient for trigger).
-    - Connect HC-SR04 ECHO to GPIO 18 via divider (ECHO is 5 V; divide with 10k+20k to 3.3 V).
-    - Connect HC-SR04 VCC to 5 V (Vin).
-    - Connect HC-SR04 GND to GND.
-    - Connect Green LED anode to GPIO 25 (220 ohm resistor).
-    - Connect Red LED anode to GPIO 26 (220 ohm resistor).
-    - Reconnect USB, upload the sketch, and open Serial Monitor at 115200 baud unless the code says otherwise.
-  gpio_map:
-  - signal: HC-SR04 TRIG
-    esp32_pin: GPIO 5
-    direction: Output
-    notes: 3.3 V output is sufficient for trigger
-  - signal: HC-SR04 ECHO
-    esp32_pin: GPIO 18 via divider
-    direction: Input
-    notes: ECHO is 5 V; divide with 10k+20k to 3.3 V
-  - signal: HC-SR04 VCC
-    esp32_pin: 5 V (Vin)
-    direction: Power
-    notes: Match this wire to the code constant.
-  - signal: HC-SR04 GND
-    esp32_pin: GND
-    direction: Ground
-    notes: Match this wire to the code constant.
-  - signal: Green LED anode
-    esp32_pin: GPIO 25
-    direction: Output
-    notes: 220 ohm resistor
-  - signal: Red LED anode
-    esp32_pin: GPIO 26
-    direction: Output
-    notes: 220 ohm resistor
-  circuit_explanation: GPIO5 sends a short trigger pulse. The HC-SR04 sends back an echo pulse whose width represents
-    distance. Because many HC-SR04 modules output 5 V on ECHO, the signal must be reduced to 3.3 V before it enters
-    the ESP32. LEDs on separate GPIO pins show the bay state.
-  engineering_explanation: Ultrasonic parking sensors are time-of-flight systems. They work best when the target
-    surface reflects sound back toward the sensor. Angle, height, wind, nearby sensors, and soft surfaces can all
-    affect readings, so a reliable parking project uses averaging, timeout handling, and a threshold measured from
-    the real bay. In this beginner build BAY_THRESHOLD_CM is 50 cm, but the correct value should come from your own
-    empty-bay and occupied-bay Serial Monitor readings.
-  libraries:
-  - name: Arduino ESP32 core
-    note: Install ESP32 board support in Arduino IDE.
+  - component: TRIG
+    pin: GPIO23
+    notes: 12us HIGH pulse,10k to GND. Changed from oldGPIO5.
+  - component: ECHO
+    pin: GPIO18 viaLVC245A
+    notes: SensorECHO→A1pin2→B1pin18→GPIO18.100k A1-to GND; no direct5V.
+  - component: Buffer supply/control
+    pin: 3V3/GND
+    notes: VCC20,GND10,DIR1HIGH,/OE19LOW;100nF. Unused A3–9 GND, B17–11 NC.
+  - component: Green / red
+    pin: GPIO25 / GPIO26
+    notes: Each1k series resistor; cathodesGND. BothOFF meansUNKNOWN, not a lamp failure diagnosis.
+  - component: Sensor supply
+    pin: External5V / commonGND
+    notes: 4.75–5.25V bounded supply; no shared positive rail.
+project:
+  tutorial_flow: true
+  mission_title: Ultrasonic tabletop occupancy indicator
+  difficulty: Intermediate
+  icon: Build
+  estimated_time: Setup time varies
+  budget: Parts cost varies
+  what_you_build: Measure one classroom target with one HC-SR04 and classify valid estimates below50cm as OCCUPIED
+    or at/above50cm as FREE. Timeout, stuck-high ECHO and out-of-range estimates are UNKNOWN with both LEDs OFF.
+    This is not a certified vehicle-safety aid or a full parking-bay system.
+  assumptions: 'Classic ESP32-WROOM-32/32E DevKit with the named GPIOs free; Arduino IDE 2.x and Arduino-ESP32 3.3.2
+    review baseline, not a latest-release claim. Serial Monitor 115200. Other board families require a different
+    reviewed pin map. Use the5V HC-SR04 TTL module described by ElecFreaks, not an unverified HC-SR04-labelled clone,
+    waterproof unit or3V-only variant. Its ECHO connects through exact TI SN74LVC245AN PDIP20, powered at3V3, whose
+    inputs tolerate5.5V and acceptTTL levels. Do not substitute74HC245 or power thisLVC chip at5V. TRIG moves from
+    strappingGPIO5 to GPIO23; ECHO remainsGPIO18. The specified TTL trigger accepts3.3V; a carrier requiring different
+    thresholds is outside this setup. Documentation/API review only: no sketch compilation, physical operation or
+    electrical/mechanical validation. Hero artwork is illustrative, not a physical wiring reference or tested build.
+    Follow the labelled logical map and exact component documentation.'
   code:
-    filename: esp32-smart-parking-sensor.ino
-    content: "// ESP32 Smart Parking Sensor - Beginner\n// Single bay HC-SR04 distance + LED status\n\nconst int\
-      \ TRIG = 5;\nconst int ECHO = 18;\nconst int LED_FREE = 25;\nconst int LED_OCC  = 26;\nconst float BAY_THRESHOLD_CM\
-      \ = 50.0; // Vehicle present if closer than this\n\nlong measureCm() {\n  digitalWrite(TRIG, LOW);\n  delayMicroseconds(2);\n\
-      \  digitalWrite(TRIG, HIGH);\n  delayMicroseconds(10);\n  digitalWrite(TRIG, LOW);\n  long duration = pulseIn(ECHO,\
-      \ HIGH, 30000); // 30 ms timeout\n  if (duration == 0) return -1; // No echo received\n  return duration *\
-      \ 0.034 / 2; // Convert to cm\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(TRIG, OUTPUT);\n  pinMode(ECHO,\
-      \ INPUT);\n  pinMode(LED_FREE, OUTPUT);\n  pinMode(LED_OCC,  OUTPUT);\n}\n\nvoid loop() {\n  long dist = measureCm();\n\
-      \  bool occupied = (dist > 0 && dist < BAY_THRESHOLD_CM);\n\n  Serial.printf(\"Distance: %ld cm  Bay: %sn\"\
-      ,\n    dist, occupied ? \"OCCUPIED\" : \"FREE\");\n\n  digitalWrite(LED_FREE, occupied ? LOW  : HIGH);\n \
-      \ digitalWrite(LED_OCC,  occupied ? HIGH : LOW);\n  delay(500);\n}"
-  code_explanation: The sketch starts Serial Monitor, defines readable pin constants, configures input and output
-    pins in setup(), then repeats the measurement and decision logic in loop(). The loop prints the live reading
-    first, compares it with a threshold, then changes the output. Printing before controlling the output makes debugging
-    much easier because you can see what the ESP32 believes is happening.
-  expected_output: Serial Monitor prints Distance values and FREE or OCCUPIED status. With the bay clear, the green
-    LED should be on. When a target is closer than BAY_THRESHOLD_CM, the red LED turns on. If readings are -1, debug
-    the HC-SR04 wiring and ECHO divider before trusting the LEDs.
-  common_mistakes:
-  - text: Connecting HC-SR04 ECHO directly to an ESP32 pin without level shifting.
-  - text: Mounting the sensor too high for low vehicles.
-  - text: Using one reading instead of averaging several readings.
-  - text: Forgetting that angled surfaces can reflect sound away from the receiver.
-  - text: Using a threshold copied from another parking bay.
+    filename: parking.ino
+    content: "#include <Arduino.h>\n// Classic ESP32-WROOM; Arduino-ESP32 3.3.2; specified 5 V HC-SR04 TTL module.\n\
+      // ECHO via 3.3 V SN74LVC245AN A1->B1. No direct 5 V ECHO to ESP32.\nconstexpr uint8_t TRIG=23, ECHO=18, FREE_LED=25,\
+      \ OCC_LED=26;\nconstexpr float THRESHOLD_CM=50.0f; // Classroom object threshold, not a vehicle guarantee.\n\
+      constexpr uint32_t PERIOD_MS=100, TIMEOUT_US=30000;\nuint32_t lastAttempt=0;\nvoid unknown(const char* reason)\
+      \ {\n  digitalWrite(FREE_LED,LOW); digitalWrite(OCC_LED,LOW);\n  Serial.printf(\"UNKNOWN: %s; both indicators\
+      \ OFF\\n\",reason);\n}\nvoid setup() {\n  pinMode(TRIG,OUTPUT); digitalWrite(TRIG,LOW);\n  pinMode(ECHO,INPUT);\n\
+      \  pinMode(FREE_LED,OUTPUT); digitalWrite(FREE_LED,LOW);\n  pinMode(OCC_LED,OUTPUT); digitalWrite(OCC_LED,LOW);\n\
+      \  Serial.begin(115200); lastAttempt=millis(); unknown(\"startup\");\n}\nvoid loop() {\n  uint32_t now=millis();\
+      \ if (now-lastAttempt<PERIOD_MS) return; lastAttempt=now;\n  if (digitalRead(ECHO)==HIGH) { unknown(\"ECHO\
+      \ already HIGH\"); return; }\n  digitalWrite(TRIG,LOW); delayMicroseconds(3);\n  digitalWrite(TRIG,HIGH);\
+      \ delayMicroseconds(12); digitalWrite(TRIG,LOW);\n  unsigned long duration=pulseIn(ECHO,HIGH,TIMEOUT_US);\n\
+      \  if (duration==0) { unknown(\"no complete pulse / timeout\"); return; }\n  float cm=duration*0.034f/2.0f;\
+      \ // Assumed 340 m/s, not temperature-compensated.\n  if (cm<2.0f || cm>400.0f) { unknown(\"outside documented\
+      \ nominal range\"); return; }\n  bool occupied=cm<THRESHOLD_CM;\n  digitalWrite(FREE_LED,occupied?LOW:HIGH);\
+      \ digitalWrite(OCC_LED,occupied?HIGH:LOW);\n  Serial.printf(\"estimated_cm=%.1f | model=%s\\n\",cm,occupied?\"\
+      OCCUPIED\":\"FREE\");\n}\n"
+  related_projects: []
+  upgrade_ideas: []
+  safety_badge: Supervised low-voltage bench demonstration
+  parent_safety: Indoor tabletop target only; no moving vehicle, gate, barrier, motor, buzzer or traffic-control
+    connection. Disconnect USB and5V before wiring. Sensor5V is not ESP32 logic voltage; never wireECHO directly
+    to GPIO. No-echo is unknown, not free. Even a valid pulse can be an unwanted reflection; software cannot guarantee
+    object/vehicle detection.
+  components:
+  - item: ESP32-WROOM DevKit
+    note: GPIO23 TRIG,18 input,25/26 status outputs.
+    link: /components/esp32-devkit.html
+  - item: Documented ElecFreaks HC-SR04,5V TTL
+    note: VCC/TRIG/ECHO/GND terminal names, not inferred physical orientation.
+    link: /components/hc-sr04.html
+  - item: TI SN74LVC245AN PDIP20,100nF bypass
+    note: VCC20 to 3V3,GND10; A1pin2 echo input, B1pin18 output. No divider in this design.
+  - item: External regulated5V within4.75–5.25V, at least100mA
+    note: Common ground, no connection to board USB/3V3 positive. Sensor only; not GPIO power.
+  - item: Kingbright WP7113GD green LED, WP7113ID red LED; two 1k 1% resistors
+    note: Green on GPIO25, red on GPIO26, each with its own series resistor; cathodes GND. Identify package polarity
+      from the exact LED datasheet. Brightness is not guaranteed at this reduced current.
+  - item: 10k TRIG pull-down and100k ECHO-input pull-down
+    note: TRIG23-to GND; inputA1-to GND. Breadboard/short leads verified.
+  wiring:
+    full_size_link: true
+    illustration_alt: Logical HC-SR04 TRIGGPIO23 with10k pull-down,5V module supply; ECHO through3V3 SN74LVC245AN
+      A1pin2 toB1pin18 thenGPIO18, green25 andred26 via1k resistors; not a physical pin layout
+    summary: HC-SR04 VCC external 5V, GND common, TRIGGPIO23, ECHO toLVC245A A1pin2. Buffer B1pin18 to GPIO18, VCC20 = 3V3, GND10 = GND, DIR1 = 3V3, /OE19 = GND.
+      LEDs25/26 each have1k.
+    steps:
+    - Unplug both supplies. Verify exact moduleTTL interface, TI chip suffix/package and labelled pin1/notch. Old10k/20k
+      ECHO divider is not used here.
+    - HC-SR04 VCC to regulated external 5V, GND to its negative and boardGND. Never join external 5V toUSB positive/board
+      3V3.
+    - TRIG to GPIO23 and10k to GND. Do not reuse oldGPIO5 wiring. ECHO toSN74LVC245AN A1pin2;100k fromA1 to GND
+      defines a disconnected echo asLOW.
+    - LVC245A VCCpin20 toboard 3V3,GNDpin10 to GND,100nF directly between20/10. DIRpin1 to 3V3 selectsA→B; /OEpin19
+      to GND enables. B1pin18 toESP32GPIO18.
+    - UnusedA2–A8 pins3–9 to GND. UnusedB2–B8 pins17–11 unconnected. These numbers are forPDIP20, not another chip/package.
+      No bare5V ECHO reachesESP32.
+    - Green LED uses GPIO25 → 1k → anode, cathode to GND; red LED uses GPIO26 → 1k → anode, cathode to GND. EveryLED has its own resistor. No
+      actuator is connected.
+    - Apply board USB/3V3 first, then sensor5V. On shutdown remove sensor5V beforeUSB. Upload, use a broad flat
+      tabletop target and keep it still. Disconnect both supplies before moving wires.
+  gpio_map:
+  - signal: TRIG
+    esp32_pin: GPIO23
+    direction: Output
+    notes: 12us HIGH pulse,10k to GND. Changed from oldGPIO5.
+  - signal: ECHO
+    esp32_pin: GPIO18 viaLVC245A
+    direction: Input
+    notes: SensorECHO→A1pin2→B1pin18→GPIO18.100k A1-to GND; no direct5V.
+  - signal: Buffer supply/control
+    esp32_pin: 3V3/GND
+    direction: Logic
+    notes: VCC20,GND10,DIR1HIGH,/OE19LOW;100nF. Unused A3–9 GND, B17–11 NC.
+  - signal: Green / red
+    esp32_pin: GPIO25 / GPIO26
+    direction: Outputs
+    notes: Each1k series resistor; cathodesGND. BothOFF meansUNKNOWN, not a lamp failure diagnosis.
+  - signal: Sensor supply
+    esp32_pin: External5V / commonGND
+    direction: Power
+    notes: 4.75–5.25V bounded supply; no shared positive rail.
+  libraries:
+  - name: Arduino-ESP32 3.3.2
+    note: Built-in GPIO/pulseIn; no ultrasonic library. No Wi-Fi/MQTT/display implementation.
+  configuration: Nominal distance estimate is duration_us*0.034/2 in centimetres, assuming340m/s. This is not a
+    calibrated or temperature-compensated measurement. THRESHOLD_CM 50 is a tabletop demonstration setting, not
+    a universal vehicle threshold.100ms trigger period exceeds the module recommendation of over60ms. Only2–400cm
+    estimates are classified; angle, target size, temperature and cross-talk still affect readings.
+  behavior:
+  - condition: Startup
+    result: Both indicators OFF; Serial UNKNOWN.
+  - condition: ECHO HIGH before trigger / no complete pulse within30ms
+    result: UNKNOWN; both indicators OFF. Disconnected input pulledLOW times out; this cannot diagnose every sensor
+      fault.
+  - condition: Estimated distance outside2–400cm
+    result: UNKNOWN; no forced plausible result or free indication.
+  - condition: Valid estimated distance <50cm / >=50cm
+    result: RedOCCUPIED / greenFREE. This classifies an echo estimate, not independently verified bay occupancy.
+  code_explanation: Check idleECHO, issue a12us trigger and request one bounded pulseIn. The pinned core returns0
+    on timeout; the sketch handles that before classification. Range checking also precedes theLED decision. Invalid
+    branches clear both outputs. A valid but wrong reflection remains possible; no software timeout establishes
+    safe vehicle clearance.
+  expected_output: Serial should begin UNKNOWN and later print estimated_cm with modelOCCUPIED/FREE for suitable
+    echoes. With no echo or a disconnected sensor it should reportUNKNOWN, never an ordinaryFREE result. No observed
+    distance, accuracy, vehicle test or successful operation is supplied. Threshold jitter is possible; filtering/hysteresis
+    and multi-bay/network functions are deferred, not advertised as implemented.
   troubleshooting:
-  - problem: Distance reads 0 or -1
-    fix: Check TRIG/ECHO wiring, confirm the voltage divider, and make sure the sensor has 5 V power.
-  - problem: Occupied/free state flickers
-    fix: Average five readings and require the same result twice before changing state.
-  - problem: Low vehicles are missed
-    fix: Mount the sensor lower or angle it toward the bonnet or bumper area.
-  - problem: Adjacent sensors interfere
-    fix: Trigger sensors one at a time with a delay between measurements.
+  - problem: UNKNOWN on every attempt
+    fix: Power off and verify exact module5V,TRIG23,common ground, buffer direction/enable/pinout and ECHO path.
+      Try a broad flat target2–400cm away. Do not change UNKNOWN toFREE.
+  - problem: Flicker or false echo
+    fix: Inspect mounting angle, nearby reflectors and ultrasonic sources. A validpulse does not identify a vehicle.
+      This single threshold is a classroom classifier; no universal reliability is promised.
+  - problem: WrongLED state
+    fix: Check eachLED polarity/resistor and25/26 mapping unpowered. Compare estimated distance against50cm; no
+      added dashboard or display is expected.
   testing_checklist:
-  - Upload a simple Blink sketch first to confirm the board and USB cable work.
-  - Wire only power and ground, then confirm the board still boots.
-  - Connect the input signal and print raw readings before using thresholds.
-  - Trigger the real-world condition slowly and watch Serial Monitor.
-  - Connect the output only after the input reading is believable.
-  - Power-cycle the project and confirm it starts in a safe state.
-  engineer_tips:
-  - Use a voltage divider or level shifter on ECHO.
-  - Measure empty-bay distance first, then set the threshold below that value.
-  - Use timeout handling so missing echoes do not create false readings.
-  - Avoid firing multiple ultrasonic sensors at the same time.
-  - Add weather protection for outdoor installations.
-  performance_tips:
-  - Use median or average filtering for stable distance.
-  - Scan multiple bays sequentially.
-  - Reduce update rate for dashboards to avoid unnecessary Wi-Fi traffic.
-  - Store last known state if a single reading times out.
-  upgrade_ideas: *id001
-  real_world_applications:
-  - Driveway parking assist
-  - Garage wall distance indicator
-  - Small car park occupancy counter
-  - Loading bay availability system
-  downloads:
-  - text: ESP32 Smart Parking Sensor Arduino sketch
-    note: Use the code section as the source sketch.
-  - text: Bench test checklist
-    note: Follow the testing checklist before permanent installation.
+  - Unpowered supply/interface andLED checks first; verify actual external 5V and buffer3V3 before signal testing.
+  - Later record valid near/far target, noecho, stuckHIGH and disconnectedECHO states; rewiring only with power
+    removed.
+  - Record declared hardware/versions and raw pulse timing separately from estimated centimetres; no such tests
+    are reported as performed.
+  engineering_explanation: 'TI SN74LVC245A at2.7–3.6V uses a2.0V HIGH input threshold and accepts input up to5.5V:
+    a documented5VTTL echo can enterA1 whileB1 supplies3V3 logic toESP32. Regulated5V maximum5.25V leaves0.25V input-rating
+    headroom before transients; long cables/noisy/outdoor wiring are outside this arrangement. The former nominal5V→3.33V10k/20k
+    divider offered little overvoltage margin. Each1k1% LED branch is bounded by3.45/990≈3.49mA ignoring forward
+    drop; selected low-current LEDs must suit that current. Independent indication/vehicle safety is not validated.'
   related_guides:
-  - title: HC-SR04 Ultrasonic Distance Sensor
+  - title: HC-SR04 component reference
     href: /components/hc-sr04.html
-    description: Review the matching 5 V power, GPIO5 TRIG, divided GPIO18 ECHO, and distance test code.
-  - title: ESP32 Robotics Learning Path
-    href: /learning.html#robotics-basics
-    description: Use parking distance sensing as a practical step after the basic distance monitor.
-  - title: Mission 01 - Blink LED
-    href: /guides/blink-led-esp32.html
-    description: Verify uploads and simple outputs before adding hardware.
-  - title: Mission 08 - Analog Inputs
-    href: /guides/analog-inputs.html
-    description: Understand changing sensor values before building threshold projects.
-  - title: Mission 10 - I2C Communication
-    href: /guides/i2c-communication.html
-    description: Use structured communication thinking before connecting multiple modules.
-  - title: Mission 07 - PWM Fundamentals
-    href: /guides/pwm-fundamentals.html
-    description: Learn brightness and output control concepts.
-  related_projects:
-  - title: ESP32 Distance Monitoring System
-    href: /projects/esp32-distance-monitoring-system.html
-    description: Start with the simpler single-sensor distance alert before adding parking thresholds.
-  - title: ESP32 Smart Street Light
-    href: /projects/esp32-smart-street-light.html
-    description: Compare parking occupancy thresholds with another smart-city project that reacts to measured environmental conditions.
-  - title: ESP32 Motion Security Alert
-    href: /projects/esp32-motion-security-alert.html
-    description: Compare ultrasonic distance decisions with PIR motion detection and false-trigger handling.
-  faqs:
-  - question: Why does HC-SR04 ECHO need a voltage divider?
-    answer: The project wires ECHO through a 10 kOhm and 20 kOhm divider because HC-SR04 ECHO is a 5 V signal and
-      ESP32 GPIO inputs are 3.3 V logic.
-  - question: Why does the occupied/free state flicker?
-    answer: Ultrasonic readings change with angle, distance, and reflections. Average several readings and add a small
-      gap between occupied and free thresholds.
-  - question: Can one sensor detect every vehicle position?
-    answer: No. Low vehicles, angled surfaces, and off-center parking can reflect sound away from the receiver, so
-      sensor placement matters.
+    description: Review ultrasonic timing and voltage limits; follow this project’s specific buffered interface.
+  - title: Serial debugging
+    href: /guides/esp32-arduino-ide.html
+    description: Check the upload/Serial workflow before sensor debugging.
   references:
-  - title: HC-SR04 Timing Principle
+  - title: ElecFreaks HC-SR04 specification/timing
     href: https://cdn.sparkfun.com/datasheets/Sensors/Proximity/HCSR04.pdf
-  - title: Arduino ESP32 Core Documentation
-    href: https://docs.espressif.com/projects/arduino-esp32/en/latest/
-  complete:
-    summary: "Before treating this example as working on your hardware, compare the observed behavior with Expected Output and complete the checks on this page. If results differ, use Troubleshooting. Reading this tutorial does not establish successful compilation or hardware operation."
-    skills:
-    - Read and verify project input hardware
-    - Map signals to safe ESP32 GPIO pins
-    - Debug with Serial Monitor
-    - Apply safety and performance checks
-    - Plan the next learning step
-  build_photos:
-  - title: Breadboard overview
-    note: Show ESP32, module, output device, and power rails.
-  - title: Close-up wiring
-    note: Show signal pins clearly enough for learners to compare.
-  - title: Working output
-    note: Show Serial Monitor, LEDs, display, or dashboard after the condition changes.
+  - title: TI SN74LVC245A RevX
+    href: https://www.ti.com/lit/ds/symlink/sn74lvc245a.pdf
+  - title: Arduino-ESP32 3.3.2 pulseIn implementation
+    href: https://github.com/espressif/arduino-esp32/blob/3.3.2/cores/esp32/wiring_pulse.c
+  - title: Kingbright WP7113GD green LED
+    href: https://www.kingbrightusa.com/images/catalog/SPEC/WP7113GD.pdf
+  - title: Kingbright WP7113ID red LED
+    href: https://www.kingbrightusa.com/images/catalog/SPEC/WP7113ID.pdf

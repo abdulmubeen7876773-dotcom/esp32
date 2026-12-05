@@ -1,259 +1,238 @@
 slug: esp32-cnc-controller
-title: Build a Low-Voltage CNC Motion Controller Demo
 category: Industrial Automation
-image_alt: ESP32 low-voltage CNC motion controller demo with stepper driver modules and wiring
 og_image: /assets/images/og/esp32-cnc-controller.webp
 hero_image: /assets/images/generated/esp32-cnc-controller.webp
 featured_image: /assets/images/generated/esp32-cnc-controller.webp
 image: /assets/images/generated/esp32-cnc-controller.webp
-description: Generate STEP/DIR signals from an ESP32 to an A4988 stepper driver for a safe single-axis motion-control lesson.
-meta_description: Build a bounded ESP32 CNC motion-control demo with A4988 STEP/DIR wiring, separate motor power, current-limit
-  setup, and safety limits.
 source_base: esp32-cnc-controller-legacy-import
-sensor: A4988 STEP
-output: A4988 ENABLE
 featured: false
 date_published: '2026-06-14'
-date_modified: '2026-06-27'
-quality_status: golden_tutorial
 status: needs_polish
+quality_status: golden_tutorial
 import_tier: 2
 import_source: batch-php
-hardware:
-  sensor_pin: GPIO14
-  output_pin: GPIO26
-  sensor_name: A4988 STEP
-  output_name: A4988 ENABLE
-  wiring:
-  - component: A4988 STEP
-    pin: GPIO14
-  - component: A4988 DIR
-    pin: GPIO27
-  - component: A4988 ENABLE
-    pin: GPIO26
-levels:
-  beginner:
-    level: beginner
-    overview_html: <p>A low-voltage single-axis motion demo where ESP32 GPIO14/GPIO27/GPIO26 control an A4988 driver connected
-      to a stepper motor. This is not a certified CNC controller. Do not connect a spindle or real machine. Moving parts can
-      pinch and drivers can become hot.</p>
-    components:
-    - ESP32 DevKit board
-    - A4988 stepper driver module
-    - NEMA 17 stepper motor
-    - 12 V motor supply
-    - 100 uF electrolytic capacitor
-    wiring:
-    - - A4988 STEP
-      - GPIO14
-      - One pulse per microstep/full step.
-    - - A4988 DIR
-      - GPIO27
-      - Direction signal.
-    - - A4988 ENABLE
-      - GPIO26
-      - LOW enables driver; HIGH disables.
-    key_concepts:
-    - The ESP32 sends logic-level signals to the A4988. Motor current comes from VMOT, not from ESP32 pins.
-    - The demo uses bounded step counts and simple timing. Real CNC needs limit switches, emergency stop, acceleration planning,
-      shielding, grounding, and enclosure design.
-    applications: &id003
-    - Stepper motor lesson
-    - Motion-control prototype
-    - CNC safety discussion
-    troubleshooting:
-    - - Motor vibrates but does not turn
-      - Check coil pairs and reduce speed by increasing step delay.
-    - - A4988 overheats
-      - Disable power and lower the current limit.
-    - - No motion
-      - Check ENABLE polarity, common ground, and VMOT supply.
-    improvements: &id002
-    - Add limit switch inputs.
-    - Add acceleration ramping.
-    - Add a second axis only after single-axis safety is proven.
-    code: "// ESP32 Low-Voltage CNC Motion Controller Demo\n// Single-axis STEP/DIR output for an A4988 driver. Not a complete\
-      \ CNC controller.\nconst int STEP_PIN = 14;\nconst int DIR_PIN = 27;\nconst int EN_PIN = 26;\nlong stepDelayUs = 1000;\n\
-      \nvoid stepMotor(long steps, bool forward) {\n  if (steps <= 0 || steps > 5000) {\n    Serial.println(\"Step count must\
-      \ be 1..5000 for this demo.\");\n    return;\n  }\n  digitalWrite(EN_PIN, LOW);\n  digitalWrite(DIR_PIN, forward ? HIGH\
-      \ : LOW);\n  for (long i = 0; i < steps; i++) {\n    digitalWrite(STEP_PIN, HIGH);\n    delayMicroseconds(stepDelayUs);\n\
-      \    digitalWrite(STEP_PIN, LOW);\n    delayMicroseconds(stepDelayUs);\n  }\n  digitalWrite(EN_PIN, HIGH);\n}\n\nvoid\
-      \ setup() {\n  Serial.begin(115200);\n  pinMode(STEP_PIN, OUTPUT);\n  pinMode(DIR_PIN, OUTPUT);\n  pinMode(EN_PIN, OUTPUT);\n\
-      \  digitalWrite(EN_PIN, HIGH);\n  Serial.println(\"Low-voltage stepper motion demo ready.\");\n  Serial.println(\"Commands:\
-      \ F<steps>, B<steps>, S<delay_us 500..5000>\");\n}\n\nvoid loop() {\n  if (!Serial.available()) return;\n  char cmd\
-      \ = Serial.read();\n  long val = Serial.parseInt();\n  if (cmd == 'F') stepMotor(val, true);\n  else if (cmd == 'B')\
-      \ stepMotor(val, false);\n  else if (cmd == 'S' && val >= 500 && val <= 5000) {\n    stepDelayUs = val;\n    Serial.printf(\"\
-      Step delay set to %ld us\\n\", stepDelayUs);\n  }\n}\n"
-    code_filename: esp32-cnc-controller-beginner.ino
-related_slugs:
-- esp32-vibration-monitor
-- esp32-line-following-robot
-meta_title: ESP32 Low-Voltage CNC Motion Controller Demo
 format: golden
-project:
-  icon: CNC
-  mission_title: Build a Low-Voltage Motion Controller Demo
-  difficulty: Advanced
-  age: Ages 14+
-  recommended_age: Ages 14+
-  estimated_time: 90-120 min
-  budget: Under 35 USD
-  adult_supervision: Adult supervision required around motors, drivers, heat, and moving parts.
-  classroom_use: Use an unloaded stepper motor on the bench; do not attach cutting tools or pinch hazards.
-  parent_prompt: Ask why the ESP32 sends signals but does not power the motor coils.
-  screen_free_activity: Draw the STEP, DIR, ENABLE, logic power, motor power, and common ground paths.
-  skills_practiced:
-  - STEP/DIR signaling
-  - External motor driver
-  - Current limiting
-  - Motion safety
-  learning_outcomes: &id001
-  - Generate STEP and DIR pulses from safe GPIOs.
-  - Wire A4988 logic separately from motor power.
-  - Explain common ground and VMOT decoupling.
-  - State why this is not a complete CNC controller.
-  mini_experiments:
-  - Send F200 and B200 commands.
-  - Change step delay from 1000 us to 2000 us.
-  - Disable the driver between moves and observe heat.
-  next_challenge: Add limit switches and an emergency-stop strategy before any multi-axis motion.
-  what_you_build: A low-voltage single-axis motion demo where ESP32 GPIO14/GPIO27/GPIO26 control an A4988 driver connected
-    to a stepper motor.
-  story: ""
-  eli12: The ESP32 does not push the motor directly. It sends tiny step and direction messages to a driver board, and the
-    driver powers the motor. The ESP32 reads a signal, checks it against a simple rule, and prints or changes an output so
-    you can see what happened.
-  parent_safety: This is not a certified CNC controller. Do not connect a spindle or real machine. Moving parts can pinch
-    and drivers can become hot. Unplug USB and external power before rewiring. Stop if hardware becomes hot, uncomfortable,
-    unstable, or unclear.
-  learning_objectives: *id001
-  components:
-  - item: ESP32 DevKit board
-    note: USB-programmable ESP32 board used for the low-voltage control side.
-    link: /components/esp32-devkit.html
-  - item: A4988 stepper driver module
-    note: External driver for STEP/DIR control.
-  - item: NEMA 17 stepper motor
-    note: Bench motor only; set current limit before use.
-  - item: 12 V motor supply
-    note: Separate motor power for VMOT.
-  - item: 100 uF electrolytic capacitor
-    note: Across VMOT and GND near the driver.
-  bom:
-  - part: ESP32 DevKit board
-    qty: '1'
-    estimated_cost: Varies
-    notes: USB-programmable ESP32 board used for the low-voltage control side.
-  - part: A4988 stepper driver module
-    qty: '1'
-    estimated_cost: Varies
-    notes: External driver for STEP/DIR control.
-  - part: NEMA 17 stepper motor
-    qty: '1'
-    estimated_cost: Varies
-    notes: Bench motor only; set current limit before use.
-  - part: 12 V motor supply
-    qty: '1'
-    estimated_cost: Varies
-    notes: Separate motor power for VMOT.
-  - part: 100 uF electrolytic capacitor
-    qty: '1'
-    estimated_cost: Varies
-    notes: Across VMOT and GND near the driver.
+title: 'ESP32 Unloaded Stepper: Manual Burst Demo'
+meta_title: 'ESP32 Unloaded Stepper: Manual Burst Demo'
+description: Generate manually permitted 20-step bursts with a specified A4988 carrier and unloaded motor; separate
+  power, current-limit setup and no homing or position feedback.
+meta_description: Generate manually permitted 20-step bursts with a specified A4988 carrier and unloaded motor;
+  separate power, current-limit setup and no homing or position feedback.
+image_alt: 'Illustrative ESP32 Unloaded Stepper: Manual Burst Demo scene; not a physical wiring reference or recorded
+  build'
+date_modified: '2026-12-04'
+sensor: Pololu1182 A4988
+output: Unloaded1208 stepper
+keywords:
+- ESP32
+- low-voltage bench
+- Arduino-ESP32 3.3.2
+hardware:
+  sensor_name: Pololu1182 A4988
+  output_name: Unloaded1208 stepper
   wiring:
-    illustration_alt: Build a Low-Voltage CNC Motion Controller Demo wiring diagram
-    summary: GPIO14 is STEP, GPIO27 is DIR, GPIO26 is ENABLE. A4988 VMOT uses a separate motor supply with common ground.
+  - component: STEP / DIR
+    pin: GPIO14 / GPIO27
+    notes: Each10k to GND; 3us STEP HIGH, nominal10ms interval.
+  - component: /EN
+    pin: GPIO26
+    notes: 10k to 3V3 holds driver disabled while reset/high-impedance.
+  - component: /RESET / /SLEEP / MS1–3
+    pin: 3V3 / 3V3 / GND
+    notes: Reset and sleep not floating; explicit full-step selection.
+  - component: Hold button
+    pin: GPIO32 to GND
+    notes: LOW permits only after stable40ms and one release since boot; not independent protection.
+  - component: Motor coils
+    pin: No ESP32 pins
+    notes: 1208 black/green to1A/1B, red/blue to2A/2B.
+  - component: VDD / VMOT
+    pin: 3V3 / external 12V
+    notes: Common ground, no positive-rail connection; local VMOT bulk capacitor.
+project:
+  tutorial_flow: true
+  mission_title: 'Unloaded stepper: manually permitted bursts'
+  difficulty: Intermediate
+  icon: Build
+  estimated_time: Setup time varies
+  budget: Parts cost varies
+  what_you_build: Command at most 20 full-step pulses per accepted f/b character while holding a normally-open permission
+    button. The unloaded shaft has no attached machine, belt, screw, arm or cutting tool. This is a step-generation
+    lesson at the historical CNC URL, not GRBL, a CNC controller, homing or a position measurement.
+  assumptions: 'Classic ESP32-WROOM-32/32E DevKit with the named GPIOs free; Arduino IDE 2.x and Arduino-ESP32 3.3.2
+    review baseline, not a latest-release claim. Serial Monitor 115200. Other board families require a different
+    reviewed pin map. Use genuine Pololu A4988 carrier 1182 with verified 0.068 ohm sense resistors and Pololu/SOYO
+    1208 bipolar motor (200 full steps/revolution, 0.5 A/phase rating, 10 V winding rating). This replaces the unspecified
+    NEMA17/clone combination; NEMA size alone is not an electrical specification. Use regulated 12 V motor power
+    and board 3V3 logic. Set peak current limit to 0.35 A before any move; no motor performance or torque at this
+    reduced current is promised. Documentation/API review only: no sketch compilation, physical operation or electrical/mechanical
+    validation. Hero artwork is illustrative, not a physical wiring reference or tested build. Follow the labelled
+    logical map and exact component documentation.'
+  code:
+    filename: cnc-bench.ino
+    content: "#include <Arduino.h>\n#include <driver/gpio.h>\n// Classic ESP32-WROOM, Arduino-ESP32 3.3.2. No motor\
+      \ library.\nconstexpr uint8_t STEP_PIN=14, DIR_PIN=27, EN_PIN=26, HOLD_PIN=32;\nconstexpr uint8_t BURST_STEPS=20;\n\
+      constexpr uint32_t STEP_INTERVAL_US=10000, ARM_MS=40;\nuint8_t remaining=0;\nbool releasedOnce=false, heldBefore=false,\
+      \ configured=false;\nuint32_t heldSince=0, lastStep=0;\nvoid disableDriver() {\n  digitalWrite(EN_PIN,HIGH);\
+      \ digitalWrite(STEP_PIN,LOW); remaining=0;\n}\nvoid setup() {\n  Serial.begin(115200);\n  // IDF API preloads\
+      \ the latch while external 10k still holds /EN HIGH.\n  if (gpio_set_level(gpio_num_t(EN_PIN),1)!=ESP_OK)\
+      \ {\n    Serial.println(\"ENABLE preload failed: leave motor supply OFF\"); return;\n  }\n  pinMode(EN_PIN,OUTPUT);\
+      \ digitalWrite(EN_PIN,HIGH);\n  pinMode(STEP_PIN,OUTPUT); digitalWrite(STEP_PIN,LOW);\n  pinMode(DIR_PIN,OUTPUT);\
+      \ digitalWrite(DIR_PIN,LOW);\n  pinMode(HOLD_PIN,INPUT_PULLUP);\n  configured=true;\n  Serial.println(\"DISABLED.\
+      \ Release hold button once. Hold it, then send f/b for 20 steps; x cancels.\");\n}\nvoid loop() {\n  if (!configured)\
+      \ { delay(20); return; }\n  bool held=digitalRead(HOLD_PIN)==LOW;\n  uint32_t now=millis();\n  if (!held)\
+      \ {\n    releasedOnce=true; heldBefore=false;\n    if (remaining) Serial.println(\"RELEASE: disabled; position\
+      \ unknown\");\n    disableDriver();\n  } else if (!heldBefore) { heldBefore=true; heldSince=now; }\n  bool\
+      \ permitted=releasedOnce && held && now-heldSince>=ARM_MS;\n  if (Serial.available()) {\n    char c=char(Serial.read());\n\
+      \    if (c=='x') { disableDriver(); Serial.println(\"CANCELLED; no homing/position feedback\"); }\n    else\
+      \ if (c=='f' || c=='b') {\n      if (!permitted || remaining) Serial.println(\"IGNORED: hold not qualified\
+      \ or burst already active\");\n      else {\n        digitalWrite(DIR_PIN,c=='f'?HIGH:LOW);\n        // DIR\
+      \ settles for >=10 ms before first STEP; hardware /RESET and /SLEEP are HIGH.\n        lastStep=micros();\
+      \ remaining=BURST_STEPS; digitalWrite(EN_PIN,LOW);\n        Serial.println(\"20 STEP pulses requested; shaft\
+      \ movement unverified\");\n      }\n    } else if (c!='\\r' && c!='\\n') { disableDriver(); Serial.println(\"\
+      UNKNOWN COMMAND: disabled\"); }\n  }\n  if (remaining && permitted && uint32_t(micros()-lastStep)>=STEP_INTERVAL_US)\
+      \ {\n    lastStep=micros();\n    digitalWrite(STEP_PIN,HIGH); delayMicroseconds(3); digitalWrite(STEP_PIN,LOW);\n\
+      \    if (--remaining==0) { disableDriver(); Serial.println(\"BURST COMPLETE: driver disabled, no holding torque\
+      \ commanded\"); }\n  }\n}\n"
+  related_projects: []
+  upgrade_ideas: []
+  safety_badge: Supervised low-voltage bench demonstration
+  parent_safety: Secure the motor body without obstructing its unloaded shaft; keep hands, cables and loose items
+    clear. Remove USB and motor supply before any wiring or motor plug change. Never connect/disconnect a motor
+    while its driver is powered. The hold button and x command are software requests, not an independent emergency
+    stop. Enable HIGH removes commanded holding torque and the shaft can move freely. No travel limits, homing,
+    encoder, collision detection or unattended operation is provided.
+  components:
+  - item: ESP32-WROOM DevKit
+    note: USB power; never connect 12 V to this board.
+    link: /components/esp32-devkit.html
+  - item: Pololu 1182 A4988 carrier
+    note: Verify actual 0.068 ohm sense resistors; older 0.050 ohm/clone boards are excluded.
+    link: /components/a4988-stepper-driver.html
+  - item: Pololu/SOYO 1208 bipolar motor
+    note: NEMA14, 0.5 A/phase rated, 200 steps/rev. Bare unloaded shaft only.
+  - item: Regulated 12 V supply rated at least 1 A, protected motor leads
+    note: VMOT only. Current limiting and suitable source protection do not establish mechanical safety.
+  - item: 100 uF electrolytic rated 50 V
+    note: At VMOT/GND close to carrier; polarity checked.
+  - item: Three 10 kohm resistors and normally-open momentary button
+    note: EN to 3V3; STEP and DIR each to GND. Button GPIO32 to GND, internal pull-up.
+  - item: Multimeter and suitable carrier/motor connectors
+    note: VREF setup required. Motor current paths off solderless breadboard.
+  wiring:
+    full_size_link: true
+    illustration_alt: Logical Pololu1182 STEP14 DIR27 ENABLE26 with 10k pull-up, RESET and SLEEP to 3V3, MS pins
+      grounded, hold button32, separate12V motor supply and exact 1208 coil pairs; not physical board orientation
+    summary: Logic VDD3V3, motor VMOT12V, common GND. STEP14, DIR27, /EN26 with10k to 3V3. /RESET and /SLEEP each
+      to 3V3, MS1/2/3 to GND. Permission button32 to GND.
     steps:
-    - Unplug USB and motor supply before rewiring.
-    - Connect STEP to GPIO14, DIR to GPIO27, and EN to GPIO26.
-    - Connect A4988 VDD to ESP32 3.3 V and logic GND to ESP32 GND.
-    - Connect motor supply positive to VMOT and motor supply ground to driver GND, with a 100 uF capacitor across VMOT/GND.
-    - Connect motor coils to 1A/1B and 2A/2B using the motor datasheet.
-    - Set current limit before running motion commands.
+    - Disconnect both supplies. Confirm genuine 1182, actual sense resistance, motor1208 and labelled carrier terminals.
+      Do not copy a physical header layout from the artwork.
+    - VDD to board 3V3; both carrier GND terminals and motor supply negative to common GND. VMOT to external 12V
+      only. Place100uF/50V across VMOT/GND at carrier; positive to VMOT. Keep leads short; no motor current through
+      breadboard.
+    - STEP to GPIO14 and10k to GND; DIR to GPIO27 and10k to GND. /EN to GPIO26 and10k to 3V3. Tie /RESET and /SLEEP
+      each to VDD3V3; explicitly ground MS1,MS2,MS3 for full steps.
+    - Normally-open hold button betweenGPIO32 andGND. INPUT_PULLUP provides idleHIGH. Disconnected button means
+      not permitted; a shorted button cannot be distinguished from a held button.
+    - Follow the manufacturer VREF measurement procedure with motor disconnected and driver disabled. For verified
+      Rcs0.068ohm use VREF=8*0.35*0.068=0.1904V as calculated target, not a measured result. Keep probes clear of
+      adjacent contacts; changing VDD changes the pot relationship. Unknown sense resistors require stopping, not
+      this target.
+    - 'Remove all power before connecting motor: black/green one coil to1A/1B, red/blue other coil to2A/2B for product1208.
+      Confirm pair continuity and actual documentation; colours are not universal. No single flyback diode across
+      a bipolar winding; use the carrier current-recirculation design.'
+    - With shaft unloaded/clear and current limit set, power logic beforeVMOT; upload without sending commands.
+      Release hold once, then hold and send lowercase f or b. Remove motor supply before USB on shutdown; never
+      unplug a live motor.
   gpio_map:
-  - signal: A4988 STEP
-    esp32_pin: GPIO14
-    direction: Output
-    notes: One pulse per microstep/full step.
-  - signal: A4988 DIR
-    esp32_pin: GPIO27
-    direction: Output
-    notes: Direction signal.
-  - signal: A4988 ENABLE
+  - signal: STEP / DIR
+    esp32_pin: GPIO14 / GPIO27
+    direction: Outputs
+    notes: Each10k to GND; 3us STEP HIGH, nominal10ms interval.
+  - signal: /EN
     esp32_pin: GPIO26
     direction: Output
-    notes: LOW enables driver; HIGH disables.
-  circuit_explanation: The ESP32 sends logic-level signals to the A4988. Motor current comes from VMOT, not from ESP32 pins.
-  engineering_explanation: The demo uses bounded step counts and simple timing. Real CNC needs limit switches, emergency stop,
-    acceleration planning, shielding, grounding, and enclosure design.
+    notes: 10k to 3V3 holds driver disabled while reset/high-impedance.
+  - signal: /RESET / /SLEEP / MS1–3
+    esp32_pin: 3V3 / 3V3 / GND
+    direction: Carrier controls
+    notes: Reset and sleep not floating; explicit full-step selection.
+  - signal: Hold button
+    esp32_pin: GPIO32 to GND
+    direction: Input pull-up
+    notes: LOW permits only after stable40ms and one release since boot; not independent protection.
+  - signal: Motor coils
+    esp32_pin: No ESP32 pins
+    direction: Carrier outputs
+    notes: 1208 black/green to1A/1B, red/blue to2A/2B.
+  - signal: VDD / VMOT
+    esp32_pin: 3V3 / external 12V
+    direction: Separate supply domains
+    notes: Common ground, no positive-rail connection; local VMOT bulk capacitor.
   libraries:
-  - name: Arduino ESP32 core
-    note: No extra libraries required for this STEP/DIR demo.
-  code:
-    filename: esp32-cnc-controller.ino
-    content: "// ESP32 Low-Voltage CNC Motion Controller Demo\n// Single-axis STEP/DIR output for an A4988 driver. Not a complete\
-      \ CNC controller.\nconst int STEP_PIN = 14;\nconst int DIR_PIN = 27;\nconst int EN_PIN = 26;\nlong stepDelayUs = 1000;\n\
-      \nvoid stepMotor(long steps, bool forward) {\n  if (steps <= 0 || steps > 5000) {\n    Serial.println(\"Step count must\
-      \ be 1..5000 for this demo.\");\n    return;\n  }\n  digitalWrite(EN_PIN, LOW);\n  digitalWrite(DIR_PIN, forward ? HIGH\
-      \ : LOW);\n  for (long i = 0; i < steps; i++) {\n    digitalWrite(STEP_PIN, HIGH);\n    delayMicroseconds(stepDelayUs);\n\
-      \    digitalWrite(STEP_PIN, LOW);\n    delayMicroseconds(stepDelayUs);\n  }\n  digitalWrite(EN_PIN, HIGH);\n}\n\nvoid\
-      \ setup() {\n  Serial.begin(115200);\n  pinMode(STEP_PIN, OUTPUT);\n  pinMode(DIR_PIN, OUTPUT);\n  pinMode(EN_PIN, OUTPUT);\n\
-      \  digitalWrite(EN_PIN, HIGH);\n  Serial.println(\"Low-voltage stepper motion demo ready.\");\n  Serial.println(\"Commands:\
-      \ F<steps>, B<steps>, S<delay_us 500..5000>\");\n}\n\nvoid loop() {\n  if (!Serial.available()) return;\n  char cmd\
-      \ = Serial.read();\n  long val = Serial.parseInt();\n  if (cmd == 'F') stepMotor(val, true);\n  else if (cmd == 'B')\
-      \ stepMotor(val, false);\n  else if (cmd == 'S' && val >= 500 && val <= 5000) {\n    stepDelayUs = val;\n    Serial.printf(\"\
-      Step delay set to %ld us\\n\", stepDelayUs);\n  }\n}\n"
-  code_explanation: Serial commands F and B move bounded step counts. S changes step delay within a safe range. ENABLE is
-    disabled after each move.
-  expected_output: Serial Monitor accepts F200, B200, and S1000 style commands. The motor moves one direction, reverses, and
-    then disables between moves.
-  common_mistakes:
-  - text: Driving motor coils from ESP32 pins.
-  - text: Running without setting A4988 current limit.
-  - text: Forgetting common ground.
-  - text: Calling this GRBL or production CNC.
+  - name: Arduino-ESP32 3.3.2
+    note: Built-in GPIO, Serial and timing only; no motion library.
+  configuration: Do not change BURST_STEPS20, full-step wiring or current limit to seek more torque before engineering
+    another arrangement. Nominal20 pulses represent36 degrees for a200-step motor, but missed steps, friction and
+    free movement make actual angle unknown. Serial line endings are ignored; only f/b/x are commands.
+  behavior:
+  - condition: Boot/reset, idle or released button
+    result: /EN HIGH; no commanded holding torque. External pull-up covers high-impedance reset. A first release
+      is required after boot.
+  - condition: Hold stable40ms, then f/b while idle
+    result: Request20 pulses at nominal100pulses/s; no queued command while a burst is active.
+  - condition: Button release, x, or unknown character
+    result: Cancel remaining pulses and command disable while loop executes. A frozen CPU or electrical fault is
+      not independently stopped.
+  - condition: USB/host stops sending
+    result: 'No continuous motion mode: current burst has at most20 pulses, then disables. This is not measured
+      communication-loss detection or a guaranteed stop time.'
+  code_explanation: The loop checks the permission input before issuing each scheduled pulse. It accepts a fresh
+    f/b only while idle and qualified. Direction is set at burst start and the first step waits nominal10ms, exceeding
+    the A4988 direction setup time; each pulse HIGH lasts3us. Remaining pulse count decreases only after a pulse.
+    x disables in the running loop; there is no measured position, acceleration ramp, limit switch or hardware safety
+    channel. The pinned ESP-IDF gpio_set_level API preloads the /EN latch HIGH before Arduino pinMode enables output;
+    digitalWrite before pinMode is not used as a preload. If preload fails, the loop remains inactive and motor
+    power must stay off.
+  expected_output: Serial should report DISABLED at startup, an accepted20-pulse request, then BURST COMPLETE or
+    RELEASE/CANCELLED. Direction depends on actual coil orientation. Energizing a stepper can cause initial alignment
+    movement even before a STEP; disabled torque loss can also permit movement. No successful movement, angle, temperature
+    or current record is supplied.
   troubleshooting:
-  - problem: Motor vibrates but does not turn
-    fix: Check coil pairs and reduce speed by increasing step delay.
-  - problem: A4988 overheats
-    fix: Disable power and lower the current limit.
-  - problem: No motion
-    fix: Check ENABLE polarity, common ground, and VMOT supply.
+  - problem: No motion / vibration
+    fix: Power off; verify exact coil pairs, RESET/SLEEP HIGH, MS1–3 LOW, current limit and EN polarity. This may
+      not deliver enough torque for a load; do not attach one or raise current blindly.
+  - problem: Unexpected motion/heat
+    fix: Remove motor supply. Check source wiring and bias resistors while unpowered; verify VREF/actual carrier.
+      Do not rely on x or thermal shutdown as physical protection.
+  - problem: Commands ignored
+    fix: Release hold after boot, hold at least40ms and send lowercase f/b only while idle. x cancels. No commands
+      are queued during a burst.
   testing_checklist:
-  - Verify logic wiring with motor supply off.
-  - Set A4988 current limit.
-  - Run F200 and B200 with an unloaded motor.
-  - Confirm driver disables after motion.
-  engineer_tips:
-  - Use current-limited supplies.
-  - Keep fingers away from moving shafts.
-  - Add limit switches before multi-axis experiments.
-  upgrade_ideas: *id002
-  real_world_applications: *id003
+  - 'Unpowered checks: actual carrier/sense resistors, motor coil pairs and supply domains.'
+  - With motor unplugged before power-up, verify disabled startup and labelled control states; do not live-plug
+    it.
+  - Later record VREF, supply, motor identity, startup alignment, release/cancel and pulse/shaft observations separately.
+    No such tests are reported here.
+  engineering_explanation: Peak winding-current limit follows Imax=VREF/(8Rcs). For this0.068ohm carrier,0.1904V
+    gives0.35A calculated peak limit, below the selected motor0.5A rating. In full-step mode each coil is about0.707
+    of Imax (about0.247A); this is not measured current. Older0.050ohm and clone carriers require different VREF.
+    The motor10V winding rating is not a request to feed10V logic; a current-limited driver uses the separate12V
+    supply. Local100uF exceeds the carrier minimum47uF bulk suggestion but does not prove transient suppression;
+    short wiring and correct source protection remain necessary.
   related_guides:
-  - title: What is ESP32?
-    href: /guides/what-is-esp32.html
-    description: Review ESP32 pins, power, Wi-Fi, and safe beginner wiring.
-  - title: Reading Analog Sensors
-    href: /guides/reading-analog-sensors.html
-    description: Practice ADC readings, thresholds, and serial evidence before advanced projects.
-  related_projects:
-  - title: ESP32 Machine Monitoring Node
-    href: /projects/esp32-machine-monitoring-node.html
-    description: Compare motion safety limits with a Golden industrial monitoring build.
-  - title: ESP32 Line Following Robot
-    href: /projects/esp32-line-following-robot.html
-    description: Compare stepper motion with mobile robot control.
-  faqs:
-  - question: Is this GRBL?
-    answer: No. It is a simple STEP/DIR learning sketch.
-  - question: Can it run a spindle?
-    answer: No. Spindle and real CNC safety are out of scope.
-  - question: Why separate motor power?
-    answer: The ESP32 cannot supply stepper motor current.
-  complete:
-    summary: "Before treating this example as working on your hardware, compare the observed behavior with Expected Output and complete the checks on this page. If results differ, use Troubleshooting. Reading this tutorial does not establish successful compilation or hardware operation."
-    skills:
-    - STEP/DIR signaling
-    - External motor driver
-    - Current limiting
+  - title: GPIO and board assumptions
+    href: /components/esp32-devkit.html
+    description: Confirm the actual classic ESP32 pin labels before wiring.
+  references:
+  - title: Pololu1182 exact carrier and current-setting guide
+    href: https://www.pololu.com/product/1182
+  - title: Allegro A4988 datasheet
+    href: https://www.pololu.com/file/0J450/A4988.pdf
+  - title: SOYO motor1208 identity and coil pairs
+    href: https://www.pololu.com/product/1208
+  - title: Arduino-ESP32 3.3.2 GPIO implementation
+    href: https://github.com/espressif/arduino-esp32/blob/3.3.2/cores/esp32/esp32-hal-gpio.c
+  - title: ESP-IDF5.5.1 GPIO latch implementation
+    href: https://github.com/espressif/esp-idf/blob/v5.5.1/components/esp_driver_gpio/src/gpio.c
