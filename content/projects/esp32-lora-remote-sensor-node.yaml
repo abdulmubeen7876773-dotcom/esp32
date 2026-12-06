@@ -1,21 +1,21 @@
 slug: esp32-lora-remote-sensor-node
 title: ESP32 LoRa Remote Sensor Node (Point-to-Point)
 category: IoT Projects
-image_alt: ESP32 LoRa remote sensor node with radio module and environmental sensor wiring
+image_alt: Illustrative LoRa sensor scene, not a physical RFM95W pin map or recorded range test
 og_image: /assets/images/og/esp32-lora-remote-sensor-node.webp
 hero_image: /assets/images/generated/esp32-lora-remote-sensor-node.webp
 featured_image: /assets/images/generated/esp32-lora-remote-sensor-node.webp
 image: /assets/images/generated/esp32-lora-remote-sensor-node.webp
-description: Build a two-node ESP32 LoRa link where one DHT22 sender transmits validated packets to a second receiver, without
-  LoRaWAN or gateway claims.
-meta_description: Build a two-node ESP32 LoRa sensor link with real point-to-point radio, legal frequency checks, antenna
-  safety, and packet validation.
+description: Build a two-node ESP32 LoRa link where one DHT22 sender transmits validated packets to a second
+  receiver, without LoRaWAN or gateway claims.
+meta_description: Build a two-node ESP32 LoRa sensor link with real point-to-point radio, legal frequency checks,
+  antenna safety, and packet validation.
 source_base: esp32-lora-remote-sensor-node-legacy-import
 sensor: LoRa SCK
 output: DHT22 DATA
 featured: false
 date_published: '2026-06-14'
-date_modified: '2026-11-10'
+date_modified: '2026-12-06'
 quality_status: golden_tutorial
 status: needs_polish
 import_tier: 4
@@ -43,12 +43,12 @@ hardware:
 levels:
   beginner:
     level: beginner
-    overview_html: <p>A two-node point-to-point LoRa DHT22 link using generic SX1276/SX1278 SPI breakouts. Never transmit
-      without the correct antenna connected. Use only legal frequencies and power settings for your region.</p>
+    overview_html: <p>Two classic ESP32-WROOM nodes with labelled external HopeRF RFM95W adapters; not Heltec
+      or generic SX1278 wiring. Configure legal matching radio settings before enabling RF.</p>
     components:
     - ESP32 DevKit board
     - Second ESP32 DevKit board
-    - Two SX1276/SX1278 LoRa breakouts
+    - Two HopeRF RFM95W 868/915 MHz modules on labelled adapters
     - DHT22 temperature and humidity sensor
     - Two region-appropriate antennas
     - Breadboard and jumper wires
@@ -75,11 +75,11 @@ levels:
       - GPIO4
       - Sender only.
     key_concepts:
-    - The radio uses SPI for control and the DHT22 supplies sender readings. The receiver validates comma-separated packets
-      before printing.
-    - Range depends on legal power, antennas, terrain, obstruction, and frequency. The page intentionally avoids fixed distance
-      claims.
-    applications: &id003
+    - The radio uses SPI for control and the DHT22 supplies sender readings. The receiver validates comma-separated
+      packets before printing.
+    - Range depends on legal power, antennas, terrain, obstruction, and frequency. The page intentionally avoids
+      fixed distance claims.
+    applications:
     - Remote classroom sensor demo
     - Point-to-point telemetry lesson
     - RF packet validation exercise
@@ -90,35 +90,60 @@ levels:
       - Check 3.3 V power, CS/RST/DIO0 pins, and module wiring.
     - - Rejected packets
       - Check packet format and DHT22 sensor values.
-    improvements: &id002
-    - Add checksum byte.
-    - Add ACK/retry.
-    - Add battery-voltage field using a safe divider.
-    code: "// ESP32 LoRa point-to-point DHT22 sender/receiver\n// Select NODE_MODE_SENDER on one board and NODE_MODE_RECEIVER\
-      \ on the second board.\n// Always connect the correct antenna before transmitting.\n#include <SPI.h>\n#include <LoRa.h>\n\
-      #include <DHT.h>\n\n#define NODE_MODE_SENDER 1\n\nconst long LORA_FREQUENCY_HZ = 915E6; // Change to a legal frequency\
-      \ for your region and module.\nconst int LORA_SCK = 18;\nconst int LORA_MISO = 19;\nconst int LORA_MOSI = 23;\nconst\
-      \ int LORA_CS = 5;\nconst int LORA_RST = 14;\nconst int LORA_DIO0 = 26;\nconst int DHT_PIN = 4;\n\nDHT dht(DHT_PIN,\
-      \ DHT22);\nuint32_t sequenceNumber = 0;\nuint32_t badPackets = 0;\n\nbool initLoRa() {\n  SPI.begin(LORA_SCK, LORA_MISO,\
-      \ LORA_MOSI, LORA_CS);\n  LoRa.setPins(LORA_CS, LORA_RST, LORA_DIO0);\n  if (!LoRa.begin(LORA_FREQUENCY_HZ)) return\
-      \ false;\n  LoRa.setTxPower(10); // Conservative starter value; obey local legal limits.\n  return true;\n}\n\nbool\
-      \ parsePacket(String packet, int &node, float &tempC, float &humidity, uint32_t &seq) {\n  packet.trim();\n  int a =\
-      \ packet.indexOf(',');\n  int b = packet.indexOf(',', a + 1);\n  int c = packet.indexOf(',', b + 1);\n  if (a < 0 ||\
-      \ b < 0 || c < 0) return false;\n  node = packet.substring(0, a).toInt();\n  tempC = packet.substring(a + 1, b).toFloat();\n\
-      \  humidity = packet.substring(b + 1, c).toFloat();\n  seq = (uint32_t) packet.substring(c + 1).toInt();\n  if (node\
-      \ < 1 || node > 99) return false;\n  if (tempC < -40.0 || tempC > 80.0) return false;\n  if (humidity < 0.0 || humidity\
-      \ > 100.0) return false;\n  return true;\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  dht.begin();\n  if (!initLoRa())\
-      \ {\n    Serial.println(\"LoRa init failed. Check SPI wiring, power, frequency, and antenna.\");\n    while (true) delay(10);\n\
-      \  }\n  Serial.println(NODE_MODE_SENDER ? \"LoRa sender ready.\" : \"LoRa receiver ready.\");\n}\n\nvoid loop() {\n\
-      #if NODE_MODE_SENDER\n  float tempC = dht.readTemperature();\n  float humidity = dht.readHumidity();\n  if (isnan(tempC)\
-      \ || isnan(humidity)) {\n    Serial.println(\"DHT22 read failed; packet not sent.\");\n    delay(5000);\n    return;\n\
-      \  }\n\n  String packet = \"1,\" + String(tempC, 1) + \",\" + String(humidity, 1) + \",\" + String(sequenceNumber++);\n\
-      \  LoRa.beginPacket();\n  LoRa.print(packet);\n  LoRa.endPacket();\n  Serial.print(\"Sent: \");\n  Serial.println(packet);\n\
-      \  delay(15000);\n#else\n  int size = LoRa.parsePacket();\n  if (!size) return;\n  String packet = LoRa.readString();\n\
-      \  int node = 0;\n  float tempC = 0;\n  float humidity = 0;\n  uint32_t seq = 0;\n  if (!parsePacket(packet, node, tempC,\
-      \ humidity, seq)) {\n    badPackets++;\n    Serial.print(\"Rejected malformed packet #\");\n    Serial.println(badPackets);\n\
-      \    return;\n  }\n  Serial.printf(\"Node %d seq %lu  temp %.1f C  humidity %.1f %%  RSSI %d dBm\\n\",\n           \
-      \     node, (unsigned long)seq, tempC, humidity, LoRa.packetRssi());\n#endif\n}\n"
+    improvements: []
+    code: "#include <Arduino.h>\n#include <SPI.h>\n#include <LoRa.h>\n#include <DHT.h>\n#include <errno.h>\n\
+      #include <stdlib.h>\n#include <string.h>\n#include <math.h>\n// Classic ESP32-WROOM; core 3.3.2, LoRa\
+      \ 0.8.0, DHT 1.4.6.\n#define NODE_MODE_SENDER 1 // Set 0 on the receiver.\nconstexpr bool RF_RULES_CONFIRMED=false;\
+      \ // Configure legally before enabling either node.\nconstexpr long FREQUENCY_HZ=915000000; // Example\
+      \ only; not universal permission.\nconstexpr int SCK_PIN=18, MISO_PIN=19, MOSI_PIN=23, CS_PIN=5;\nconstexpr\
+      \ int RESET_PIN=14, DIO0_PIN=26, DHT_PIN=4;\nconstexpr size_t MAX_PACKET=63;\nconstexpr uint32_t PERIOD_MS=15000,\
+      \ TX_TIMEOUT_MS=2000, STALE_MS=45000;\nDHT dht(DHT_PIN,DHT22);\nbool ready=false, transmitting=false,\
+      \ haveReading=false, staleReported=false;\nuint32_t sequence=0, lastSend=0, txStarted=0, lastValid=0;\n\
+      \n// Decimal ASCII digits only; reject signs, whitespace and overflow.\nbool parseU32(const char* s,uint32_t\
+      \ maximum,uint32_t& value) {\n  if (!*s) return false;\n  uint32_t n=0;\n  for (;*s;s++) {\n    if (*s<'0'\
+      \ || *s>'9') return false;\n    uint32_t digit=uint32_t(*s-'0');\n    if (n>maximum/10 || (n==maximum/10\
+      \ && digit>maximum%10)) return false;\n    n=n*10+digit;\n  }\n  value=n; return true;\n}\n// Plain decimal,\
+      \ optional leading minus, optional nonempty fraction. No exponent/NaN/Inf.\nbool parseDecimal(const char*\
+      \ s,float low,float high,float& value) {\n  const char* p=s;\n  if (*p=='-') ++p;\n  const char* first=p;\n\
+      \  while (*p>='0' && *p<='9') ++p;\n  if (p==first) return false;\n  if (*p=='.') {\n    first=++p; while\
+      \ (*p>='0' && *p<='9') ++p;\n    if (p==first) return false;\n  }\n  if (*p) return false;\n  errno=0;\
+      \ char* end=nullptr; float n=strtof(s,&end);\n  if (errno==ERANGE || *end || !isfinite(n) || n<low ||\
+      \ n>high) return false;\n  value=n; return true;\n}\nbool parsePayload(char* text,uint32_t& node,float&\
+      \ t,float& h,uint32_t& seq) {\n  char* fields[4]={text,nullptr,nullptr,nullptr}; size_t count=1;\n  for\
+      \ (char* p=text;*p;p++) if (*p==',') {\n    if (count==4) return false;\n    *p='\\0'; fields[count++]=p+1;\n\
+      \  }\n  if (count!=4) return false;\n  return parseU32(fields[0],99,node) && node>=1 &&\n         parseDecimal(fields[1],-40,80,t)\
+      \ && parseDecimal(fields[2],0,100,h) &&\n         parseU32(fields[3],UINT32_MAX,seq);\n}\nvoid setup()\
+      \ {\n  Serial.begin(115200);\n  if (!RF_RULES_CONFIRMED) {\n    Serial.println(\"RADIO DISABLED: review\
+      \ local rules, module band, antenna and settings first\"); return;\n  }\n  SPI.begin(SCK_PIN,MISO_PIN,MOSI_PIN,CS_PIN);\n\
+      \  LoRa.setPins(CS_PIN,RESET_PIN,DIO0_PIN);\n  if (!LoRa.begin(FREQUENCY_HZ)) {\n    Serial.println(\"\
+      Radio init failed; no automatic transmit/retry. Power off and inspect.\"); return;\n  }\n  LoRa.setTxPower(10);\
+      \ // Conducted setting, NOT EIRP or a legal guarantee.\n  LoRa.setSpreadingFactor(7); LoRa.setSignalBandwidth(125000);\n\
+      \  LoRa.setCodingRate4(5); LoRa.setSyncWord(0x12); LoRa.setPreambleLength(8);\n  LoRa.enableCrc(); //\
+      \ Error detection, not authentication/encryption.\n#if NODE_MODE_SENDER\n  dht.begin(); lastSend=millis();\n\
+      #endif\n  ready=true;\n  Serial.println(NODE_MODE_SENDER?\"Sender configured; first attempt in 15 seconds\"\
+      :\"Receiver configured; no valid reading yet\");\n}\nvoid loop() {\n  if (!ready) { delay(10); return;\
+      \ }\n  uint32_t now=millis();\n#if NODE_MODE_SENDER\n  if (transmitting) {\n    if (!LoRa.isTransmitting())\
+      \ {\n      transmitting=false; Serial.println(\"Local TX state ended; receiver delivery NOT confirmed\"\
+      );\n    } else if (uint32_t(now-txStarted)>=TX_TIMEOUT_MS) {\n      LoRa.idle(); transmitting=false;\n\
+      \      Serial.println(\"TX timeout; commanded standby, delivery unknown\");\n    }\n    return;\n  }\n\
+      \  if (uint32_t(now-lastSend)<PERIOD_MS) return;\n  lastSend=now;\n  float t=dht.readTemperature(), h=dht.readHumidity();\n\
+      \  if (!isfinite(t) || !isfinite(h) || t< -40 || t>80 || h<0 || h>100) {\n    Serial.println(\"Invalid\
+      \ DHT22 reading: no packet sent\"); return;\n  }\n  char packet[MAX_PACKET+1];\n  int n=snprintf(packet,sizeof(packet),\"\
+      1,%.1f,%.1f,%lu\",t,h,(unsigned long)sequence);\n  if (n<=0 || size_t(n)>=sizeof(packet)) { Serial.println(\"\
+      Packet formatting failed\"); return; }\n  if (!LoRa.beginPacket()) { Serial.println(\"Radio busy; attempt\
+      \ skipped\"); return; }\n  if (LoRa.write((const uint8_t*)packet,size_t(n))!=size_t(n) || !LoRa.endPacket(true))\
+      \ {\n    LoRa.idle(); Serial.println(\"Packet enqueue failed; delivery unknown\"); return;\n  }\n  ++sequence;\
+      \ transmitting=true; txStarted=millis();\n  Serial.print(\"TX requested, no ACK: \"); Serial.println(packet);\n\
+      #else\n  if (haveReading && !staleReported && uint32_t(now-lastValid)>=STALE_MS) {\n    staleReported=true;\
+      \ Serial.println(\"STALE: no valid packet for 45 seconds; no current sensor reading\");\n  }\n  int size=LoRa.parsePacket();\
+      \ // 0 also includes CRC-rejected/no packet; not a delivery guarantee.\n  if (size<=0) return;\n  char\
+      \ packet[MAX_PACKET+1]; size_t used=0; bool invalid=size>int(MAX_PACKET);\n  while (LoRa.available())\
+      \ {\n    int c=LoRa.read();\n    if (c<32 || c>126 || used>=MAX_PACKET) invalid=true;\n    else packet[used++]=char(c);\n\
+      \  }\n  packet[used]='\\0';\n  uint32_t node=0, seq=0; float t=0,h=0;\n  if (invalid || used!=size_t(size)\
+      \ || !parsePayload(packet,node,t,h,seq)) {\n    Serial.println(\"REJECTED malformed payload; does not\
+      \ refresh reading age\"); return;\n  }\n  lastValid=now; haveReading=true; staleReported=false;\n  Serial.printf(\"\
+      Received node=%lu seq=%lu temp_C=%.1f RH_percent=%.1f RSSI_dBm=%d\\n\",\n                (unsigned long)node,(unsigned\
+      \ long)seq,t,h,LoRa.packetRssi());\n#endif\n}\n"
     code_filename: esp32-lora-remote-sensor-node-beginner.ino
 related_slugs:
 - esp32-smart-mailbox
@@ -151,13 +176,17 @@ project:
   - Compare legal transmit-power settings.
   - Change packet interval and observe received sequence gaps.
   - Rotate the connected antenna or add indoor obstruction while keeping the correct antenna attached.
-  next_challenge: Add a simple checksum byte to the packet.
-  what_you_build: A two-node point-to-point LoRa DHT22 link using HopeRF RFM95W 868/915 MHz SPI breakouts.
+  next_challenge: Explain why receipt, data validity and sender authentication are different observations.
+  what_you_build: 'A paired classic ESP32-WROOM and external HopeRF RFM95W 868/915 MHz adapter link: DHT22
+    sender and strict four-field receiver. Match settings on both nodes; RF stays disabled until the local
+    legal/module/antenna configuration is explicitly confirmed.'
   story: This project is a local radio link, not LoRaWAN, not TTN, and not an emergency communication system.
-  eli12: One ESP32 reads temperature and humidity, turns the numbers into a short message, and sends it by radio.
-    The other ESP32 checks the message before printing it.
-  parent_safety: Never transmit without the correct antenna connected. Use only legal frequencies and power settings
-    for your region. Unplug USB and external power before rewiring.
+  eli12: One ESP32 reads temperature and humidity, turns the numbers into a short message, and sends it by
+    radio. The other ESP32 checks the message before printing it.
+  parent_safety: Connect a correctly matched antenna before powering/transmitting. Verify frequency-band hardware
+    and local authorization, conducted power/EIRP, bandwidth and airtime restrictions before setting RF_RULES_CONFIRMED.
+    Unplug USB and external radio power before wiring; join grounds, not positive supply rails. No emergency
+    communications or safety/actuator system.
   learning_objectives:
   - Wire a HopeRF RFM95W 868/915 MHz breakout on VSPI.
   - Transmit DHT22 readings as short packets.
@@ -170,8 +199,8 @@ project:
   - item: Second ESP32 DevKit board
     note: Receiver node.
   - item: Two HopeRF RFM95W 868/915 MHz modules on labelled adapters
-    note: Selected external SPI radio family, 3.3 V power/logic; not Heltec integrated-board wiring and not an SX1278
-      433 MHz substitution.
+    note: Selected external SPI radio family, 3.3 V power/logic; not Heltec integrated-board wiring and not
+      an SX1278 433 MHz substitution.
   - item: DHT22 temperature and humidity sensor
     note: Sender-node sensor on GPIO4.
     link: /components/dht22.html
@@ -179,6 +208,10 @@ project:
     note: Mandatory before any transmit.
   - item: Breadboard and jumper wires
     note: For low-voltage prototyping.
+  - item: Separate regulated3.3V radio supplies, at least150mA per node
+    note: Common ground only; local100nF plus10uF bypass. Do not join external positive rail to board3V3.
+  - item: Sender10k DATA pull-up and short wiring
+    note: DHT22 DATA to GPIO4 with10k to board3V3 unless the documented module already includes it.
   bom:
   - part: ESP32 DevKit board
     qty: '1'
@@ -191,8 +224,8 @@ project:
   - part: Two HopeRF RFM95W 868/915 MHz modules on labelled adapters
     qty: '1'
     estimated_cost: Varies
-    notes: Selected external SPI radio family, 3.3 V power/logic; not Heltec integrated-board wiring and not an
-      SX1278 433 MHz substitution.
+    notes: Selected external SPI radio family, 3.3 V power/logic; not Heltec integrated-board wiring and not
+      an SX1278 433 MHz substitution.
   - part: DHT22 temperature and humidity sensor
     qty: '1'
     estimated_cost: Varies
@@ -208,18 +241,19 @@ project:
   wiring:
     full_size_link: true
     illustration_alt: ESP32 LoRa Remote Sensor Node (Point-to-Point) wiring diagram
-    summary: Each LoRa breakout uses VSPI SCK GPIO18, MISO GPIO19, MOSI GPIO23, CS GPIO5, RST GPIO14, and DIO0 GPIO26.
-      Sender DHT22 DATA uses GPIO4. This is an external RFM95W adapter on a classic ESP32-WROOM DevKit, not a Heltec
-      integrated-board pin map. Connections are logical net labels, not a physical module orientation.
+    summary: Each LoRa breakout uses VSPI SCK GPIO18, MISO GPIO19, MOSI GPIO23, CS GPIO5, RST GPIO14, and DIO0
+      GPIO26. Sender DHT22 DATA uses GPIO4. This is an external RFM95W adapter on a classic ESP32-WROOM DevKit,
+      not a Heltec integrated-board pin map. Connections are logical net labels, not a physical module orientation.
     steps:
     - Unplug USB before wiring both nodes.
-    - Use a regulated 3.3 V radio supply with at least 150 mA capacity per RFM95W and local 100 nF + 10 µF decoupling.
-      Join its ground to ESP32 GND. Never apply 5 V; do not parallel external positive with ESP32 3V3.
+    - Use a regulated 3.3 V radio supply with at least 150 mA capacity per RFM95W and local 100 nF + 10 µF
+      decoupling. Join its ground to ESP32 GND. Never apply 5 V; do not parallel external positive with ESP32
+      3V3.
     - Wire SCK GPIO18, MISO GPIO19, MOSI GPIO23, NSS/CS GPIO5, RST GPIO14, and DIO0 GPIO26.
     - Connect the correct antenna before powering or transmitting.
-    - 'Sender only: DHT22 VCC to ESP32 3V3, GND to common GND, DATA to GPIO4 with 10 kΩ pull-up to 3V3 unless the
-      documented module already includes one.'
-    - Set LORA_FREQUENCY_HZ to a legal frequency for your region and module.
+    - 'Sender only: DHT22 VCC to ESP32 3V3, GND to common GND, DATA to GPIO4 with 10 kΩ pull-up to 3V3 unless
+      the documented module already includes one.'
+    - Set FREQUENCY_HZ to a legal frequency for your region and module.
   gpio_map:
   - signal: LoRa SCK
     esp32_pin: GPIO18
@@ -257,14 +291,18 @@ project:
     esp32_pin: ESP32 3V3 / GND
     direction: Power
     notes: Sender only; DATA pull-up 10 kΩ to 3V3.
-  circuit_explanation: The radio uses SPI for control and the DHT22 supplies sender readings. The receiver validates
-    comma-separated packets before printing.
-  engineering_explanation: 'Range depends on legal power, antennas, terrain, obstruction, and frequency. The page
-    intentionally avoids fixed distance claims. HopeRF datasheet v2.0 distinguishes the 868/915 MHz RFM95W from
-    other RF variants. The 915 MHz code setting is only for matching hardware in a region where permitted; otherwise
-    configure both radios for a permitted frequency supported by that exact module. RF legality, duty cycle and
-    antenna gain still require local review. GPIO5 is a classic ESP32 strapping pin: do not add an external pull-down
-    or use an adapter that drives NSS during reset.'
+  circuit_explanation: The radio uses SPI for control and the DHT22 supplies sender readings. The receiver
+    validates comma-separated packets before printing.
+  engineering_explanation: 'Range depends on legal power, antennas, terrain, obstruction, and frequency. The
+    page intentionally avoids fixed distance claims. HopeRF datasheet v2.0 distinguishes the 868/915 MHz RFM95W
+    from other RF variants. The 915 MHz code setting is only for matching hardware in a region where permitted;
+    otherwise configure both radios for a permitted frequency supported by that exact module. RF legality,
+    duty cycle and antenna gain still require local review. GPIO5 is a classic ESP32 strapping pin: do not
+    add an external pull-down or use an adapter that drives NSS during reset. The supported module is HopeRF
+    RFM95W (SX1276-based high-band arrangement), not SX1262, SX1278 433 MHz or a Heltec integrated board. This
+    library supplies no LoRaWAN, acknowledgement, encryption or sender authentication. CRC detects some transmission
+    errors; a valid payload can still be forged, replayed or incorrect. Local TX completion is not receiver
+    delivery. No range or successful radio operation is recorded.'
   libraries:
   - name: Arduino-ESP32 3.3.2
     note: Classic ESP32-WROOM DevKit review baseline.
@@ -274,37 +312,73 @@ project:
     note: Install Adafruit Unified Sensor 1.1.15 as dependency; sender uses DHT22.
   code:
     filename: esp32-lora-remote-sensor-node.ino
-    content: "// ESP32 LoRa point-to-point DHT22 sender/receiver\n// Set NODE_MODE_SENDER to 1 on the sender and\
-      \ 0 on the receiver.\n// Always connect the correct antenna before transmitting.\n#include <SPI.h>\n#include\
-      \ <LoRa.h>\n#include <DHT.h>\n\n#define NODE_MODE_SENDER 1\n\nconst long LORA_FREQUENCY_HZ = 915E6; // Change\
-      \ to a legal frequency for your region and module.\nconst int LORA_SCK = 18;\nconst int LORA_MISO = 19;\n\
-      const int LORA_MOSI = 23;\nconst int LORA_CS = 5;\nconst int LORA_RST = 14;\nconst int LORA_DIO0 = 26;\nconst\
-      \ int DHT_PIN = 4;\n\nDHT dht(DHT_PIN, DHT22);\nuint32_t sequenceNumber = 0;\nuint32_t badPackets = 0;\n\n\
-      bool initLoRa() {\n  SPI.begin(LORA_SCK, LORA_MISO, LORA_MOSI, LORA_CS);\n  LoRa.setPins(LORA_CS, LORA_RST,\
-      \ LORA_DIO0);\n  if (!LoRa.begin(LORA_FREQUENCY_HZ)) return false;\n  LoRa.setTxPower(10); // Conservative\
-      \ starter value; obey local legal limits.\n  return true;\n}\n\nbool parsePacket(String packet, int &node,\
-      \ float &tempC, float &humidity, uint32_t &seq) {\n  packet.trim();\n  int a = packet.indexOf(',');\n  int\
-      \ b = packet.indexOf(',', a + 1);\n  int c = packet.indexOf(',', b + 1);\n  if (a < 0 || b < 0 || c < 0) return\
-      \ false;\n  node = packet.substring(0, a).toInt();\n  tempC = packet.substring(a + 1, b).toFloat();\n  humidity\
-      \ = packet.substring(b + 1, c).toFloat();\n  seq = (uint32_t) packet.substring(c + 1).toInt();\n  if (node\
-      \ < 1 || node > 99) return false;\n  if (tempC < -40.0 || tempC > 80.0) return false;\n  if (humidity < 0.0\
-      \ || humidity > 100.0) return false;\n  return true;\n}\n\nvoid setup() {\n  Serial.begin(115200);\n  dht.begin();\n\
-      \  if (!initLoRa()) {\n    Serial.println(\"LoRa init failed. Check SPI wiring, power, frequency, and antenna.\"\
-      );\n    while (true) delay(10);\n  }\n  Serial.println(NODE_MODE_SENDER ? \"LoRa sender ready.\" : \"LoRa\
-      \ receiver ready.\");\n}\n\nvoid loop() {\n#if NODE_MODE_SENDER\n  float tempC = dht.readTemperature();\n\
-      \  float humidity = dht.readHumidity();\n  if (isnan(tempC) || isnan(humidity)) {\n    Serial.println(\"DHT22\
-      \ read failed; packet not sent.\");\n    delay(5000);\n    return;\n  }\n\n  String packet = \"1,\" + String(tempC,\
-      \ 1) + \",\" + String(humidity, 1) + \",\" + String(sequenceNumber++);\n  LoRa.beginPacket();\n  LoRa.print(packet);\n\
-      \  LoRa.endPacket();\n  Serial.print(\"Sent: \");\n  Serial.println(packet);\n  delay(15000);\n#else\n  int\
-      \ size = LoRa.parsePacket();\n  if (!size) return;\n  String packet = LoRa.readString();\n  int node = 0;\n\
-      \  float tempC = 0;\n  float humidity = 0;\n  uint32_t seq = 0;\n  if (!parsePacket(packet, node, tempC, humidity,\
-      \ seq)) {\n    badPackets++;\n    Serial.print(\"Rejected malformed packet #\");\n    Serial.println(badPackets);\n\
-      \    return;\n  }\n  Serial.printf(\"Node %d seq %lu  temp %.1f C  humidity %.1f %%  RSSI %d dBm\\n\",\n \
-      \               node, (unsigned long)seq, tempC, humidity, LoRa.packetRssi());\n#endif\n}\n"
-  code_explanation: One compile-time mode sends DHT22 packets. Receiver mode parses field count and plausible ranges,
-    then logs RSSI.
-  expected_output: Receiver prints node ID, sequence number, temperature, humidity, and RSSI for valid packets;
-    malformed packets are rejected.
+    content: "#include <Arduino.h>\n#include <SPI.h>\n#include <LoRa.h>\n#include <DHT.h>\n#include <errno.h>\n\
+      #include <stdlib.h>\n#include <string.h>\n#include <math.h>\n// Classic ESP32-WROOM; core 3.3.2, LoRa\
+      \ 0.8.0, DHT 1.4.6.\n#define NODE_MODE_SENDER 1 // Set 0 on the receiver.\nconstexpr bool RF_RULES_CONFIRMED=false;\
+      \ // Configure legally before enabling either node.\nconstexpr long FREQUENCY_HZ=915000000; // Example\
+      \ only; not universal permission.\nconstexpr int SCK_PIN=18, MISO_PIN=19, MOSI_PIN=23, CS_PIN=5;\nconstexpr\
+      \ int RESET_PIN=14, DIO0_PIN=26, DHT_PIN=4;\nconstexpr size_t MAX_PACKET=63;\nconstexpr uint32_t PERIOD_MS=15000,\
+      \ TX_TIMEOUT_MS=2000, STALE_MS=45000;\nDHT dht(DHT_PIN,DHT22);\nbool ready=false, transmitting=false,\
+      \ haveReading=false, staleReported=false;\nuint32_t sequence=0, lastSend=0, txStarted=0, lastValid=0;\n\
+      \n// Decimal ASCII digits only; reject signs, whitespace and overflow.\nbool parseU32(const char* s,uint32_t\
+      \ maximum,uint32_t& value) {\n  if (!*s) return false;\n  uint32_t n=0;\n  for (;*s;s++) {\n    if (*s<'0'\
+      \ || *s>'9') return false;\n    uint32_t digit=uint32_t(*s-'0');\n    if (n>maximum/10 || (n==maximum/10\
+      \ && digit>maximum%10)) return false;\n    n=n*10+digit;\n  }\n  value=n; return true;\n}\n// Plain decimal,\
+      \ optional leading minus, optional nonempty fraction. No exponent/NaN/Inf.\nbool parseDecimal(const char*\
+      \ s,float low,float high,float& value) {\n  const char* p=s;\n  if (*p=='-') ++p;\n  const char* first=p;\n\
+      \  while (*p>='0' && *p<='9') ++p;\n  if (p==first) return false;\n  if (*p=='.') {\n    first=++p; while\
+      \ (*p>='0' && *p<='9') ++p;\n    if (p==first) return false;\n  }\n  if (*p) return false;\n  errno=0;\
+      \ char* end=nullptr; float n=strtof(s,&end);\n  if (errno==ERANGE || *end || !isfinite(n) || n<low ||\
+      \ n>high) return false;\n  value=n; return true;\n}\nbool parsePayload(char* text,uint32_t& node,float&\
+      \ t,float& h,uint32_t& seq) {\n  char* fields[4]={text,nullptr,nullptr,nullptr}; size_t count=1;\n  for\
+      \ (char* p=text;*p;p++) if (*p==',') {\n    if (count==4) return false;\n    *p='\\0'; fields[count++]=p+1;\n\
+      \  }\n  if (count!=4) return false;\n  return parseU32(fields[0],99,node) && node>=1 &&\n         parseDecimal(fields[1],-40,80,t)\
+      \ && parseDecimal(fields[2],0,100,h) &&\n         parseU32(fields[3],UINT32_MAX,seq);\n}\nvoid setup()\
+      \ {\n  Serial.begin(115200);\n  if (!RF_RULES_CONFIRMED) {\n    Serial.println(\"RADIO DISABLED: review\
+      \ local rules, module band, antenna and settings first\"); return;\n  }\n  SPI.begin(SCK_PIN,MISO_PIN,MOSI_PIN,CS_PIN);\n\
+      \  LoRa.setPins(CS_PIN,RESET_PIN,DIO0_PIN);\n  if (!LoRa.begin(FREQUENCY_HZ)) {\n    Serial.println(\"\
+      Radio init failed; no automatic transmit/retry. Power off and inspect.\"); return;\n  }\n  LoRa.setTxPower(10);\
+      \ // Conducted setting, NOT EIRP or a legal guarantee.\n  LoRa.setSpreadingFactor(7); LoRa.setSignalBandwidth(125000);\n\
+      \  LoRa.setCodingRate4(5); LoRa.setSyncWord(0x12); LoRa.setPreambleLength(8);\n  LoRa.enableCrc(); //\
+      \ Error detection, not authentication/encryption.\n#if NODE_MODE_SENDER\n  dht.begin(); lastSend=millis();\n\
+      #endif\n  ready=true;\n  Serial.println(NODE_MODE_SENDER?\"Sender configured; first attempt in 15 seconds\"\
+      :\"Receiver configured; no valid reading yet\");\n}\nvoid loop() {\n  if (!ready) { delay(10); return;\
+      \ }\n  uint32_t now=millis();\n#if NODE_MODE_SENDER\n  if (transmitting) {\n    if (!LoRa.isTransmitting())\
+      \ {\n      transmitting=false; Serial.println(\"Local TX state ended; receiver delivery NOT confirmed\"\
+      );\n    } else if (uint32_t(now-txStarted)>=TX_TIMEOUT_MS) {\n      LoRa.idle(); transmitting=false;\n\
+      \      Serial.println(\"TX timeout; commanded standby, delivery unknown\");\n    }\n    return;\n  }\n\
+      \  if (uint32_t(now-lastSend)<PERIOD_MS) return;\n  lastSend=now;\n  float t=dht.readTemperature(), h=dht.readHumidity();\n\
+      \  if (!isfinite(t) || !isfinite(h) || t< -40 || t>80 || h<0 || h>100) {\n    Serial.println(\"Invalid\
+      \ DHT22 reading: no packet sent\"); return;\n  }\n  char packet[MAX_PACKET+1];\n  int n=snprintf(packet,sizeof(packet),\"\
+      1,%.1f,%.1f,%lu\",t,h,(unsigned long)sequence);\n  if (n<=0 || size_t(n)>=sizeof(packet)) { Serial.println(\"\
+      Packet formatting failed\"); return; }\n  if (!LoRa.beginPacket()) { Serial.println(\"Radio busy; attempt\
+      \ skipped\"); return; }\n  if (LoRa.write((const uint8_t*)packet,size_t(n))!=size_t(n) || !LoRa.endPacket(true))\
+      \ {\n    LoRa.idle(); Serial.println(\"Packet enqueue failed; delivery unknown\"); return;\n  }\n  ++sequence;\
+      \ transmitting=true; txStarted=millis();\n  Serial.print(\"TX requested, no ACK: \"); Serial.println(packet);\n\
+      #else\n  if (haveReading && !staleReported && uint32_t(now-lastValid)>=STALE_MS) {\n    staleReported=true;\
+      \ Serial.println(\"STALE: no valid packet for 45 seconds; no current sensor reading\");\n  }\n  int size=LoRa.parsePacket();\
+      \ // 0 also includes CRC-rejected/no packet; not a delivery guarantee.\n  if (size<=0) return;\n  char\
+      \ packet[MAX_PACKET+1]; size_t used=0; bool invalid=size>int(MAX_PACKET);\n  while (LoRa.available())\
+      \ {\n    int c=LoRa.read();\n    if (c<32 || c>126 || used>=MAX_PACKET) invalid=true;\n    else packet[used++]=char(c);\n\
+      \  }\n  packet[used]='\\0';\n  uint32_t node=0, seq=0; float t=0,h=0;\n  if (invalid || used!=size_t(size)\
+      \ || !parsePayload(packet,node,t,h,seq)) {\n    Serial.println(\"REJECTED malformed payload; does not\
+      \ refresh reading age\"); return;\n  }\n  lastValid=now; haveReading=true; staleReported=false;\n  Serial.printf(\"\
+      Received node=%lu seq=%lu temp_C=%.1f RH_percent=%.1f RSSI_dBm=%d\\n\",\n                (unsigned long)node,(unsigned\
+      \ long)seq,t,h,LoRa.packetRssi());\n#endif\n}\n"
+  code_explanation: 'The same complete sketch selects sender or receiver at compile time. It uses a maximum63-byte
+    printable ASCII payload with exactly four comma-separated fields: node1–99, finite plain-decimal temperature−40–80C,
+    humidity0–100%RH and decimal sequence0–4294967295. Empty/extra fields, signs on integer fields, whitespace,
+    exponents, alphabetic values, NaN/Inf, overflow and trailing junk are rejected; fields are never silently
+    converted to zero. The sender skips invalid DHT data, checks packet formatting/begin/write/end returns
+    and polls asynchronous TX state with a2-second deadline instead of using the library’s blocking TX wait.
+    EndPacket success means queued locally, not acknowledged. Sequence wraps and resets on boot; it is not
+    replay protection. Receiver age refreshes only on a valid parsed packet and reports stale after45seconds;
+    it drives no actuator.'
+  expected_output: 'Expected, not observed: default configuration prints RADIO DISABLED. After lawful matched
+    configuration, sender prints TX requested and local TX state/timeout information; only a separate receiver
+    line shows receipt. Receiver prints validated fields/RSSI or REJECTED; after an accepted packet followed
+    by45seconds without another valid one it reports STALE. Before the first valid packet it reports no reading.
+    No supplied trace proves delivery, range, accurate sensing or unattended reliability.'
   common_mistakes:
   - text: Transmitting without an antenna.
   - text: Using a frequency illegal for your region.
@@ -317,18 +391,22 @@ project:
     fix: Check 3.3 V power, CS/RST/DIO0 pins, and module wiring.
   - problem: Rejected packets
     fix: Check packet format and DHT22 sensor values.
+  - problem: Radio stays disabled
+    fix: This is intentional until RF_RULES_CONFIRMED is true after lawful hardware/settings review; do not
+      treat an example915MHz frequency as universal authorization.
+  - problem: TX queued but nothing received / STALE
+    fix: Compare exact radio settings, roles, antenna/band, wiring and separate3.3V power. A local enqueue/TX
+      state is not delivery. Malformed/CRC-rejected packets do not refresh valid-reading age.
   testing_checklist:
-  - Power both nodes with antennas attached.
-  - Confirm sequence numbers increase.
-  - Move nodes or add indoor obstruction and observe RSSI without claiming range.
+  - 'Unpowered: verify labelled radio adapter, RFM95W band, supply/logic, antenna and existing pin table.'
+  - 'Before RF enable: document local regulatory basis and actual settings; no compliance/range test is claimed.'
+  - Later record TX state and receiver receipt separately; inject malformed payloads and inspect stale behavior.
+    Documentation/model checks are not radio or DHT hardware testing.
   engineer_tips:
   - Keep packets short.
   - Label node roles.
   - Check local regulations before every transmit test.
-  upgrade_ideas:
-  - Add checksum byte.
-  - Add ACK/retry.
-  - Add battery-voltage field using a safe divider.
+  upgrade_ideas: []
   real_world_applications:
   - Remote classroom sensor demo
   - Point-to-point telemetry lesson
@@ -371,3 +449,33 @@ project:
     href: https://github.com/adafruit/DHT-sensor-library/tree/1.4.6
   - title: Classic ESP32-WROOM pin and strap definitions
     href: https://documentation.espressif.com/esp32-wroom-32_datasheet_en.html
+  - title: LoRa0.8.0 API and TX implementation
+    href: https://github.com/sandeepmistry/arduino-LoRa/blob/0.8.0/src/LoRa.cpp
+  - title: CEPT ERC/REC70-03 and national implementation caveats
+    href: https://docdb.cept.org/document/845
+  assumptions: 'Documentation/API review baseline: Arduino-ESP32 3.3.2, Sandeep Mistry LoRa 0.8.0, Adafruit
+    DHT 1.4.6 and Unified Sensor 1.1.15. Each node uses the existing labelled RFM95W adapter pin map, short
+    3.3 V SPI wiring and a regulated radio supply; no Heltec or unknown adapter pin inference. Physical operation,
+    firmware compilation and regional compliance testing have not been performed.'
+  configuration: 'Set NODE_MODE_SENDER to 1 on the DHT22 board and 0 on the receiver. RF_RULES_CONFIRMED defaults
+    false, so neither radio initializes until you review local regulator rules and set it true. FREQUENCY_HZ
+    915000000 is only an example for matching permitted hardware/region, not permission to transmit worldwide.
+    Both nodes must match frequency, SF7, bandwidth125kHz, coding4/5, sync0x12, preamble8, explicit headers
+    and CRC. Conducted setting10dBm is not EIRP: antenna gain/cable loss, channel, bandwidth, duty-cycle/channel-access
+    and local restrictions matter. The15-second interval is not a universal duty-cycle guarantee; review actual
+    airtime and applicable rules before enabling. CEPT ERC/REC70-03 illustrates regional/national differences;
+    consult your own regulator, not another country’s rules.'
+  safety_badge: Supervised low-voltage learning demonstration
+  tutorial_flow: true
+  behavior:
+  - condition: RF_RULES_CONFIRMED false or radio initialization failure
+    result: Loop remains inactive; no radio transmission. Correct local rules/settings or inspect wiring before
+      a fresh upload/reset.
+  - condition: Sender invalid sensor data, busy radio or enqueue error
+    result: Skip that attempt with an explicit message; no fabricated packet or delivered status.
+  - condition: Asynchronous TX state exceeds2 seconds
+    result: Command standby and report timeout; receiver delivery unknown. Ordinary later periodic attempts
+      remain possible.
+  - condition: Malformed packet / no new valid packet
+    result: Reject malformed payload without refreshing age. After an accepted reading,45 seconds without another
+      valid one prints STALE; no actuator or current reading is inferred.

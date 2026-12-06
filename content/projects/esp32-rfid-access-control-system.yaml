@@ -1,250 +1,215 @@
 format: golden
 slug: esp32-rfid-access-control-system
-title: ESP32 RFID Access Control System
+title: 'ESP32 RFID UID Match: Indicator-Only Demo'
 category: Security Projects
-image_alt: ESP32 RFID access control system with RFID reader, card, and status indicators
+image_alt: Illustrative RFID reader scene; not the supported indicator wiring or a recorded build
 image: /assets/images/generated/esp32-rfid-access-control-system.webp
 featured_image: /assets/images/generated/esp32-rfid-access-control-system.webp
 hero_image: /assets/images/generated/esp32-rfid-access-control-system.webp
-placeholder_image: /assets/visuals/projects/placeholders/esp32-rfid-access-control-system-placeholder.svg
 og_image: /assets/images/og/esp32-rfid-access-control-system.webp
-description: Build an ESP32 RFID access control prototype with an MFRC522 reader, SS on GPIO5, RST on GPIO22,
-  relay or servo output on GPIO26, and clear access granted/denied behavior.
-meta_description: Build an ESP32 RFID access control system with MFRC522 RC522 wiring, SS GPIO5, RST GPIO22, relay
-  or servo output GPIO26, UID code, and safety limits.
+description: Read a 13.56 MHz MIFARE card UID with a specified 3.3 V MFRC522 reader and flash one LED for a
+  configured match; no lock or secure authentication.
+meta_description: Read a 13.56 MHz MIFARE card UID with a specified 3.3 V MFRC522 reader and flash one LED
+  for a configured match; no lock or secure authentication.
 source_base: esp32-rfid-access-control-system
 sensor: MFRC522 RFID reader
-output: relay or servo lock output
+output: Resistor-limited LED
 featured: true
 date_published: '2026-06-14'
-date_modified: '2026-08-23'
+date_modified: '2026-12-06'
 keywords:
 - ESP32
-- ESP32 RFID Access Control System
-- MFRC522 RFID reader
-- relay or servo lock output
-- Arduino tutorial
+- MFRC522 UID comparison
+- 3.3 V SPI
+- indicator LED
 hardware:
-  sensor_pin: SPI pins
-  output_pin: GPIO26
-  sensor_name: MFRC522 RFID reader
-  output_name: relay or servo lock output
+  sensor_name: Joy-IT SBC-RFID-RC522
+  output_name: Indicator LED
   wiring:
-  - component: MFRC522 RFID reader
-    pin: SPI pins
-  - component: relay or servo lock output
+  - component: Reader supply
+    pin: 3V3 / GND
+    notes: Joy-IT SBC-RFID-RC522 only; no 5 V power or signals; local 100nF + 10uF bypass.
+  - component: SCK / MOSI / MISO
+    pin: GPIO18 / GPIO23 / GPIO19
+    notes: SCK/MOSI to reader; MISO from reader.
+  - component: SDA / SS / NSS
+    pin: GPIO5
+    notes: SDA is chip select in SPI mode, not I2C SDA. 10k pull-up to 3V3; do not drive LOW during reset.
+  - component: RST / NRSTPD
+    pin: GPIO22
+    notes: Active-LOW reset handled by library. IRQ unconnected.
+  - component: Indicator
     pin: GPIO26
+    notes: 1k 1% to LED anode; cathode GND. 10k from GPIO26 to GND.
 project:
-  icon: ESP
-  mission_title: Build Your RFID Access Control System
+  tutorial_flow: true
+  icon: RFID
+  mission_title: Compare an identifier, not a credential
   difficulty: Intermediate
-  age: Ages 12+
-  estimated_time: 90-150 min
-  budget: Under $35
-  what_you_build: A working educational RFID access control prototype with an ESP32, an MFRC522/RC522 reader, SS
-    on GPIO5, RST on GPIO22, a relay or servo output on GPIO26, Serial Monitor messages for access granted and access
-    denied, and clear limits so it is not mistaken for certified door security.
+  estimated_time: Setup time varies
+  budget: Parts cost varies
+  what_you_build: Read an identifier over SPI and briefly light one low-current LED for an exact configured
+    byte match. The historical access-control URL remains, but this is not a lock, relay, servo or secure access
+    system. No actuator connects to GPIO26.
+  assumptions: Classic ESP32-WROOM-32/32E DevKit with these GPIOs available; Arduino-ESP32 3.3.2 reviewed baseline,
+    Arduino IDE 2.x, MFRC522 library 1.4.12 (miguelbalboa/rfid). Select Joy-IT SBC-RFID-RC522, a documented
+    3.3 V SPI board, with its supplied 13.56 MHz MIFARE Type A card; this example compares UID bytes only.
+    It does not implement DESFire/AES authentication, 125 kHz or UHF tags. Do not infer tag compatibility from
+    a fob shape. NXP chip specifications do not make an unknown breakout 5 V tolerant. Follow actual terminal
+    labels, not illustration orientation. Reader version register 0x91/0x92 is a communication plausibility
+    check, not proof of genuine hardware. Compilation and physical operation have not been performed.
+  parent_safety: USB-powered indoor indicator lesson only. Disconnect USB before changing wires; no door, lock,
+    relay or servo is connected. A UID can be copied or changed and this program supplies no security protection,
+    anti-cloning, tamper detection or independent safety interlock. Keep the illustrative hero separate from
+    the logical wiring reference.
   components:
-  - item: ESP32 DevKit board
-    note: Main controller
-    icon: PART
+  - item: Classic ESP32-WROOM DevKit
+    note: Board 3V3 power and 3.3 V logic only.
     link: /components/esp32-devkit.html
-  - item: MFRC522 / RC522 RFID reader
-    note: 3.3 V RFID card reader using SPI
-    icon: PART
-  - item: Relay module or servo lock output
-    note: Low-voltage demonstration output on GPIO26
-    icon: PART
-    link: /components/relay-module.html
-  - item: Breadboard and jumper wires
-    note: Prototype wiring
-    icon: PART
-  - item: USB data cable
-    note: Programming and testing
-    icon: PART
-  bom:
-  - part: ESP32 DevKit
-    qty: '1'
-    estimated_cost: $6-$10
-    notes: USB board
-  - part: MFRC522 / RC522 RFID reader
-    qty: '1'
-    estimated_cost: $2-$10
-    notes: 3.3 V SPI reader; verify module labels
-  - part: Relay module or servo lock output
-    qty: '1'
-    estimated_cost: $3-$12
-    notes: Use low-voltage test hardware only
-  - part: Breadboard and wires
-    qty: 1 set
-    estimated_cost: $3-$5
-    notes: Prototype wiring
+  - item: Joy-IT SBC-RFID-RC522 and supplied MIFARE card
+    note: 13.56 MHz, SPI, documented 3.3 V supply; labelled terminals.
+    link: /components/mfrc522-rfid-reader.html
+  - item: Kingbright WP7113ID red LED; 1k 1% series resistor
+    note: Anode via resistor from GPIO26, cathode GND. Brightness at reduced current is not guaranteed.
+  - item: Two 10k resistors, 100nF ceramic and 10uF supply bypass
+    note: SS pull-up and LED-output pull-down; bypass at reader. Correct electrolytic polarity/rating if used.
+  - item: USB data cable, short jumper wires and breadboard
+    note: Verify rail continuity and actual module labels; no external actuator supply.
   wiring:
-    illustration_alt: ESP32 RFID Access Control System wiring diagram
-    summary: Wire the MFRC522 RFID reader first, verify card UID reads in Serial Monitor, then connect the GPIO26
-      relay or servo output. Treat this as a low-voltage access-control lesson, not a certified lock system.
+    full_size_link: true
+    illustration_alt: 'Logical Joy-IT MFRC522 3V3 SPI: SCK18 MOSI23 MISO19 SS5 RST22; LED26 through1k, 10k
+      output pull-down and SS pull-up. Not physical header orientation.'
+    summary: Board 3V3 and GND power the specified reader. SCK18, MOSI23, MISO19, SDA/SS5, RST22; IRQ unused.
+      GPIO26 drives only a resistor-limited LED.
     steps:
-    - Unplug USB before placing modules on the breadboard.
-    - Connect the MFRC522 RFID reader VCC to 3.3 V unless your exact module documentation says otherwise.
-    - Connect MFRC522 GND to ESP32 GND.
-    - Connect MFRC522 SS/SDA to GPIO5 and RST to GPIO22 to match the sketch constants.
-    - Connect the remaining MFRC522 SPI lines to the ESP32 board SPI pins used by SPI.begin().
-    - Connect the relay module input or servo signal to GPIO26 and share ground with the ESP32.
-    - Power any actuator from suitable low-voltage hardware; do not power a lock, relay coil, or servo directly
-      from an ESP32 GPIO.
+    - Unplug USB. Verify exact reader board and labelled 3.3V, GND, SDA, SCK, MOSI, MISO and RST terminals;
+      the module labels differ from the NXP chip package pins.
+    - Connect reader 3.3V to board 3V3, GND to board GND. Place 100nF plus 10uF bypass across reader supply/ground;
+      use parts rated at least 6.3 V and check polarity. Never use 5 V.
+    - Connect SCK to GPIO18, MOSI to GPIO23, MISO to GPIO19, SDA/SS to GPIO5 and RST to GPIO22. Leave IRQ unconnected.
+      SDA here is active-LOW SPI chip select, not an I2C bus.
+    - 'Add 10k from SS/GPIO5 to 3V3. GPIO5 is a classic ESP32 strapping pin: use this passive SPI input board,
+      not an adapter that pulls it LOW during reset.'
+    - GPIO26 to 1k 1% resistor to LED anode; cathode to GND. Add 10k from GPIO26 to GND for reset bias. Check
+      LED polarity against exact datasheet.
+    - 'Upload and open Serial Monitor at 115200. Initially leave UID_CONFIGURED false: scans print UID bytes
+      without a match flash. Copy only your intended sample card bytes into exampleUid, then set UID_CONFIGURED
+      true and upload again. Remove and re-present a card for a new scan.'
   gpio_map:
-  - signal: MFRC522 VCC
-    esp32_pin: 3.3 V
+  - signal: Reader supply
+    esp32_pin: 3V3 / GND
     direction: Power
-    notes: MFRC522/RC522 readers are normally 3.3 V logic devices.
-  - signal: MFRC522 GND
-    esp32_pin: GND
-    direction: Ground
-    notes: Shared ground with ESP32.
-  - signal: MFRC522 SS/SDA
+    notes: Joy-IT SBC-RFID-RC522 only; no 5 V power or signals; local 100nF + 10uF bypass.
+  - signal: SCK / MOSI / MISO
+    esp32_pin: GPIO18 / GPIO23 / GPIO19
+    direction: SPI
+    notes: SCK/MOSI to reader; MISO from reader.
+  - signal: SDA / SS / NSS
     esp32_pin: GPIO5
     direction: Output
-    notes: Chip-select pin defined as SS_PIN in the sketch.
-  - signal: MFRC522 RST
+    notes: SDA is chip select in SPI mode, not I2C SDA. 10k pull-up to 3V3; do not drive LOW during reset.
+  - signal: RST / NRSTPD
     esp32_pin: GPIO22
     direction: Output
-    notes: Reset pin defined as RST_PIN in the sketch.
-  - signal: MFRC522 SPI bus
-    esp32_pin: Board SPI pins
-    direction: I/O
-    notes: SPI.begin() uses the ESP32 board/library SPI setup.
-  - signal: Relay or servo lock output
+    notes: Active-LOW reset handled by library. IRQ unconnected.
+  - signal: Indicator
     esp32_pin: GPIO26
     direction: Output
-    notes: Control signal only; use a relay module, servo supply, or driver appropriate to the actuator.
-  - signal: Status LED
-    esp32_pin: GPIO2
-    direction: Output
-    notes: Optional debug indicator
-  - signal: Serial Monitor
-    esp32_pin: USB
-    direction: Debug
-    notes: 115200 baud
+    notes: 1k 1% to LED anode; cathode GND. 10k from GPIO26 to GND.
+  libraries:
+  - name: Arduino-ESP32 3.3.2
+    note: Classic WROOM review baseline; built-in SPI explicit pin selection.
+  - name: MFRC522 1.4.12
+    note: miguelbalboa/rfid pinned API; not MFRC522v2 and not a secure-authentication library.
+  configuration: exampleUid is an illustrative four-byte array, not a tested card value. Replace the entire
+    array to match the printed length/bytes, then set UID_CONFIGURED true. A length mismatch is always NO MATCH.
+    Keep this identifier out of security decisions; bytes are printed locally but not uploaded or stored by
+    this sketch.
+  behavior:
+  - condition: Boot/reset or unsupported version register
+    result: LED OFF; external 10k defines reset LOW. Initialization outside 0x91/0x92 leaves comparison loop
+      disabled and reports the problem.
+  - condition: Not configured, different UID or read/halt error
+    result: No match indication; read/halt failure commands LED OFF. No unlocking or credential decision.
+  - condition: Exact configured UID match
+    result: LED HIGH for nominal 1500ms while the loop runs, then OFF. Repeated accepted scans may restart
+      the interval; this is not a guaranteed timing/safety channel.
+  - condition: Reader stops responding after startup
+    result: No independent reader-health alarm; an existing LED interval expires while loop executes. Recheck
+      power/wiring unpowered, not by adding a lock.
   code:
-    filename: rfid-access-control-system.ino
-    content: "#include <SPI.h>\n#include <MFRC522.h>\n\n#define SS_PIN 5\n#define RST_PIN 22\n#define RELAY_PIN\
-      \ 26\n\nMFRC522 rfid(SS_PIN, RST_PIN);\nbyte allowedUid[] = {0xDE, 0xAD, 0xBE, 0xEF};\n\nbool uidMatches()\
-      \ {\n  if (rfid.uid.size != sizeof(allowedUid)) return false;\n  for (byte i = 0; i < rfid.uid.size; i++)\
-      \ {\n    if (rfid.uid.uidByte[i] != allowedUid[i]) return false;\n  }\n  return true;\n}\n\nvoid setup() {\n\
-      \  Serial.begin(115200);\n  pinMode(RELAY_PIN, OUTPUT);\n  digitalWrite(RELAY_PIN, LOW);\n  SPI.begin();\n\
-      \  rfid.PCD_Init();\n  Serial.println(\"Scan RFID card\");\n}\n\nvoid loop() {\n  if (!rfid.PICC_IsNewCardPresent()\
-      \ || !rfid.PICC_ReadCardSerial()) return;\n  bool allowed = uidMatches();\n  Serial.println(allowed ? \"Access\
-      \ granted\" : \"Access denied\");\n  digitalWrite(RELAY_PIN, allowed ? HIGH : LOW);\n  delay(1500);\n  digitalWrite(RELAY_PIN,\
-      \ LOW);\n  rfid.PICC_HaltA();\n}\n"
-  expected_output: Serial Monitor should print "Scan RFID card" after boot. A UID that matches allowedUid should
-    print "Access granted" and activate GPIO26 for about 1.5 seconds. Any other card should print "Access denied"
-    and leave the output inactive.
-  common_mistakes:
-  - text: Testing input and output for the first time together.
-  - text: Using a GPIO pin that does not match the code constant.
-  - text: Expecting an ESP32 GPIO to power a motor, pump, or lock directly.
-  - text: Forgetting the shared ground between modules.
+    filename: rfid-uid-indicator.ino
+    content: "#include <Arduino.h>\n#include <SPI.h>\n#include <MFRC522.h>\n// Classic ESP32-WROOM; core 3.3.2;\
+      \ MFRC522 library 1.4.12.\nconstexpr uint8_t CS_PIN=5, RST_PIN=22, LED_PIN=26;\nconstexpr bool UID_CONFIGURED=false;\
+      \ // Set true only after replacing sample bytes.\nconst byte exampleUid[]={0xDE,0xAD,0xBE,0xEF}; // Illustrative,\
+      \ not supplied test evidence.\nMFRC522 reader(CS_PIN,RST_PIN);\nbool ready=false, lit=false;\nuint32_t\
+      \ litSince=0;\nvoid ledOff() { digitalWrite(LED_PIN,LOW); lit=false; }\nvoid setup() {\n  pinMode(LED_PIN,OUTPUT);\
+      \ ledOff();\n  Serial.begin(115200);\n  SPI.begin(18,19,23,CS_PIN);\n  reader.PCD_Init(); delay(4);\n\
+      \  byte version=reader.PCD_ReadRegister(MFRC522::VersionReg);\n  Serial.printf(\"Reader version register:\
+      \ 0x%02X\\n\",version);\n  if (version!=0x91 && version!=0x92) {\n    Serial.println(\"Reader version\
+      \ outside this example; LED OFF. Power off and check wiring/identity.\");\n    return;\n  }\n  ready=true;\n\
+      \  Serial.println(\"UID comparison only, not authentication. Remove and re-present a tag for another\
+      \ scan.\");\n  if (!UID_CONFIGURED) Serial.println(\"Example UID not configured: scans print, LED stays\
+      \ OFF.\");\n}\nvoid loop() {\n  if (lit && uint32_t(millis()-litSince)>=1500) ledOff();\n  if (!ready)\
+      \ { delay(10); return; }\n  if (!reader.PICC_IsNewCardPresent()) return;\n  if (!reader.PICC_ReadCardSerial())\
+      \ {\n    ledOff(); Serial.println(\"UID read failed; no match indication\"); return;\n  }\n  bool match=UID_CONFIGURED\
+      \ && reader.uid.size==sizeof(exampleUid);\n  Serial.print(\"UID:\");\n  for (byte i=0;i<reader.uid.size;i++)\
+      \ {\n    Serial.printf(\" %02X\",reader.uid.uidByte[i]);\n    if (i>=sizeof(exampleUid) || reader.uid.uidByte[i]!=exampleUid[i])\
+      \ match=false;\n  }\n  Serial.println(match?\" | MATCH (identifier only)\":\" | NO MATCH / not configured\"\
+      );\n  ledOff();\n  if (match) { digitalWrite(LED_PIN,HIGH); lit=true; litSince=millis(); }\n  MFRC522::StatusCode\
+      \ halt=reader.PICC_HaltA();\n  if (halt!=MFRC522::STATUS_OK) {\n    ledOff(); Serial.println(\"Halt command\
+      \ failed; LED OFF\");\n  }\n  reader.PCD_StopCrypto1(); // No block authentication or card writes in\
+      \ this sketch.\n}\n"
+  code_explanation: Explicit SPI pins avoid unspecified board defaults. PCD_Init is followed by a version-register
+    plausibility check; only known NXP version bytes enter the scan loop. A successful UID read is printed
+    byte by byte and compared with length checking. Failed reads or halt requests clear the LED. PICC_HaltA
+    plus card removal supports a later fresh scan; StopCrypto1 clears reader crypto state even though no block
+    authentication is performed. No digital HIGH/LOW pulse is described as a positional-servo command.
+  expected_output: 'Expected, not observed: version register text, then UID bytes on a supported card scan.
+    Until configured, all scans say NO MATCH / not configured. Afterwards an exact sample match requests a
+    brief LED flash. No supplied photo or log proves a working reader, card match, electrical safety or security.'
   troubleshooting:
-  - problem: MFRC522 RFID reader never detects a card
-    fix: Check 3.3 V power, GND, SS on GPIO5, RST on GPIO22, SPI wiring, and card position over the antenna.
-  - problem: Every card is denied
-    fix: Print the scanned UID bytes first, then replace allowedUid with the exact UID from your own card.
-  - problem: Relay or servo output does not switch
-    fix: Test GPIO26 with a simple output sketch, then test the relay module or servo with its own safe low-voltage supply.
-  - problem: ESP32 resets under load
-    fix: Use a separate supply for motors, pumps, or locks and keep only control signals connected to ESP32.
-  - problem: Behavior is reversed
-    fix: Your module may be active LOW; invert the output logic after confirming with Serial Monitor.
-  upgrade_ideas:
-  - Add OLED status feedback.
-  - Add Wi-Fi dashboard or mobile alerts.
-  - Store event history in flash or a cloud service.
-  - Add calibration settings instead of hard-coded thresholds.
-  related_guides:
-  - title: ESP32 IoT Learning Path
-    href: /learning.html#iot-basics
-    description: Continue from local access decisions to connected smart-home projects.
-  - title: Connect an OLED Display
-    href: /guides/connect-oled-esp32.html
-    description: Add a local display for values, status, and debugging.
-  related_projects:
-  - title: ESP32 Smart Door Lock
-    href: /projects/esp32-smart-door-lock.html
-    description: Apply the same MFRC522 access decision to a servo-style door lock prototype.
-  - title: ESP32 Motion Security Alert
-    href: /projects/esp32-motion-security-alert.html
-    description: Compare RFID access with a PIR-triggered alert project.
-  complete:
-    summary: "Before treating this example as working on your hardware, compare the observed behavior with Expected Output and complete the checks on this page. If results differ, use Troubleshooting. Reading this tutorial does not establish successful compilation or hardware operation."
-    skills:
-    - Wire and test MFRC522 RFID reader
-    - Control relay or servo lock output from ESP32
-    - Debug hardware with Serial Monitor
-    - Improve the project safely
-  story: 'ESP32 RFID Access Control System reads MFRC522 card UID bytes over SPI, compares each scan with an allowed
-    UID in the sketch, and pulses the GPIO26 access output only when the card matches.
-
-
-    The important lesson is not only the finished access control system. You learn to verify the RFID reader on
-    Serial Monitor before attaching the relay or servo output, and to treat hobby RFID cards as identifiers for a
-    learning prototype, not tamper-resistant security.'
-  eli12: Think of the ESP32 as the brain. The MFRC522 reader checks the card ID. The relay or servo output is the
-    small action the brain takes when the card is approved.
-  parent_safety: This tutorial is designed for low-voltage learning on USB or a regulated low-voltage supply. Unplug
-    the ESP32 before changing wires. Keep motors, pumps, door hardware, and relay loads separate from the USB programming
-    circuit. Do not use mains voltage on a breadboard, and do not treat hobby RFID cards as tamper-resistant security.
-  learning_objectives:
-  - Wire and test the MFRC522 RFID reader before connecting the rest of the circuit.
-  - Map each signal to a named ESP32 GPIO and keep the code constants readable.
-  - Control relay or servo lock output from a clear approved-card decision.
-  - Use Serial Monitor as an engineering tool, not only as a success message.
-  - Identify power, wiring, and timing faults using a repeatable test checklist.
-  circuit_explanation: The circuit is split into an RFID input side and an actuator output side. The MFRC522 reader
-    communicates over SPI and uses GPIO5 for SS and GPIO22 for reset in this sketch. GPIO26 controls the output
-    module; it does not power the actuator directly.
-  engineering_explanation: A reliable access control system is built in layers. First prove the input, then prove
-    the output, then join them with simple state logic. This prevents a common beginner problem where the robot,
-    lock, or automation fails and every wire looks suspicious at the same time.
-  code_explanation: The example defines SS_PIN as GPIO5, RST_PIN as GPIO22, and RELAY_PIN as GPIO26. It compares
-    the scanned UID bytes with allowedUid, prints "Access granted" or "Access denied", and pulses the output only
-    for an approved card.
+  - problem: Reader version 0x00/0xFF or unsupported value
+    fix: Disconnect power; verify 3.3 V supply, common ground, CS5, RST22 and SPI directions. Unknown boards/versions
+      are outside this example; do not bypass the guard merely to claim success.
+  - problem: No UID or repeated read failures
+    fix: Use the supplied 13.56 MHz MIFARE card near the antenna, check labels/short wires and remove/re-present
+      it. A 125 kHz fob or phone is not an equivalent test.
+  - problem: Every scan is NO MATCH
+    fix: Check UID_CONFIGURED and exact length/hex bytes; exampleUid is not a universal card. This is deliberately
+      not an authentication mechanism.
+  - problem: LED remains dark
+    fix: Check GPIO26, individual series resistor and LED polarity unpowered. No servo, relay or lock behavior
+      is expected.
   testing_checklist:
-  - ESP32 appears on the correct port and accepts a basic blink upload.
-  - Ground is shared between every module that exchanges signals with the ESP32.
-  - Each GPIO in the code matches the wire connected on the breadboard.
-  - Serial Monitor prints startup text at 115200 baud.
-  - A scanned card prints either Access granted or Access denied.
-  - The relay or servo lock output changes only for an approved UID.
-  - The circuit still behaves correctly after power is removed and restored.
-  build_photos:
-  - title: Breadboard overview
-    note: Show the ESP32, module placement, and power rails clearly.
-  - title: Close-up wiring
-    note: Capture each GPIO wire so beginners can compare their build.
-  - title: Working output
-    note: Show the Serial Monitor, display, robot, pump, or lock state after the code runs.
-  downloads:
-  - text: ESP32 RFID Access Control System Arduino sketch
-    note: Use the code section as the downloadable source until file downloads are published.
-  - text: Wiring checklist
-    note: Match the GPIO table and wiring steps before powering the circuit.
-  - text: Troubleshooting worksheet
-    note: Record symptoms, Serial output, voltage checks, and fixes.
-  real_world_applications:
-  - Classroom access control system trainer
-  - STEM lab demonstration
-  - Home automation prototype
-  - Engineering debugging practice
-  - IoT portfolio project
-  faqs:
-  - question: Why does my MFRC522 RFID reader reading look wrong?
-    answer: Check SPI wiring, reader power, ground, and card distance. MFRC522 modules are sensitive to loose wires
-      and poor antenna placement.
-  - question: Why does relay or servo lock output not respond?
-    answer: Check the ground connection first. Then confirm the output pin, power supply capacity, and whether the
-      output module uses active HIGH or active LOW logic.
-  - question: Should I use this as a real door access system?
-    answer: No. This is a low-voltage learning prototype. Hobby RFID tags can be cloned or bypassed, and real access
-      systems need proper mechanical security, fail-safe design, logging, enclosure, and installation review.
+  - 'Unpowered: verify board identity, rail continuity, pin labels and LED resistor/polarity.'
+  - Later record version register, card type, match/nonmatch, read failure and power-cycle observations separately.
+    None are claimed performed here.
+  engineering_explanation: MFRC522 supports the 13.56 MHz ISO/IEC14443A radio family; library/protocol capabilities
+    remain narrower than every possible card feature. UID equality is an identifier comparison and can be cloned,
+    not secure authentication. GPIO26 HIGH is appropriate only for this small LED branch. With rail no greater
+    than 3.45 V and a 1k 1% series resistor, ignoring forward drop gives an upper bound 3.45 / 990 = 3.49 mA;
+    the pull-down current is separate. This arithmetic is not a measurement or guarantee for an unknown board.
+    A servo requires timed control pulses and an engineered supply, not this digital-write example.
+  related_guides:
+  - title: Serial debugging and setup
+    href: /guides/esp32-arduino-ide.html
+    description: Establish the upload and Serial Monitor workflow first.
+  - title: MFRC522 reference
+    href: /components/mfrc522-rfid-reader.html
+    description: Review reader and tag identity limitations.
+  related_projects: []
+  upgrade_ideas: []
+  references:
+  - title: Joy-IT SBC-RFID-RC522 board and manual
+    href: https://joy-it.net/en/products/SBC-RFID-RC522
+  - title: NXP MFRC522 datasheet Rev3.9
+    href: https://www.nxp.com/docs/en/data-sheet/MFRC522.pdf
+  - title: MFRC522 library1.4.12 source and security warning
+    href: https://github.com/miguelbalboa/rfid/tree/1.4.12
+  - title: Kingbright WP7113ID LED
+    href: https://www.kingbrightusa.com/images/catalog/SPEC/WP7113ID.pdf
+  safety_badge: Supervised low-voltage learning demonstration
 quality_status: golden
 status: complete
+meta_title: 'ESP32 RFID UID Match: Indicator-Only Demo'
