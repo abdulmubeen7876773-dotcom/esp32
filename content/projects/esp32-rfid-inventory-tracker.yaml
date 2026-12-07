@@ -15,7 +15,7 @@ sensor: RC522 RFID reader
 output: SD card CSV log and LED feedback
 featured: false
 date_published: '2026-06-14'
-date_modified: '2026-08-23'
+date_modified: '2026-12-07'
 quality_status: golden_tutorial
 status: needs_polish
 import_tier: 4
@@ -41,10 +41,11 @@ hardware:
 levels:
   beginner:
     level: beginner
-    overview_html: <p>In this beginner project you will connect an RC522 RFID module to the ESP32 via SPI and read MIFARE
-      13.56 MHz tag UIDs. When a tag is scanned, the UID and a timestamp are printed to Serial and stored as a line in a CSV
-      file on an SD card. An LED flashes green for a known tag and red for an unknown tag. This demonstrates SPI RFID reading
-      and SD card logging fundamentals.</p>
+    overview_html: '<p>In this beginner project you will connect an RC522 RFID module to the ESP32 via SPI and read
+      MIFARE 13.56 MHz tag UIDs. When a tag is scanned, the UID and a timestamp are printed to Serial and submitted
+      as a newline-terminated row to a CSV file on an SD card. An LED flashes green for a known tag and red for an unknown
+      tag. This demonstrates SPI RFID reading and SD card logging fundamentals. Check Serial storage messages: LED color
+      identifies the tag, not whether its row was saved.</p>'
     components:
     - 1× ESP32 DevKit V1
     - 1× RC522 RFID reader module — 13.56 MHz MIFARE; SPI; 3.3 V
@@ -107,21 +108,33 @@ levels:
     - Add a 16x2 LCD to display the scanned asset name without a computer
     - Add MIFARE data block writing to store asset name directly on the tag
     code: "// ESP32 RFID Inventory Tracker - Beginner\n// RC522 tag scan -> SD card CSV log with known/unknown LED feedback\n\
-      // Libraries: MFRC522 by GithubCommunity, SD by Arduino\n\n#include <SPI.h>\n#include <MFRC522.h>\n#include <SD.h>\n\
-      \n#define RC522_SS  5\n#define RC522_RST 22\n#define SD_CS     4\n#define LED_GREEN 26\n#define LED_RED   27\n\nMFRC522\
-      \ rfid(RC522_SS, RC522_RST);\n\n// Known tag UIDs (hex strings) mapped to asset names\nconst char* KNOWN_UIDS[] = {\"\
-      A1B2C3D4\", \"11223344\", \"DEADBEEF\"};\nconst char* ASSET_NAMES[] = {\"Laptop-01\", \"Camera-01\", \"Toolbox-01\"\
-      };\nconst int NUM_ASSETS = 3;\n\nString uidToHex(MFRC522::Uid *uid){\n  String s=\"\";\n  for(byte i=0;i<uid->size;i++){\n\
-      \    if(uid->uidByte[i]<0x10) s+=\"0\";\n    s+=String(uid->uidByte[i],HEX);\n  }\n  s.toUpperCase();\n  return s;\n\
-      }\n\nvoid flashLED(int pin){ digitalWrite(pin,HIGH); delay(300); digitalWrite(pin,LOW); }\n\nvoid logScan(const String\
-      \ &uid, const char* name){\n  File f=SD.open(\"/inventory.csv\",FILE_APPEND);\n  if(!f) return;\n  f.printf(\"%lu,%s,%sn\"\
-      ,millis(),uid.c_str(),name);\n  f.close();\n}\n\nvoid setup(){\n  Serial.begin(115200);\n  SPI.begin();\n  rfid.PCD_Init();\n\
-      \  SD.begin(SD_CS);\n  pinMode(LED_GREEN,OUTPUT); pinMode(LED_RED,OUTPUT);\n  Serial.println(\"RFID Inventory Tracker\
-      \ ready. Scan a tag...\");\n}\n\nvoid loop(){\n  if(!rfid.PICC_IsNewCardPresent()||!rfid.PICC_ReadCardSerial()) return;\n\
-      \  String uid=uidToHex(&rfid.uid);\n  const char* name=\"UNKNOWN\";\n  bool known=false;\n  for(int i=0;i<NUM_ASSETS;i++){\n\
-      \    if(uid==String(KNOWN_UIDS[i])){ name=ASSET_NAMES[i]; known=true; break; }\n  }\n  Serial.printf(\"UID: %s  Asset:\
-      \ %sn\",uid.c_str(),name);\n  logScan(uid,name);\n  flashLED(known?LED_GREEN:LED_RED);\n  rfid.PICC_HaltA();\n  rfid.PCD_StopCrypto1();\n\
-      \  delay(1000);\n}"
+      // API review: Arduino-ESP32 3.3.2 (bundled SD/FS); MFRC522 1.4.12.\n// No compilation or physical SD/RFID test\
+      \ recorded.\n\n#include <SPI.h>\n#include <MFRC522.h>\n#include <SD.h>\n\n#define RC522_SS  5\n#define RC522_RST\
+      \ 22\n#define SD_CS     4\n#define LED_GREEN 26\n#define LED_RED   27\n\nMFRC522 rfid(RC522_SS, RC522_RST);\n\n\
+      // Known tag UIDs (hex strings) mapped to asset names\nconst char* KNOWN_UIDS[] = {\"A1B2C3D4\", \"11223344\"\
+      , \"DEADBEEF\"};\nconst char* ASSET_NAMES[] = {\"Laptop-01\", \"Camera-01\", \"Toolbox-01\"};\nconst int NUM_ASSETS\
+      \ = 3;\n\nString uidToHex(MFRC522::Uid *uid){\n  String s=\"\";\n  for(byte i=0;i<uid->size;i++){\n    if(uid->uidByte[i]<0x10)\
+      \ s+=\"0\";\n    s+=String(uid->uidByte[i],HEX);\n  }\n  s.toUpperCase();\n  return s;\n}\n\nvoid flashLED(int\
+      \ pin){ digitalWrite(pin,HIGH); delay(300); digitalWrite(pin,LOW); }\n\nbool storageReady=false;\nbool logScan(const\
+      \ String &uid, const char* name){\n  if(!storageReady){\n    Serial.println(\"NOT SAVED: storage disabled; inspect\
+      \ card/log unpowered, then restart.\");\n    return false;\n  }\n  // Fixed sample asset names/hex UIDs contain\
+      \ no commas, quotes or newlines.\n  char row[160];\n  int length=snprintf(row,sizeof(row),\"%lu,%s,%s\\n\",\n\
+      \                      (unsigned long)millis(),uid.c_str(),name);\n  if(length<=0 || size_t(length)>=sizeof(row)){\n\
+      \    Serial.println(\"NOT SAVED: CSV row formatting failed.\");\n    return false;\n  }\n  File f=SD.open(\"/inventory.csv\"\
+      ,FILE_APPEND);\n  if(!f){\n    storageReady=false;\n    Serial.println(\"NOT SAVED: cannot open /inventory.csv;\
+      \ logging disabled.\");\n    return false;\n  }\n  size_t written=f.write((const uint8_t*)row,size_t(length));\n\
+      \  f.flush(); // void in this core: no flush/close success result is available.\n  f.close();\n  if(written!=size_t(length)){\n\
+      \    storageReady=false; // Do not append later records onto a possible partial row.\n    Serial.println(\"NOT\
+      \ SAVED: short/failed write; log may contain a partial row. Logging disabled.\");\n    return false;\n  }\n  Serial.println(\"\
+      WRITE ACCEPTED: complete row byte count; not a power-loss durability guarantee.\");\n  return true;\n}\n\nvoid\
+      \ setup(){\n  Serial.begin(115200);\n  SPI.begin();\n  rfid.PCD_Init();\n  storageReady=SD.begin(SD_CS);\n  if(!storageReady)\
+      \ Serial.println(\"STORAGE INIT FAILED: scans can be identified, but are NOT SAVED.\");\n  pinMode(LED_GREEN,OUTPUT);\
+      \ pinMode(LED_RED,OUTPUT);\n  Serial.println(\"RFID identification ready. LED means known/unknown, not storage\
+      \ success. Scan a tag...\");\n}\n\nvoid loop(){\n  if(!rfid.PICC_IsNewCardPresent()||!rfid.PICC_ReadCardSerial())\
+      \ return;\n  String uid=uidToHex(&rfid.uid);\n  const char* name=\"UNKNOWN\";\n  bool known=false;\n  for(int\
+      \ i=0;i<NUM_ASSETS;i++){\n    if(uid==String(KNOWN_UIDS[i])){ name=ASSET_NAMES[i]; known=true; break; }\n  }\n\
+      \  Serial.printf(\"UID: %s  Asset: %s\\n\",uid.c_str(),name);\n  logScan(uid,name);\n  flashLED(known?LED_GREEN:LED_RED);\n\
+      \  rfid.PICC_HaltA();\n  rfid.PCD_StopCrypto1();\n  delay(1000);\n}"
     code_filename: esp32-rfid-inventory-beginner.ino
   intermediate:
     level: intermediate
@@ -364,31 +377,56 @@ project:
     3.3 V in this tutorial. UID matching is useful for a classroom prototype, but UID-only RFID is not cryptographic
     security and does not prove ownership or prevent cloned tags.
   libraries:
-  - name: Arduino ESP32 core
-    note: Install ESP32 board support in Arduino IDE.
+  - name: Arduino-ESP32 3.3.2, bundled SD/FS
+    note: Pinned documentation/API review baseline, not a new core upgrade or recorded compilation.
+  - name: MFRC522 1.4.12 (miguelbalboa/rfid)
+    note: Existing UID reading behavior retained; no block authentication or security guarantee.
   code:
     filename: esp32-rfid-inventory-tracker.ino
-    content: "// ESP32 RFID Inventory Tracker - Beginner\n// RC522 tag scan -> SD card CSV log with known/unknown LED feedback\n\
-      // Libraries: MFRC522 by GithubCommunity, SD by Arduino\n\n#include <SPI.h>\n#include <MFRC522.h>\n#include <SD.h>\n\
-      \n#define RC522_SS  5\n#define RC522_RST 22\n#define SD_CS     4\n#define LED_GREEN 26\n#define LED_RED   27\n\nMFRC522\
-      \ rfid(RC522_SS, RC522_RST);\n\n// Known tag UIDs (hex strings) mapped to asset names\nconst char* KNOWN_UIDS[] = {\"\
-      A1B2C3D4\", \"11223344\", \"DEADBEEF\"};\nconst char* ASSET_NAMES[] = {\"Laptop-01\", \"Camera-01\", \"Toolbox-01\"\
-      };\nconst int NUM_ASSETS = 3;\n\nString uidToHex(MFRC522::Uid *uid){\n  String s=\"\";\n  for(byte i=0;i<uid->size;i++){\n\
-      \    if(uid->uidByte[i]<0x10) s+=\"0\";\n    s+=String(uid->uidByte[i],HEX);\n  }\n  s.toUpperCase();\n  return s;\n\
-      }\n\nvoid flashLED(int pin){ digitalWrite(pin,HIGH); delay(300); digitalWrite(pin,LOW); }\n\nvoid logScan(const String\
-      \ &uid, const char* name){\n  File f=SD.open(\"/inventory.csv\",FILE_APPEND);\n  if(!f) return;\n  f.printf(\"%lu,%s,%sn\"\
-      ,millis(),uid.c_str(),name);\n  f.close();\n}\n\nvoid setup(){\n  Serial.begin(115200);\n  SPI.begin();\n  rfid.PCD_Init();\n\
-      \  SD.begin(SD_CS);\n  pinMode(LED_GREEN,OUTPUT); pinMode(LED_RED,OUTPUT);\n  Serial.println(\"RFID Inventory Tracker\
-      \ ready. Scan a tag...\");\n}\n\nvoid loop(){\n  if(!rfid.PICC_IsNewCardPresent()||!rfid.PICC_ReadCardSerial()) return;\n\
-      \  String uid=uidToHex(&rfid.uid);\n  const char* name=\"UNKNOWN\";\n  bool known=false;\n  for(int i=0;i<NUM_ASSETS;i++){\n\
-      \    if(uid==String(KNOWN_UIDS[i])){ name=ASSET_NAMES[i]; known=true; break; }\n  }\n  Serial.printf(\"UID: %s  Asset:\
-      \ %sn\",uid.c_str(),name);\n  logScan(uid,name);\n  flashLED(known?LED_GREEN:LED_RED);\n  rfid.PICC_HaltA();\n  rfid.PCD_StopCrypto1();\n\
-      \  delay(1000);\n}"
-  code_explanation: The sketch defines RC522_SS on GPIO5, RC522_RST on GPIO22, SD_CS on GPIO4, and LEDs on GPIO26/GPIO27.
+    content: "// ESP32 RFID Inventory Tracker - Beginner\n// RC522 tag scan -> SD card CSV log with known/unknown\
+      \ LED feedback\n// API review: Arduino-ESP32 3.3.2 (bundled SD/FS); MFRC522 1.4.12.\n// No compilation or physical\
+      \ SD/RFID test recorded.\n\n#include <SPI.h>\n#include <MFRC522.h>\n#include <SD.h>\n\n#define RC522_SS  5\n\
+      #define RC522_RST 22\n#define SD_CS     4\n#define LED_GREEN 26\n#define LED_RED   27\n\nMFRC522 rfid(RC522_SS,\
+      \ RC522_RST);\n\n// Known tag UIDs (hex strings) mapped to asset names\nconst char* KNOWN_UIDS[] = {\"A1B2C3D4\"\
+      , \"11223344\", \"DEADBEEF\"};\nconst char* ASSET_NAMES[] = {\"Laptop-01\", \"Camera-01\", \"Toolbox-01\"};\n\
+      const int NUM_ASSETS = 3;\n\nString uidToHex(MFRC522::Uid *uid){\n  String s=\"\";\n  for(byte i=0;i<uid->size;i++){\n\
+      \    if(uid->uidByte[i]<0x10) s+=\"0\";\n    s+=String(uid->uidByte[i],HEX);\n  }\n  s.toUpperCase();\n  return\
+      \ s;\n}\n\nvoid flashLED(int pin){ digitalWrite(pin,HIGH); delay(300); digitalWrite(pin,LOW); }\n\nbool storageReady=false;\n\
+      bool logScan(const String &uid, const char* name){\n  if(!storageReady){\n    Serial.println(\"NOT SAVED: storage\
+      \ disabled; inspect card/log unpowered, then restart.\");\n    return false;\n  }\n  // Fixed sample asset names/hex\
+      \ UIDs contain no commas, quotes or newlines.\n  char row[160];\n  int length=snprintf(row,sizeof(row),\"%lu,%s,%s\\\
+      n\",\n                      (unsigned long)millis(),uid.c_str(),name);\n  if(length<=0 || size_t(length)>=sizeof(row)){\n\
+      \    Serial.println(\"NOT SAVED: CSV row formatting failed.\");\n    return false;\n  }\n  File f=SD.open(\"\
+      /inventory.csv\",FILE_APPEND);\n  if(!f){\n    storageReady=false;\n    Serial.println(\"NOT SAVED: cannot open\
+      \ /inventory.csv; logging disabled.\");\n    return false;\n  }\n  size_t written=f.write((const uint8_t*)row,size_t(length));\n\
+      \  f.flush(); // void in this core: no flush/close success result is available.\n  f.close();\n  if(written!=size_t(length)){\n\
+      \    storageReady=false; // Do not append later records onto a possible partial row.\n    Serial.println(\"\
+      NOT SAVED: short/failed write; log may contain a partial row. Logging disabled.\");\n    return false;\n  }\n\
+      \  Serial.println(\"WRITE ACCEPTED: complete row byte count; not a power-loss durability guarantee.\");\n  return\
+      \ true;\n}\n\nvoid setup(){\n  Serial.begin(115200);\n  SPI.begin();\n  rfid.PCD_Init();\n  storageReady=SD.begin(SD_CS);\n\
+      \  if(!storageReady) Serial.println(\"STORAGE INIT FAILED: scans can be identified, but are NOT SAVED.\");\n\
+      \  pinMode(LED_GREEN,OUTPUT); pinMode(LED_RED,OUTPUT);\n  Serial.println(\"RFID identification ready. LED means\
+      \ known/unknown, not storage success. Scan a tag...\");\n}\n\nvoid loop(){\n  if(!rfid.PICC_IsNewCardPresent()||!rfid.PICC_ReadCardSerial())\
+      \ return;\n  String uid=uidToHex(&rfid.uid);\n  const char* name=\"UNKNOWN\";\n  bool known=false;\n  for(int\
+      \ i=0;i<NUM_ASSETS;i++){\n    if(uid==String(KNOWN_UIDS[i])){ name=ASSET_NAMES[i]; known=true; break; }\n  }\n\
+      \  Serial.printf(\"UID: %s  Asset: %s\\n\",uid.c_str(),name);\n  logScan(uid,name);\n  flashLED(known?LED_GREEN:LED_RED);\n\
+      \  rfid.PICC_HaltA();\n  rfid.PCD_StopCrypto1();\n  delay(1000);\n}"
+  code_explanation: 'The sketch defines RC522_SS on GPIO5, RC522_RST on GPIO22, SD_CS on GPIO4, and LEDs on GPIO26/GPIO27.
     It starts SPI, reads each tag UID with MFRC522, compares the UID against the hardcoded KNOWN_UIDS array, appends
-    millis, UID, and asset name to /inventory.csv, halts the card, and waits before accepting another scan.
-  expected_output: Serial Monitor prints each UID and matched asset name. Known UIDs flash green, unknown UIDs flash
-    red, and the SD card receives CSV rows such as timestamp, UID, and asset name.
+    millis, UID, and asset name to /inventory.csv, halts the card, and waits before accepting another scan. Storage
+    initialization is checked. Each bounded CSV row ends with an actual LF byte and FILE_APPEND preserves existing
+    bytes; a missing file is created without a header, matching the original headerless format (millis,UID,asset).
+    File-open and short/failed writes report NOT SAVED and disable further logging until restart, while tag identification
+    and known/unknown LEDs continue. A partial write may already have changed the file: back up and inspect/repair
+    it offline before restarting. Existing malformed records from the old sketch are not automatically repaired. File.write
+    returns a byte count; flush and close return no status in this core, so even WRITE ACCEPTED does not establish
+    successful media flush or power-loss durability. Names in this fixed example contain no CSV delimiters; arbitrary
+    user-entered CSV escaping is not implemented.'
+  expected_output: 'Expected, not observed: on mount failure, STORAGE INIT FAILED and each scan NOT SAVED. Otherwise
+    scans print UID and asset on separate Serial lines. A full API write byte count prints WRITE ACCEPTED; open/short-write
+    failures print NOT SAVED and disable later appends. Known/unknown LEDs still classify tags, independently of storage.
+    New headerless rows are millis,UID,asset followed by LF; millis is elapsed boot time, not wall-clock time. No
+    hardware storage result or power-loss durability is claimed.'
   common_mistakes:
   - text: Powering RC522 from 5 V.
   - text: Using the same chip-select pin for RC522 and SD.
@@ -397,7 +435,10 @@ project:
   - problem: RFID tags are not detected
     fix: Check RC522 3.3 V power, SPI wiring, GPIO5 CS, and GPIO22 reset.
   - problem: SD logging fails
-    fix: Check SD format, GPIO4 CS, and shared SPI wiring.
+    fix: Read the exact INIT/open/short-write message; LEDs only classify tags. Disconnect all power before inspecting
+      SD format, CS4 and shared SPI. Back up and inspect /inventory.csv for older concatenated or partial rows before
+      repairing offline and restarting; do not assume a failed append left the file unchanged. No automatic formatting
+      or retry.
   - problem: Known tag shows unknown
     fix: Copy the UID from Serial Monitor into KNOWN_UIDS.
   - problem: Same tag logs repeatedly
@@ -411,6 +452,8 @@ project:
   - Open Serial Monitor and confirm the expected messages.
   - Move or trigger the input and watch the output change.
   - Power-cycle the project and confirm it starts safely.
+  - Later compare two recorded scans with two physical CSV rows, then separately test missing-card/open/write failures.
+    These hardware tests have not been performed.
   engineer_tips:
   - Change one variable at a time.
   - Keep wires short and labeled while testing.
