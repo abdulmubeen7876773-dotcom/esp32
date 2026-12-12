@@ -128,7 +128,7 @@
   <p>This guide is written for learning and bench prototyping. Check the testing notes before adapting the circuit to different boards, batteries, relays, motors, or outdoor hardware.</p>
   <ul class="guide-related-list"><li><a href="/testing-methodology.html">Testing Methodology</a></li><li><a href="/editorial-policy.html">Editorial Policy</a></li><li><a href="/author.html">Author &amp; Editorial Team</a></li><li><a href="https://docs.espressif.com/projects/esp-idf/en/latest/esp32/" target="_blank" rel="noopener noreferrer">Espressif ESP32 Documentation</a></li><li><a href="https://docs.espressif.com/projects/arduino-esp32/en/latest/" target="_blank" rel="noopener noreferrer">Arduino ESP32 Core</a></li></ul>
 </section>
-<article class="mission-journey article-concise"><details class="article-contents"><summary>Jump to a section</summary><nav class="article-jump-links" aria-label="On this page"><a href="#story-heading">The Story</a><a href="#watch-tutorial-heading">Watch the tutorial</a><a href="#setup-heading">Before you start</a><a href="#prerequisites-heading">Prerequisites</a><a href="#input-comparison-heading">Pull-up and pull-down wiring compared</a><a href="#internal-resistor-heading">ESP32 Internal Pull-up and Pull-down Resistors</a><a href="#external-resistor-heading">External Pull-Up and Pull-Down Resistors</a><a href="#resistor-value-heading">What Value Pull-up Resistor Should I Use with ESP32?</a><a href="#wiring-heading">Wiring Diagram</a><a href="#code-heading">Wiring and matching Arduino code</a><a href="#output-heading">Expected Behaviour</a><a href="#troubleshooting-heading">Troubleshooting</a><a href="#quiz-heading">Knowledge Check</a><a href="#challenge-heading">Mini Challenge</a><a href="#faqs-heading">FAQs</a><a href="#next-mission-heading">Next Mission</a><a href="#continue-learning-heading">Continue Learning</a><a href="#sources-heading">Technical references</a></nav></details><div class="guide-friendly-intro">
+<article class="mission-journey article-concise"><details class="article-contents"><summary>Jump to a section</summary><nav class="article-jump-links" aria-label="On this page"><a href="#story-heading">The Story</a><a href="#watch-tutorial-heading">Watch the tutorial</a><a href="#setup-heading">Before you start</a><a href="#prerequisites-heading">Prerequisites</a><a href="#input-comparison-heading">Pull-up and pull-down wiring compared</a><a href="#interactive-pull-demo-heading">Try the button: pull-up vs pull-down</a><a href="#internal-resistor-heading">ESP32 Internal Pull-up and Pull-down Resistors</a><a href="#external-resistor-heading">External Pull-Up and Pull-Down Resistors</a><a href="#resistor-value-heading">What Value Pull-up Resistor Should I Use with ESP32?</a><a href="#wiring-heading">Wiring Diagram</a><a href="#code-heading">Wiring and matching Arduino code</a><a href="#output-heading">Expected Behaviour</a><a href="#troubleshooting-heading">Troubleshooting</a><a href="#quiz-heading">Knowledge Check</a><a href="#challenge-heading">Mini Challenge</a><a href="#faqs-heading">FAQs</a><a href="#next-mission-heading">Next Mission</a><a href="#continue-learning-heading">Continue Learning</a><a href="#sources-heading">Technical references</a></nav></details><div class="guide-friendly-intro">
 <header class="mission-card">
   <div class="mission-card-glow" aria-hidden="true"></div>
   <span class="mission-card-icon" aria-hidden="true">R</span>
@@ -156,6 +156,55 @@
   <ul class="guide-related-list"><li><a href="/guides/digital-inputs-floating-pins.html"><strong>Understanding Digital Inputs and Floating Pins</strong></a> <span class="meta">You should understand why a GPIO input must not be left undecided.</span></li></ul>
 </section>
 <section class="mission-section" id="input-comparison" aria-labelledby="input-comparison-heading"><h2 tabindex="-1" id="input-comparison-heading">Pull-up and pull-down wiring compared</h2><div class="wiring-table-wrap" tabindex="0" role="region" aria-label="Pull resistor comparison; scroll horizontally on small screens"><table class="wiring-table"><caption>GPIO27 with a normally open button; all supply connections are 3.3 V.</caption><thead><tr><th scope="col">Setup / Arduino mode</th><th scope="col">Resistor and button wiring</th><th scope="col">Released</th><th scope="col">Pressed</th></tr></thead><tbody><tr><th scope="row">External pull-up / INPUT</th><td>10 kΩ from GPIO27 to 3.3 V; button from GPIO27 to GND</td><td>HIGH</td><td>LOW</td></tr><tr><th scope="row">External pull-down / INPUT</th><td>10 kΩ from GPIO27 to GND; button from GPIO27 to 3.3 V</td><td>LOW</td><td>HIGH</td></tr><tr><th scope="row">Internal pull-up / INPUT_PULLUP</th><td>No external resistor; button from GPIO27 to GND</td><td>HIGH</td><td>LOW</td></tr><tr><th scope="row">Internal pull-down / INPUT_PULLDOWN</th><td>No external resistor; button from GPIO27 to 3.3 V</td><td>LOW</td><td>HIGH</td></tr></tbody></table></div></section>
+<section class="mission-section pull-demo" id="interactive-pull-demo" aria-labelledby="interactive-pull-demo-heading" data-pull-demo>
+  <link rel="stylesheet" href="/assets/demos/pull-resistor-demo.css">
+  <h2 tabindex="-1" id="interactive-pull-demo-heading" tabindex="-1">Try the button: pull-up vs pull-down</h2>
+  <p>Choose a pull resistor, then press or release the virtual button. This ideal-switch model uses <strong>classic ESP32 GPIO27</strong> and 3.3 V logic.</p>
+  <div class="pd-controls">
+    <div><label for="pd-mode">Pull resistor and Arduino mode</label>
+      <select id="pd-mode" data-pd-mode disabled>
+        <option value="internal-up">Internal pull-up — INPUT_PULLUP</option>
+        <option value="internal-down">Internal pull-down — INPUT_PULLDOWN</option>
+        <option value="external-up">External 10 kΩ pull-up — INPUT</option>
+        <option value="external-down">External 10 kΩ pull-down — INPUT</option>
+      </select>
+    </div>
+    <button type="button" class="pd-button" data-pd-button aria-pressed="false" disabled>Press button</button>
+  </div>
+  <figure class="pd-circuit">
+    <svg viewBox="0 0 460 280" role="img" aria-labelledby="pd-svg-title pd-svg-desc">
+      <title id="pd-svg-title">GPIO27 with an internal pull-up and an open button to ground</title>
+      <desc id="pd-svg-desc">The resistor connects GPIO27 to 3.3 V. The released button leaves the path to ground open, so GPIO27 is HIGH.</desc>
+      <g class="pd-wires" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M45 35H415 M45 245H415"/>
+        <path data-pd-resistor d="M220 140H90V105 L82 100 98 92 82 84 98 76 82 68 90 60 V35"/>
+        <path data-pd-switch-leads d="M220 140H340V175 M340 215V245"/>
+        <path data-pd-switch d="M340 175L355 205"/>
+        <circle data-pd-contact-a cx="340" cy="175" r="4"/>
+        <circle data-pd-contact-b cx="340" cy="215" r="4"/>
+      </g>
+      <circle class="pd-node" cx="220" cy="140" r="6"/>
+      <g fill="currentColor" font-family="system-ui,sans-serif" font-size="18">
+        <text x="45" y="24">3.3 V</text><text x="45" y="273">GND</text>
+        <text x="175" y="122">GPIO27</text>
+        <text x="175" y="174" data-pd-level>HIGH</text>
+        <text x="108" y="76" font-size="16" data-pd-resistor-label>Internal pull</text>
+        <text x="350" y="160" font-size="16" data-pd-switch-label>Open</text>
+      </g>
+    </svg>
+    <figcaption>Logical connections, not physical breadboard placement. The internal resistor is inside the ESP32; external modes use a separate 10 kΩ resistor.</figcaption>
+  </figure>
+  <output class="pd-status" data-pd-status aria-live="polite" aria-atomic="true">GPIO27 is HIGH. Button released. Sketch prints RELEASED.</output>
+  <p data-pd-wiring>Button: GPIO27 to GND. Pull: internal resistor toward 3.3 V; no external resistor.</p>
+  <div class="pd-lines" aria-label="Relevant Arduino lines, not a complete sketch">
+    <p><code data-pd-pinmode>pinMode(BUTTON_PIN, INPUT_PULLUP);</code></p>
+    <p><code data-pd-read>bool pressed = digitalRead(BUTTON_PIN) == LOW;</code></p>
+  </div>
+  <p><a href="#code-heading">Continue to the complete sketches and matching wiring</a>. Mode changes in this demo keep the current pressed/released state.</p>
+  <p class="pd-limits">These are predicted logic states, not measured voltages. The model does not simulate contact bounce, leakage, reset-time behavior or hardware faults. Pull resistors do not make 5 V safe for an ESP32 input.</p>
+  <noscript><p>JavaScript is off: the diagram shows the initial internal pull-up, released state. Use the comparison table above for all four arrangements.</p></noscript>
+  <script type="module" src="/assets/demos/pull-resistor-demo.js"></script>
+</section>
 <section class="mission-section" id="internal-resistor" aria-labelledby="internal-resistor-heading">
   <h2 tabindex="-1" id="internal-resistor-heading"><span class="mission-section-icon" aria-hidden="true">Internal</span><span class="mission-section-title">ESP32 Internal Pull-up and Pull-down Resistors</span></h2>
   <div class="mission-prose"><p>pinMode(pin, INPUT) leaves the digital input without an internal pull. INPUT_PULLUP enables a weak pull toward HIGH; INPUT_PULLDOWN enables one toward LOW. Use the wiring and pressed-state test from the comparison table. These modes do not debounce the switch.</p><p>Use GPIO27 for these examples. On classic ESP32, GPIO34–39 are input-only and have no internal pull-up or pull-down: use an external resistor there. Other ESP32 families have different restrictions.</p><p>Avoid boot-strapping pins GPIO0, GPIO2, GPIO5, GPIO12 and GPIO15 for this first button circuit: a button or resistor can change the boot configuration. GPIO6–11 are normally connected to flash. Check your board pin map before substituting a GPIO.</p></div>

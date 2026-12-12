@@ -7,6 +7,7 @@ from guide_images import guide_image_alt, guide_image_path, guide_image_srcset, 
 from parent_registry import PARENT_BY_SLUG
 from article_sections import prepare_article, jump_links, setup_section, examples_section, sources_section, comparison_section
 from project_text import card_description, project_slug_from_href, project_title
+from pull_resistor_demo import pull_resistor_demo
 
 _ROOT = Path(__file__).resolve().parent.parent
 
@@ -998,6 +999,7 @@ def render_mission_guide(guide: dict) -> str:
             "external-resistor": external_resistor_html,
             "resistor-value": resistor_value_html,
             "input-comparison": comparison_section(m.get("comparison_table", [])),
+            "interactive-pull-demo": pull_resistor_demo(m.get("interactive_pull_demo", False)),
             "wiring": wiring_html,
             "gpio": gpio_html,
             "code": examples_section(m.get("examples", [])) if m.get("examples") else code_html,
