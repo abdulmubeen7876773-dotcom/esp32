@@ -1,4 +1,5 @@
 import sys
+import json
 from responsive_images import responsive_attributes
 import re
 from html import unescape
@@ -498,6 +499,16 @@ def render_guides_index(guides: list[dict]) -> str:
     guides = sorted_guides(guides)
     missions = [g for g in guides if is_mission_guide(g)]
     legacy = [g for g in guides if not is_mission_guide(g)]
+    reference_config = json.loads((ROOT / "content/reference-guides.json").read_text(encoding="utf-8"))
+    reference_by_slug = {g["slug"]: g for g in legacy}
+    reference_order = reference_config["guides"]
+    if len(reference_order) != len(set(reference_order)) or set(reference_order) != set(reference_by_slug):
+        raise ValueError("Reference guide order must contain every reference guide exactly once")
+    legacy = [reference_by_slug[slug] for slug in reference_order]
+    intro_video = reference_config["intro_video"]
+    if not re.fullmatch(r"[A-Za-z0-9_-]{11}", intro_video["youtube_id"]):
+        raise ValueError("Invalid reference introduction video ID")
+    intro_url = "https://www.youtube.com/watch?v=" + intro_video["youtube_id"]
     title = journey_catalog()["guide_index"]["title"]
     desc = journey_catalog()["guide_index"]["description"]
     list_items = [
@@ -505,8 +516,9 @@ def render_guides_index(guides: list[dict]) -> str:
             "name": g.get("headline") or g.get("title", "").split("|")[0].strip(),
             "url": canonical_url(f"guides/{g['slug']}.html"),
         }
-        for g in guides
+        for g in missions + legacy
     ]
+    list_items.insert(len(missions), {"name": intro_video["title"], "url": intro_url})
     schema = (
         organization_schema()
         + webpage_schema(title, desc, "guides.html")
@@ -523,10 +535,17 @@ def render_guides_index(guides: list[dict]) -> str:
   </section>"""
     legacy_html = ""
     if legacy:
-        legacy_cards = "".join(legacy_guide_card_html(g) for g in legacy)
+        intro_card = (
+            f'<a class="guide-index-card reference-guide-card" href="{esc(intro_url)}" target="_blank" rel="noopener noreferrer">'
+            f'<span class="card-media card-media--has-image"><img class="card-media-img" src="{esc(intro_video["image"])}" alt="Thumbnail for the ESP32 beginner components video" width="1280" height="720" loading="lazy" decoding="async" style="object-fit:contain;"></span>'
+            '<span class="badge badge-reference">Reference Video</span><span class="badge badge-beginner">Beginner</span>'
+            f'<h3>{esc(intro_video["title"])}</h3><p>{esc(intro_video["description"])}</p>'
+            '<span class="card-read-more">Watch on YouTube (opens in a new tab)<span aria-hidden="true"> →</span></span></a>'
+        )
+        legacy_cards = intro_card + "".join(legacy_guide_card_html(g) for g in legacy)
         legacy_html = f"""  <section class="guide-phase-block" id="reference">
     <h2>Reference Guides</h2>
-    <p class="section-sub">{len(legacy)} setup and background articles; read the topics you need alongside hands-on tutorials.</p>
+    <p class="section-sub">1 beginner components video and {len(legacy)} setup and background articles, in the reference learning order.</p>
     <div class="guide-index-grid reference-guide-grid">{legacy_cards}</div>
   </section>"""
     body = f"""  <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="{site_href()}">Home</a></li><li aria-current="page">Guides</li></ol></nav>
@@ -535,7 +554,7 @@ def render_guides_index(guides: list[dict]) -> str:
       <p class="hero-eyebrow">Learn by doing</p>
   <h1>ESP32 Learning Guides</h1>
   <p class="article-lead">Guides are individual tutorials: choose a skill or part below. Learning Paths arrange those tutorials in an order, with prerequisites and a next step.</p>
-  <p class="guide-count-summary meta">{len(missions)} mission journeys · {len(legacy)} reference guides</p>
+  <p class="guide-count-summary meta">{len(missions)} mission journeys · 1 reference video · {len(legacy)} reference guides</p>
   <p class="meta">New to ESP32? Read <a href="{site_href('guides/what-is-esp32.html')}">What Is ESP32?</a>, set up the <a href="{site_href('guides/installing-arduino-ide-esp32.html')}">Arduino IDE</a>, then build <a href="{site_href('guides/blink-led-esp32.html')}">Blink an LED</a>.</p>
     </div>
     <div class="premium-page-visual"><img src="/assets/images/heroes/guides-hero.webp"{responsive_attributes("/assets/images/heroes/guides-hero.webp", "(max-width: 900px) 100vw, 50vw")} fetchpriority="high" alt="ESP32 guide workspace with development board, laptop, and printed wiring notes" width="1024" height="576" loading="eager" decoding="async" style="width:100%;height:100%;min-height:300px;object-fit:cover;display:block;"></div>
