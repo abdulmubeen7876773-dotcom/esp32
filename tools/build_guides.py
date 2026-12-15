@@ -30,7 +30,7 @@ from site_layout import (
     SEARCH_JS_SRC,
 )
 
-from learning_journey import beginner_route_html, beginner_navigation, beginner_continue, journey_catalog
+from learning_journey import beginner_navigation, beginner_continue, journey_catalog
 
 ROOT = Path(__file__).resolve().parent.parent
 GUIDES_OUT = ROOT / "guides"
@@ -530,7 +530,7 @@ def render_guides_index(guides: list[dict]) -> str:
     if missions:
         missions_html = f"""  <section class="guide-missions-block" id="missions">
     <h2>Mission Journeys</h2>
-    <p class="section-sub">{len(missions)} hands-on missions with stories, safety tips, wiring, code, and practical challenges — choose a topic or use the beginner sequence above.</p>
+    <p class="section-sub">{len(missions)} hands-on missions with stories, safety tips, wiring, code, and practical challenges — choose a topic below.</p>
     <div class="mission-index-grid">{mission_cards}</div>
   </section>"""
     legacy_html = ""
@@ -559,8 +559,7 @@ def render_guides_index(guides: list[dict]) -> str:
     </div>
     <div class="premium-page-visual"><img src="/assets/images/heroes/guides-hero.webp"{responsive_attributes("/assets/images/heroes/guides-hero.webp", "(max-width: 900px) 100vw, 50vw")} fetchpriority="high" alt="ESP32 guide workspace with development board, laptop, and printed wiring notes" width="1024" height="576" loading="eager" decoding="async" style="width:100%;height:100%;min-height:300px;object-fit:cover;display:block;"></div>
   </section>
-<nav class="journey-jumps" aria-label="Guide sections"><a href="#start-here">Beginner sequence</a><a href="#missions">Hands-on tutorials</a><a href="#reference">Setup and reference</a><a href="/learning.html">Ordered learning paths</a></nav>
-{beginner_route_html(guides)}
+<nav class="journey-jumps" aria-label="Guide sections"><a href="#missions">Hands-on tutorials</a><a href="#reference">Setup and reference</a><a href="/learning.html">Ordered learning paths</a></nav>
 {missions_html}
 {legacy_html}
   <p class="meta guide-index-footer"><a href="{site_href('learning.html')}">View learning paths →</a> · <a href="{site_href('projects.html')}">Browse projects →</a></p>"""
