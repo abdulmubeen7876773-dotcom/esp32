@@ -68,7 +68,7 @@ def generate_scope(manifest: Path):
 
     scope = json.loads(manifest.read_text(encoding="utf-8"))
     required = {"guides", "projects", "categories"}
-    if set(scope) not in (required, required | {"components"}, required | {"homepage"}, required | {"navigation"}, required | {"pages"}, required | {"guide_catalog_only"}, required | {"components", "component_updates_only"}, required | {"guide_catalog_only", "pages", "refresh_project_counts"}, required | {"project_lastmods"}, required | {"project_lastmods", "preserve_feed_dates"}):
+    if set(scope) not in (required, required | {"components"}, required | {"homepage"}, required | {"navigation"}, required | {"pages"}, required | {"guide_catalog_only"}, required | {"guide_styles_only"}, required | {"components", "component_updates_only"}, required | {"guide_catalog_only", "pages", "refresh_project_counts"}, required | {"project_lastmods"}, required | {"project_lastmods", "preserve_feed_dates"}):
         raise ValueError("Scope requires guides, projects and categories; optional selectors include components with component_updates_only, homepage, navigation, pages or guide_catalog_only")
     if "navigation" in scope and (scope["navigation"] is not True or any(scope[k] for k in required)):
         raise ValueError("Navigation-only scope requires true and empty article selections")
@@ -76,6 +76,8 @@ def generate_scope(manifest: Path):
         raise ValueError("Homepage-only scope must set homepage to true")
     if "guide_catalog_only" in scope and (scope["guide_catalog_only"] is not True or not scope["guides"] or scope["projects"] or scope["categories"]):
         raise ValueError("Guide catalog scope requires true, selected guides and no projects/categories")
+    if "guide_styles_only" in scope and (scope["guide_styles_only"] is not True or not scope["guides"] or scope["projects"] or scope["categories"]):
+        raise ValueError("Guide style scope requires selected guides and no projects/categories")
     if "refresh_project_counts" in scope and scope["refresh_project_counts"] is not True:
         raise ValueError("Project count refresh must be true")
     if "project_lastmods" in scope and (scope["project_lastmods"] is not True or not scope["projects"] or scope["guides"]):
@@ -85,7 +87,7 @@ def generate_scope(manifest: Path):
     if "component_updates_only" in scope and (scope["component_updates_only"] is not True or not scope["components"] or any(scope[k] for k in required)):
         raise ValueError("Component update scope requires true, selected components and empty guide/project/category selections")
     if any(not isinstance(v, list) or any(not isinstance(s, str) for s in v)
-           for k, v in scope.items() if k not in {"homepage", "navigation", "guide_catalog_only", "component_updates_only", "refresh_project_counts", "project_lastmods", "preserve_feed_dates"}):
+           for k, v in scope.items() if k not in {"homepage", "navigation", "guide_catalog_only", "guide_styles_only", "component_updates_only", "refresh_project_counts", "project_lastmods", "preserve_feed_dates"}):
         raise ValueError("Scope values must be lists of names")
     if scope.get("component_updates_only") and len(set(scope["components"])) != len(scope["components"]):
         raise ValueError("Component update scope cannot select a component twice")
@@ -120,6 +122,20 @@ def generate_scope(manifest: Path):
         selected_project_sitemap = component_sitemap_lastmods(
             (ROOT / "sitemap.xml").read_text(encoding="utf-8"),
             [projects[slug] for slug in scope["projects"]], section="projects")
+
+    if scope.get("guide_styles_only"):
+        # Refresh CSS cache keys without regenerating any article body.
+        import hashlib
+        digest = hashlib.sha256((ROOT / "style.css").read_text(encoding="utf-8").encode()).hexdigest()[:12]
+        for relative in ["guides.html", *[f"guides/{slug}.html" for slug in scope["guides"]]]:
+            before = (ROOT / relative).read_text(encoding="utf-8")
+            after, count = re.subn(r'(?<=href=")/assets/style\.compact\.css\?v=[0-9a-f]+(?=")',
+                                   f"/assets/style.compact.css?v={digest}", before)
+            if count != 2:
+                raise ValueError(f"Expected existing preload and stylesheet links: {relative}")
+            write(relative, after)
+        validate_sitemap(scope)
+        return
 
     if scope.get("navigation"):
         from project_catalog import generate_navigation_scope
