@@ -56,7 +56,7 @@ def component_sitemap_lastmods(sitemap: str, components: list[dict], *, section:
     return result
 
 
-def generate_scope(manifest: Path):
+def _generate_scope(manifest: Path):
     from content_store import get_content_store
     from build_guides import render_guide, render_guides_index
     from rebuild_parents import render_golden_parent
@@ -288,6 +288,40 @@ def generate_scope(manifest: Path):
     # Already-reviewed sitemap is authoritative for this selective release.
     # Verify all selected URLs exist instead of replacing unrelated lastmod dates.
     validate_sitemap(scope)
+
+
+def restamp_css_version() -> int:
+    """Stamp the current style.compact.css digest on every generated page.
+
+    Scoped/selective builds regenerate only some sections, so after a
+    style.css change the regenerated pages carried the new ?v= digest
+    while untouched sections kept older ones (three versions were live
+    at once in the Dec 2026 audit). Restamping all pages after any
+    scoped build keeps exactly one CSS version site-wide; it is a
+    no-op when every page already carries the current digest.
+    """
+    import hashlib
+
+    digest = hashlib.sha256((ROOT / "style.css").read_text(encoding="utf-8").encode()).hexdigest()[:12]
+    pattern = re.compile(r'(?<=href=")/assets/style\.compact\.css\?v=[0-9a-f]+(?=")')
+    changed = 0
+    paths = list(ROOT.glob("*.html"))
+    for directory in ("guides", "projects", "components", "category"):
+        paths.extend((ROOT / directory).glob("*.html"))
+    for path in paths:
+        before = path.read_text(encoding="utf-8")
+        after = pattern.sub(f"/assets/style.compact.css?v={digest}", before)
+        if after != before:
+            path.write_text(after, encoding="utf-8")
+            changed += 1
+    if changed:
+        print(f"CSS version restamped to {digest} on {changed} page(s)")
+    return changed
+
+
+def generate_scope(manifest: Path):
+    _generate_scope(manifest)
+    restamp_css_version()
 
 
 def validate_sitemap(scope: dict):

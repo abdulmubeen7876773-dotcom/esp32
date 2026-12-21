@@ -288,6 +288,7 @@ def card_media_html(
     featured_image: str = "",
     width: int = 1600,
     height: int = 900,
+    alt: str = "",
 ) -> str:
     tc = thumb_class(category)
     icon = pick_icon(category)
@@ -295,7 +296,7 @@ def card_media_html(
     if featured_image and not str(featured_image).startswith("TODO"):
         return (
             f'<div class="card-media card-media--has-image">'
-            f'<img class="card-media-img" src="{esc(featured_image)}" alt="" width="{width}" height="{height}" loading="lazy" decoding="async" '
+            f'<img class="card-media-img" src="{esc(featured_image)}" alt="{esc(alt)}" width="{width}" height="{height}" loading="lazy" decoding="async" '
             f'onerror="this.closest(&#39;.card-media&#39;).classList.add(&#39;is-fallback&#39;)">'
             f'<div class="card-media-fallback {tc}">{icon}</div>'
             f"</div>"
@@ -349,7 +350,7 @@ def modern_card(
         desc_html = f'<p class="card-desc">{esc(short)}</p>'
     rt = read_time_label(diff, slug)
     feat_badge = '<span class="badge badge-featured">Featured</span>' if p.get("featured") else ""
-    media = card_media_html(cat, slug, p.get("featured_image") or p.get("image") or "")
+    media = card_media_html(cat, slug, p.get("featured_image") or p.get("image") or "", alt=f"{p.get('title', '')} project illustration" if p.get("title") else "")
     return f"""<a class="{card_class} modern-card project-card-item" href="{esc(link)}"{extra_attrs}><div class="card-media-wrap">{media}</div><div class="card-body"><div class="card-badges">{feat_badge}<span class="badge badge-cat">{esc(short_category(cat))}</span><span class="badge {badge_class(diff)}">{esc(diff.replace(' build',''))}</span><span class="badge badge-time">{esc(rt)}</span></div><h3>{esc(p['title'])}</h3>{desc_html}<div class="card-footer"><span class="btn btn-card">Read More<span aria-hidden="true">→</span></span></div></div></a>"""
 
 
@@ -678,7 +679,7 @@ def search_overlay_html() -> str:
   <div class="search-overlay-panel" role="dialog" aria-label="Search everything">
     <form class="search-overlay-form" id="global-search-form" action="/search.html" method="get">
       <label class="visually-hidden" for="global-search">Search</label>
-      <input id="global-search" name="q" type="search" placeholder="Search components, projects, guides…" autocomplete="off">
+      <input id="global-search" name="q" type="search" placeholder="Search components, projects, guides…" autocomplete="off" aria-label="Search components, projects and guides">
       <button type="submit" class="btn btn-primary">Search</button>
       <button type="button" class="search-close" data-close-search aria-label="Close search">×</button>
     </form>
@@ -726,7 +727,7 @@ def header_html(active: str = "home", base: str = "", project_count: int | None 
   </nav>
   <form class="header-search" action="{site_href('search.html')}" method="get" role="search">
     <label class="visually-hidden" for="header-search-input">Search projects, guides, components</label>
-    <input id="header-search-input" name="q" type="search" placeholder="Search projects, guides, components..." autocomplete="off">
+    <input id="header-search-input" name="q" type="search" placeholder="Search projects, guides, components..." autocomplete="off" aria-label="Search projects, guides and components">
     <button type="submit" aria-label="Search">{ICON_SEARCH}</button>
   </form>
   <div class="header-actions">
@@ -1232,7 +1233,7 @@ def home_v2_declaration(home=None) -> str:
       </div>
       <form class="home-hero-search" action="{site_href('search.html')}" method="get" role="search">
         <label class="visually-hidden" for="home-hero-search-input">Search ESP32 Engine</label>
-        <input id="home-hero-search-input" name="q" type="search" placeholder="Search OLED, BME280, Wi-Fi, robot..." autocomplete="off">
+        <input id="home-hero-search-input" name="q" type="search" placeholder="Search OLED, BME280, Wi-Fi, robot..." autocomplete="off" aria-label="Search ESP32 Engine">
         <button type="submit">Search</button>
       </form>
     </div>
@@ -1321,7 +1322,7 @@ def _home_discovery_project_rows(projects: list[dict], slugs: list[str]) -> str:
         hardware = ", ".join(item for item in hardware_items if item) or short_category(project.get("category", "ESP32"))
         rows.append(
             f"""<a class="home-discovery-project" href="{site_href(f'projects/{slug}.html')}">
-  <span class="home-discovery-media">{card_media_html(project.get("category", "ESP32"), slug, home_project_thumb_path(slug, project.get("featured_image") or project.get("image") or ""), 320, 180)}</span>
+  <span class="home-discovery-media">{card_media_html(project.get("category", "ESP32"), slug, home_project_thumb_path(slug, project.get("featured_image") or project.get("image") or ""), 320, 180, alt=f"{project_title(project)} project illustration")}</span>
   <span class="home-discovery-body">
     <span class="home-discovery-kicker">{esc(proj.get("difficulty") or project.get("difficulty") or "Project")}</span>
     <strong>{esc(project_title(project))}</strong>
@@ -2141,7 +2142,7 @@ def footer_html(base: str = "") -> str:
         <a href="{esc(YOUTUBE_URL)}" rel="noopener noreferrer" target="_blank" aria-label="YouTube">{ICON_YOUTUBE}</a>
       </div>
     </div>
-    <div class="footer-col"><p class="footer-col-title">Learn</p><a href="{site_href('learning.html')}">Learning Paths</a><a href="{site_href('guides.html')}">Guides</a><a href="{site_href('components.html')}">Components</a><a href="{site_href('projects.html')}">Projects</a></div>
+    <div class="footer-col"><p class="footer-col-title">Learn</p><a href="{site_href('learning.html')}">Learning Paths</a><a href="{site_href('guides.html')}">Guides</a><a href="{site_href('components.html')}">Components</a><a href="{site_href('projects.html')}">Projects</a><a href="{site_href('category/')}">Project Categories</a></div>
     <div class="footer-col"><p class="footer-col-title">Resources</p><a href="{site_href('parents.html')}">For Parents</a><a href="{site_href('teachers.html')}">For Teachers</a><a href="{site_href('downloads.html')}">Learning Resources</a><a href="{site_href('tools.html')}">Tools</a><a href="{site_href('testing-methodology.html')}">Testing Methodology</a></div>
     <div class="footer-col"><p class="footer-col-title">Company</p><a href="{site_href('about.html')}">About</a><a href="{site_href('author.html')}">Author</a><a href="{site_href('editorial-policy.html')}">Editorial Policy</a><a href="{site_href('contact.html')}">Contact</a><a href="{site_href('privacy.html')}">Privacy</a><a href="{site_href('terms.html')}">Terms</a><a href="{site_href('disclaimer.html')}">Disclaimer</a></div>
   </div>

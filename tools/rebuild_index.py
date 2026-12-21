@@ -240,6 +240,7 @@ def parent_grid_card(p: dict) -> str:
         p["category"],
         p.get("slug", ""),
         project_image_path(p.get("slug", "")) or p.get("featured_image") or p.get("image") or "",
+        alt=f"{p.get('title', '')} project illustration" if p.get("title") else "",
     )
     desc = esc(p.get("desc", ""))
     rt = esc(read_time_label("Beginner", p.get("slug", "")))

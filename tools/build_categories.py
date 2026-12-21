@@ -24,6 +24,7 @@ from site_layout import (
     sidebar_categories_html,
     site_href,
     webpage_schema,
+    SEARCH_JS_SRC,
     UI_JS_SRC,
 )
 
@@ -755,6 +756,7 @@ def render_category_page(cat: str, projects: list[dict]) -> str:
 </div>
 </main>
 {footer_html()}
+<script src="{SEARCH_JS_SRC}" defer></script>
 <script src="{UI_JS_SRC}" defer></script>
 </body>
 </html>""")
@@ -792,10 +794,12 @@ def render_category_index(by_cat: dict[str, list[dict]]) -> str:
   <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="{site_href()}">Home</a></li><li><a href="{site_href('projects.html')}">Projects</a></li><li aria-current="page">Categories</li></ol></nav>
   <h1>ESP32 Project Categories</h1>
   <p class="section-sub">Choose a topic and browse public ESP32 projects with clear wiring, code, safety notes, and troubleshooting.</p>
+  <h2 class="visually-hidden">Project categories</h2>
   <div class="grid grid-projects category-project-grid">{"".join(cards)}</div>
 </section>
 </main>
 {footer_html()}
+<script src="{SEARCH_JS_SRC}" defer></script>
 <script src="{UI_JS_SRC}" defer></script>
 </body>
 </html>""")

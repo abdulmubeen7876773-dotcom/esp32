@@ -20,7 +20,7 @@
     return 'badge-beginner';
   }
 
-  function thumbHtml(category, image) {
+  function thumbHtml(category, image, title) {
     var icons = window.PROJECT_ICONS || {};
     var thumbs = window.PROJECT_THUMBS || {};
     var svg = icons[category] || icons.__default__ || '';
@@ -29,7 +29,7 @@
       return (
         '<div class="card-media card-media--has-image"><img class="card-media-img" src="' +
         esc(image) +
-        '" alt="" loading="lazy" decoding="async"><div class="card-media-fallback ' +
+        '" alt="' + esc(title ? title + ' project illustration' : '') + '" width="1600" height="900" loading="lazy" decoding="async"><div class="card-media-fallback ' +
         cls +
         '">' +
         svg +
@@ -66,7 +66,7 @@
       (p.featured ? '1' : '0') +
       '">' +
       '<div class="card-media-wrap">' +
-      thumbHtml(p.category, p.featured_image || p.image || '') +
+      thumbHtml(p.category, p.featured_image || p.image || '', p.title || '') +
       '</div>' +
       '<div class="card-body"><div class="card-badges">' +
       (p.featured ? '<span class="badge badge-featured">Featured</span>' : '') +

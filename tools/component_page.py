@@ -1,4 +1,6 @@
 from pathlib import Path
+import re
+from urllib.parse import quote
 
 from component_images import component_image_path
 from article_sections import prepare_article, jump_links, setup_section, examples_section, sources_section
@@ -92,8 +94,10 @@ def component_meta_html(component: dict) -> str:
 
 def share_actions_html(component: dict) -> str:
     path = site_href(f"components/{component['slug']}.html")
+    share_url = quote(f"https://esp32engine.com{path}", safe="")
+    share_text = quote(component["name"], safe="")
     return f"""<div class="component-share" aria-label="Share this component guide">
-  <a class="component-share-btn" href="https://twitter.com/intent/tweet?url=https://esp32engine.com{esc(path)}&text={esc(component['name'])}" rel="noopener" target="_blank">Share</a>
+  <a class="component-share-btn" href="https://twitter.com/intent/tweet?url={share_url}&amp;text={share_text}" rel="noopener" target="_blank">Share</a>
   <button class="component-share-btn" type="button" data-copy-url="https://esp32engine.com{esc(path)}">Copy link</button>
 </div>"""
 
@@ -126,6 +130,30 @@ def text_section_html(section_id: str, icon: str, title: str, body: str) -> str:
 </section>"""
 
 
+def _image_dimensions(path: Path):
+    """Intrinsic (width, height) of a local image, for CLS-safe <img> attrs.
+
+    SVGs declare width/height or a viewBox; raster files are read with
+    Pillow when available. Returns None when size cannot be determined.
+    """
+    try:
+        if path.suffix.lower() == ".svg":
+            head = path.read_text(encoding="utf-8", errors="ignore")[:2000]
+            m = re.search(r'<svg[^>]*\bwidth="(\d+(?:\.\d+)?)"[^>]*\bheight="(\d+(?:\.\d+)?)"', head)
+            if m:
+                return int(float(m.group(1))), int(float(m.group(2)))
+            m = re.search(r'viewBox="[\d.\-]+ [\d.\-]+ ([\d.]+) ([\d.]+)"', head)
+            if m:
+                return int(float(m.group(1))), int(float(m.group(2)))
+            return None
+        from PIL import Image
+
+        with Image.open(path) as im:
+            return im.size
+    except Exception:
+        return None
+
+
 def local_visual_figure(image: str, alt: str, class_name: str = "component-visual-art") -> str:
     image = (image or "").strip()
     alt = (alt or "").strip()
@@ -134,8 +162,10 @@ def local_visual_figure(image: str, alt: str, class_name: str = "component-visua
     local_path = _ROOT / image.lstrip("/")
     if not local_path.is_file():
         return ""
+    dims = _image_dimensions(local_path)
+    dim_attr = f' width="{dims[0]}" height="{dims[1]}"' if dims else ""
     return f"""<figure class="{esc(class_name)}">
-  <img src="{esc(image)}" alt="{esc(alt)}" loading="lazy" decoding="async">
+  <img src="{esc(image)}" alt="{esc(alt)}"{dim_attr} loading="lazy" decoding="async">
 </figure>"""
 
 

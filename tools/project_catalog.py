@@ -44,25 +44,28 @@ def listing_html(cat_opts, page_projects, page, total_pages, total_count, text_i
                    for p in public_projects(get_content_store().projects())]
         payload = json.dumps(records, ensure_ascii=False).replace('<', '\\u003c')
         catalog_data = f'<script type="application/json" id="project-catalog-data">{payload}</script>'
-    title = f'ESP32 Projects: {total_count} Practical Tutorials | ESP32 Engine' + (f' — Page {page}' if total_pages > 1 else '')
-    description = 'Choose an ESP32 project by topic and difficulty. Browse existing builds, compare their requirements and follow the linked tutorials.'
+    title = f'ESP32 Projects: {total_count} Practical Tutorials' + (f' — Page {page}' if page > 1 else '')
+    if page > 1:
+        description = f'Page {page} of {total_pages}: more ESP32 project tutorials by topic and difficulty. Compare parts, wiring and requirements, then follow the linked builds.'
+    else:
+        description = 'Choose an ESP32 project by topic and difficulty. Browse existing builds, compare their requirements and follow the linked tutorials.'
     return f'''<!DOCTYPE html>
 <html lang="en"><head>{head_html('',title,description,canonical_path=projects_page_canonical(page),extra_schema=organization_schema()+website_schema())}
 {pagination_head_links(page,total_pages,projects_page_path)}{STYLE}</head>
 <body class="projects-page catalog-page"><main>{header_html('projects',project_count=total_count)}
 <section class="catalog-intro wrap"><p class="catalog-eyebrow">Choose your next build</p><h1>ESP32 projects</h1><p>Explore practical builds by topic and difficulty. Open a tutorial to check its parts, wiring and supported setup.</p></section>
 <div class="wrap catalog-content"><section aria-label="Filter projects" class="catalog-filters">
-<div class="catalog-controls"><label>Search projects<input id="q" type="search" placeholder="Try OLED, robot or weather"></label>
+<div class="catalog-controls"><label>Search projects<input id="q" type="search" placeholder="Try OLED, robot or weather" aria-label="Search projects"></label>
 <label>Topic<select id="cat"><option value="">All topics</option>{options}</select></label>
 <label>Difficulty<select id="diff"><option value="">All difficulties</option><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select></label>
 <label>Sort<select id="sort"><option value="featured">Featured first</option><option value="title">A–Z</option><option value="category">Topic</option></select></label>
 <button type="button" id="projects-reset">Clear filters</button></div><p id="count" role="status" aria-live="polite">{total_count} projects in the catalog</p></section>
-<section aria-label="Project results"><div class="grid grid-projects" id="grid">{cards}</div>
+<section aria-label="Project results"><h2 class="visually-hidden">Project tutorials</h2><div class="grid grid-projects" id="grid">{cards}</div>
 <p id="projects-no-results" hidden>No projects match. Clear filters or try a different topic, difficulty or search word.</p>
 <div class="section-actions" id="projects-more-wrap" hidden><button type="button" id="projects-load-more" class="btn">Load more</button></div>
 {pagination_nav_html(page,total_pages,projects_page_path)}
 <noscript><p>Search and filters need JavaScript. Browse the project cards and page links, or choose a topic collection below.</p></noscript></section>
-{category_browse()}</div></main>{footer_html()}
+{category_browse()}<p class="meta">Or browse the <a href="/category/">ESP32 project category directory</a> by topic.</p></div></main>{footer_html()}
 {catalog_data}<script src="/project-icons.js" defer></script><script src="{SEARCH_JS_SRC}" defer></script><script src="{UI_JS_SRC}" defer></script><script src="/projects.js?v=20261024-catalog-pages" defer></script></body></html>'''
 
 

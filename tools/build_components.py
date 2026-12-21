@@ -38,7 +38,7 @@ def faq_schema(faqs: list) -> str:
 def component_page_html(c: dict, prev_component: dict | None = None, next_component: dict | None = None) -> str:
     slug = c["slug"]
     path = f"components/{slug}.html"
-    title = c.get("meta_title") or f"{c['name']} — Component Guide | {SITE_NAME}"
+    title = c.get("meta_title") or f"{c['name']} | {SITE_NAME}"
     desc = c.get("meta_description") or c.get("summary", "")
     crumbs = breadcrumb_schema([("Home", "/"), ("Components", "components.html"), (c["name"], path)])
     article = json_ld_script(
@@ -124,7 +124,7 @@ def index_html(components: list, categories: list) -> str:
     <div class="components-featured-grid">{featured}</div>
   </div>
   <div class="components-filter-shell" aria-label="Component filters">
-    <label class="components-search"><span>Search components</span><input id="component-search" type="search" placeholder="Search sensors, displays, relays..." autocomplete="off"></label>
+    <label class="components-search"><span>Search components</span><input id="component-search" type="search" placeholder="Search sensors, displays, relays..." autocomplete="off" aria-label="Search components"></label>
     <div class="category-pills"><button type="button" class="category-pill is-active" data-filter="">All</button>{pills}</div>
     <p class="filter-meta meta" id="component-count">{component_count} components</p>
   </div>
