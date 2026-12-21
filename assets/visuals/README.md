@@ -37,10 +37,10 @@ Use **lowercase**, **hyphens**, no spaces, no dates in filenames.
 
 | Pattern | Example | Use for |
 |---------|---------|---------|
-| `{slug}-hero.{ext}` | `dht22-hero.webp` | Component / project hero image |
+| `{slug}-hero.{ext}` | `bme280-hero.webp` | Component / project hero image |
 | `{slug}-photo.{ext}` | `esp32-devkit-photo.webp` | Product photo |
-| `{slug}-pinout.{ext}` | `dht22-pinout.svg` | Pinout diagram |
-| `{slug}-illustration.{ext}` | `dht22-illustration.svg` | Simplified explainer |
+| `{slug}-pinout.{ext}` | `bme280-pinout.svg` | Pinout diagram |
+| `{slug}-illustration.{ext}` | `bme280-illustration.svg` | Simplified explainer |
 | `{guide-slug}-wiring.{ext}` | `blink-led-esp32-wiring.svg` | Guide wiring diagram |
 | `{guide-slug}-concept.{ext}` | `blink-led-esp32-concept.svg` | Guide concept diagram |
 | `{guide-slug}-output.{ext}` | `blink-led-esp32-output.webp` | Expected output visual |
@@ -53,7 +53,7 @@ Use **lowercase**, **hyphens**, no spaces, no dates in filenames.
 
 **Slug rule:** Match the content slug in `content/guides/`, `content/components/`, or `content/projects/` exactly.
 
-**Variants:** Add `-@2x` before the extension for retina PNG/WebP only when needed (e.g. `dht22-hero@2x.webp`).
+**Variants:** Add `-@2x` before the extension for retina PNG/WebP only when needed (e.g. `bme280-hero@2x.webp`).
 
 ---
 
@@ -112,8 +112,8 @@ Every image used on the site needs alt text in YAML — never rely on the filena
 
 **Examples:**
 
-- Wiring: `DHT22 module — VCC to 3.3 V, GND to GND, DATA to GPIO4 on ESP32`
-- Photo: `DHT22 temperature and humidity sensor module, three pins labeled`
+- Wiring: `BME280 module — VCC to 3.3 V, GND to GND, DATA to GPIO4 on ESP32`
+- Photo: `BME280 temperature and humidity sensor module, three pins labeled`
 - Output: `Serial Monitor showing Temperature 24.3 C and Humidity 55 percent`
 
 Store alt text in YAML (`illustration_alt`, `image_alt`, or `alt` fields). If an image is purely decorative, use empty alt in templates only when explicitly marked decorative.
@@ -160,8 +160,8 @@ File location: `assets/visuals/guides/wiring/` or `assets/visuals/projects/wirin
 - Module fills ~70% of frame; pins visible.
 - No watermarks, no retailer logos.
 - Prefer your own photo or licensed stock; document source in commit message if external.
-- Match slug filename: `assets/visuals/components/photos/dht22-photo.webp`.
-- Optional subfolder per slug: `components/photos/dht22/hero.webp` if multiple angles needed.
+- Match slug filename: `assets/visuals/components/photos/bme280-photo.webp`.
+- Optional subfolder per slug: `components/photos/bme280/hero.webp` if multiple angles needed.
 
 ---
 
@@ -185,8 +185,8 @@ Several live components use external CDN URLs (SparkFun, Shopify, etc.). Migrate
 2. **Update YAML** in `content/components/{slug}.yaml`:
 
    ```yaml
-   image: /assets/visuals/components/photos/dht22-photo.webp
-   image_alt: DHT22 temperature and humidity sensor module, three pins labeled
+   image: /assets/visuals/components/photos/bme280-photo.webp
+   image_alt: BME280 temperature and humidity sensor module, three pins labeled
    ```
 
 3. **Run** `py tools/build_all.py`

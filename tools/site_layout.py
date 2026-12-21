@@ -51,7 +51,6 @@ SOCIAL_IMAGE_BY_PATH = {
     "/guides/pull-up-vs-pull-down-resistors.html": "/assets/images/og/pull-up-vs-pull-down-resistors.webp",
     "/guides/esp32-pwm.html": "/assets/images/og/pwm-fundamentals.webp",
     "/guides/pwm-fundamentals.html": "/assets/images/og/pwm-fundamentals.webp",
-    "/guides/read-temperature-dht22.html": "/assets/images/og/read-temperature-dht22.webp",
     "/guides/reading-analog-sensors.html": "/assets/images/og/reading-analog-sensors.webp",
     "/guides/smart-environment-monitor-capstone.html": "/assets/images/og/smart-environment-monitor-capstone.webp",
     "/guides/what-is-esp32.html": "/assets/images/og/what-is-esp32.webp",
@@ -72,18 +71,14 @@ SOCIAL_IMAGE_BY_PATH = {
     "/projects/esp32-fire-alarm-system.html": "/assets/images/og/esp32-fire-alarm-system.webp",
     "/projects/esp32-gesture-recognition.html": "/assets/images/og/esp32-gesture-recognition.webp",
     "/projects/esp32-gps-tracker.html": "/assets/images/og/esp32-gps-tracker.webp",
-    "/projects/esp32-greenhouse-automation-controller.html": "/assets/images/og/esp32-greenhouse-automation-controller.webp",
-    "/projects/esp32-home-climate-automation.html": "/assets/images/og/esp32-home-climate-automation.webp",
     "/projects/esp32-iot-weather-station.html": "/assets/images/og/esp32-iot-weather-station.webp",
     "/projects/esp32-ir-remote-control.html": "/assets/images/og/esp32-ir-remote-control.webp",
     "/projects/esp32-learning-trainer.html": "/assets/images/og/esp32-learning-trainer.webp",
     "/projects/esp32-led-matrix-display.html": "/assets/images/og/esp32-led-matrix-display.webp",
     "/projects/esp32-lightning-detector.html": "/assets/images/og/esp32-lightning-detector.webp",
     "/projects/esp32-line-following-robot.html": "/assets/images/og/esp32-line-following-robot.webp",
-    "/projects/esp32-lora-remote-sensor-node.html": "/assets/images/og/esp32-lora-remote-sensor-node.webp",
     "/projects/esp32-machine-monitoring-node.html": "/assets/images/og/esp32-machine-monitoring-node.webp",
     "/projects/esp32-motion-security-alert.html": "/assets/images/og/esp32-motion-security-alert.webp",
-    "/projects/esp32-mqtt-sensor-dashboard.html": "/assets/images/og/esp32-mqtt-sensor-dashboard.webp",
     "/projects/esp32-neopixel-music-visualizer.html": "/assets/images/og/esp32-neopixel-music-visualizer.webp",
     "/projects/esp32-oled-weather-clock.html": "/assets/images/og/esp32-oled-weather-clock.webp",
     "/projects/esp32-pulse-oximeter-logger.html": "/assets/images/og/esp32-pulse-oximeter-logger.webp",
@@ -99,7 +94,6 @@ SOCIAL_IMAGE_BY_PATH = {
     "/projects/esp32-smart-parking-sensor.html": "/assets/images/og/esp32-smart-parking-sensor.webp",
     "/projects/esp32-smart-power-strip.html": "/assets/images/og/esp32-smart-power-strip.webp",
     "/projects/esp32-smart-street-light.html": "/assets/images/og/esp32-smart-street-light.webp",
-    "/projects/esp32-smart-thermostat.html": "/assets/images/og/esp32-smart-thermostat.webp",
     "/projects/esp32-soil-moisture-monitor.html": "/assets/images/og/esp32-soil-moisture-monitor.webp",
     "/projects/esp32-soil-ph-monitor.html": "/assets/images/og/esp32-soil-ph-monitor.webp",
     "/projects/esp32-uv-index-monitor.html": "/assets/images/og/esp32-uv-index-monitor.webp",
@@ -216,7 +210,7 @@ LOGO_HTML = (
 )
 
 HERO_FLOAT_CARDS = """<div class="hero-float-stack" aria-hidden="true">
-<div class="hero-float-card hero-float-card-a"><span class="hero-float-label">🌡 Temperature</span><strong>24°C</strong><span class="hero-float-sub">DHT22 Sensor</span></div>
+<div class="hero-float-card hero-float-card-a"><span class="hero-float-label">🌡 Temperature</span><strong>24°C</strong><span class="hero-float-sub">BME280 Sensor</span></div>
 <div class="hero-float-card hero-float-card-b"><span class="hero-float-label">📡 Wi-Fi</span><strong>Connected!</strong><span class="hero-float-sub">Your project is live</span></div>
 <div class="hero-float-card hero-float-card-c"><span class="hero-float-label">💡 LED</span><strong>ON</strong><span class="hero-float-sub">You did it!</span></div>
 </div>"""
@@ -314,12 +308,12 @@ def card_media_html(
 
 TOP_PROJECT_SLUGS = [
     "esp32-iot-weather-station",
-    "esp32-smart-thermostat",
+    "esp32-smart-irrigation-system",
     "esp32-line-following-robot",
 ]
 TOP_GUIDE_SLUGS = ["blink-led-esp32", "button-led-control", "digital-inputs-floating-pins"]
 FOUNDATION_HOME_MISSION_SLUGS = ["blink-led-esp32", "button-led-control", "digital-inputs-floating-pins"]
-TOP_COMPONENT_SLUGS = ["dht22", "bme280", "esp32-devkit"]
+TOP_COMPONENT_SLUGS = ["bme280", "esp32-devkit", "ssd1306-oled"]
 HOME_PROJECT_THUMB_DIR = "/assets/images/generated/home-thumbs"
 
 
@@ -630,7 +624,6 @@ SEO_TITLE_OVERRIDES = {'components/electrolytic-capacitors.html': 'Electrolytic 
     'guides/esp32-reusable-functions.html': 'ESP32 Functions: Reusable Helpers',
     'guides/esp32-arrays-strings.html': 'ESP32 Arrays and Strings Guide',
     'guides/esp32-ota-updates.html': 'ESP32 OTA Updates: USB First Setup',
-    'components/dht22.html': 'DHT22 with ESP32: Wiring & Readings',
     'projects/esp32-iot-weather-station.html': 'ESP32 BME280 Weather Node Guide',
     'projects/esp32-oled-weather-clock.html': 'ESP32 OLED Weather Clock Guide',
     'guides/circuitpython-esp32-s3-feather.html': 'CircuitPython on ESP32-S3 Feather',
@@ -638,7 +631,6 @@ SEO_TITLE_OVERRIDES = {'components/electrolytic-capacitors.html': 'Electrolytic 
     'guides/read-temperature-dht11.html': 'ESP32 DHT11 Temperature Tutorial',
     'guides/esp32-web-server.html': 'ESP32 Web Server: Access Point Guide',
     'components/2n2222-npn-transistor.html': '2N2222 Transistor: ESP32 LED Switch',
-    'projects/esp32-smart-thermostat.html': 'ESP32 Smart Thermostat Guide',
     'guides/pull-up-vs-pull-down-resistors.html': 'ESP32 Pull-up vs Pull-down Resistors',
     'guides/multiple-buttons-state-detection.html': 'ESP32 Multiple Buttons Tutorial',
     'components/a4988-stepper-driver.html': 'A4988 Stepper Driver: Current Limit',
@@ -678,9 +670,7 @@ SEO_TITLE_OVERRIDES = {'components/electrolytic-capacitors.html': 'Electrolytic 
     'components/mfrc522-rfid-reader.html': 'MFRC522 RFID Reader with ESP32',
     'components/neo-6m-gps.html': 'NEO-6M GPS with ESP32: UART Guide',
     'projects/esp32-ac-power-monitor.html': 'ESP32 AC Current Monitor Prototype',
-    'projects/esp32-camera-capture-server.html': 'ESP32-CAM JPEG Capture Server',
-    'projects/esp32-greenhouse-automation-controller.html': 'ESP32 Greenhouse Vent Controller',
-    'projects/esp32-lora-remote-sensor-node.html': 'ESP32 LoRa Remote Sensor Node'}
+    'projects/esp32-camera-capture-server.html': 'ESP32-CAM JPEG Capture Server'}
 
 def head_html(
     base: str,
@@ -766,7 +756,6 @@ def nav_spotlight_html(project_count: int | None = None) -> str:
     if project_count is None:
         project_count = site_counts()["golden_projects"]
     links = [
-        ("Smart Thermostat", "projects/esp32-smart-thermostat.html"),
         ("BME280 Sensor", "components/bme280.html"),
         ("Line Following Robot", "projects/esp32-line-following-robot.html"),
         (f"{project_count} Projects", "projects.html"),
@@ -1254,7 +1243,7 @@ _V2_ARROW_ICON = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" str
 _V2_HERO_IMAGE = """<img class="v2-hero-board-svg" src="/assets/images/heroes/home-hero.webp" alt="ESP32 development workspace with breadboard, relays, and display" width="1024" height="572" fetchpriority="high" decoding="async">"""
 
 _V2_HERO_FLOAT_CARDS = """<div class="v2-hero-float-stack" aria-hidden="true">
-<div class="v2-hero-float-card v2-hero-float-card-a"><span class="v2-float-label">Temperature</span><strong>24.3°C</strong><span class="v2-float-sub">DHT22 Sensor</span></div>
+<div class="v2-hero-float-card v2-hero-float-card-a"><span class="v2-float-label">Temperature</span><strong>24.3°C</strong><span class="v2-float-sub">BME280 Sensor</span></div>
 <div class="v2-hero-float-card v2-hero-float-card-b"><span class="v2-float-label">Wi-Fi</span><strong>Connected</strong><span class="v2-float-sub">Your project is live</span></div>
 <div class="v2-hero-float-card v2-hero-float-card-c"><span class="v2-float-label">LED</span><strong>ON</strong><span class="v2-float-sub">Mission complete</span></div>
 </div>"""
@@ -1414,7 +1403,6 @@ def home_project_discovery(projects: list[dict]) -> str:
         (
             "Featured Projects",
             "Working builds with sensors, displays, and connected outputs.",
-            ["esp32-iot-weather-station", "esp32-oled-weather-clock", "esp32-smart-thermostat"],
             "featured-projects",
         ),
         (
@@ -1432,7 +1420,6 @@ def home_project_discovery(projects: list[dict]) -> str:
         (
             "Advanced Projects",
             "Robotics, automation, camera systems, networking, and multi-sensor builds.",
-            ["esp32-line-following-robot", "esp32-wifi-robot-controller", "esp32-mqtt-sensor-dashboard"],
             "advanced-projects",
         ),
     ]
@@ -1455,7 +1442,7 @@ def home_project_discovery(projects: list[dict]) -> str:
     <p class="home-section-eyebrow">Project discovery</p>
     <h2 id="home-project-discovery-heading">Find a real ESP32 build faster.</h2>
     <div class="home-project-discovery-grid">{"".join(html_blocks)}</div>
-    <p class="home-discovery-note">Need something specific? Try the header search for OLED, BME280, DHT22, Wi-Fi, Bluetooth, GPIO, relay, RFID, camera, robot, or sensor.</p>
+    <p class="home-discovery-note">Need something specific? Try the header search for OLED, BME280, DHT11, Wi-Fi, Bluetooth, GPIO, relay, RFID, camera, robot, or sensor.</p>
   </div>
 </section>"""
 
@@ -1466,7 +1453,6 @@ def home_v2_proof() -> str:
         ("v2-panel-weather", _V2_SVG_WEATHER, "esp32-iot-weather-station", "Weather Station — ESP32 + BME280"),
         ("v2-panel-irrigation", _V2_SVG_IRRIGATION, "esp32-smart-irrigation-system", "Smart Irrigation — Soil Sensor + Relay"),
         ("v2-panel-security", _V2_SVG_SECURITY, "esp32-motion-security-alert", "Motion Security — ESP32 + PIR"),
-        ("v2-panel-climate", _V2_SVG_CLIMATE, "esp32-smart-thermostat", "Smart Thermostat — DHT22 + Relay"),
     ]
     panel_html = ""
     for cls, svg, slug, tag in panels:

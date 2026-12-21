@@ -340,7 +340,7 @@ def _recommendations(comp: dict, presence: dict[str, bool], scores: dict) -> lis
     if _text(comp.get("image", "")).startswith("http"):
         recs.append("Plan migration to local /assets/visuals/components/photos/ image.")
     if not recs:
-        recs.append("Minor polish only — align with DHT22 depth where applicable.")
+        recs.append("Minor polish only — align with BME280 depth where applicable.")
     return recs[:8]
 
 
@@ -360,14 +360,14 @@ def analyze_all_components() -> list[dict]:
 def write_report(results: list[dict]) -> None:
     REPORTS_DIR.mkdir(parents=True, exist_ok=True)
     generated = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    benchmark = next((r for r in results if r["slug"] == "dht22"), None)
+    benchmark = next((r for r in results if r["slug"] == "bme280"), None)
 
     lines = [
         "# Component Quality Report",
         "",
         f"Generated: {generated}",
         "",
-        "Benchmark: **DHT22** is the golden standard (`content/components/dht22.yaml`).",
+        "Benchmark: **BME280** is the golden standard (`content/components/bme280.yaml`).",
         "",
         "Standard: [GOLDEN_COMPONENT_STANDARD.md](../editorial/GOLDEN_COMPONENT_STANDARD.md)",
         "",
@@ -379,7 +379,7 @@ def write_report(results: list[dict]) -> None:
         bs = benchmark["scores"]
         lines.extend(
             [
-                "## Golden Benchmark (DHT22)",
+                "## Golden Benchmark (BME280)",
                 "",
                 f"- Overall: {bs['overall']}/100",
                 f"- Child: {bs['child_experience']} · Parent: {bs['parent_experience']} · Teacher: {bs['teacher_experience']}",
@@ -443,7 +443,7 @@ def write_report(results: list[dict]) -> None:
     json_path = ROOT / "component-quality-report.json"
     payload = {
         "generated_at": generated,
-        "benchmark_slug": "dht22",
+        "benchmark_slug": "bme280",
         "components": results,
     }
     json_path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")

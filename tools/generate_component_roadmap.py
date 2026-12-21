@@ -4,7 +4,6 @@ import yaml
 
 COMPLETE = {
     "bme280",
-    "dht22",
     "hc-sr04",
     "pir-sensor",
     "ssd1306-oled",
@@ -39,7 +38,6 @@ def main():
     items = []
 
     sensors = [
-        ("dht22", "DHT22 Temp & Humidity", "Beginner", "3.3V/5V", "Digital"),
         ("dht11", "DHT11 Temp & Humidity", "Beginner", "3.3V/5V", "Digital"),
         ("ds18b20", "DS18B20 Temperature", "Beginner", "3.3V/5V", "One-Wire"),
         ("bme280", "BME280 Env Sensor", "Beginner", "3.3V", "I2C"),

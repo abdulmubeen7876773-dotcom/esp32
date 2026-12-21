@@ -48,12 +48,6 @@ APPROVED_GUIDE_IMAGES = {
         "analog-input-serial-monitor",
         (0.08, 0.0, 0.90, 0.90),
     ),
-    "read-temperature-dht22": GuideImage(
-        "07-Guides-B/6.png",
-        "temperature-sensor-serial-output.png",
-        "temperature-sensor-serial-output",
-        (0.0, 0.0, 0.90, 0.90),
-    ),
     "smart-environment-monitor-capstone": GuideImage(
         "07-Guides-B/7.png",
         "smart-environment-dashboard.png",

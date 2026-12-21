@@ -1,6 +1,6 @@
 # Visual Assets Report
 
-Generated: 2026-12-21T11:08:03Z
+Generated: 2026-12-21T18:40:33Z
 
 Manifest: [assets/visuals/manifest.json](../../assets/visuals/manifest.json)
 
@@ -8,28 +8,28 @@ Run `py tools/validate_visual_assets.py` to refresh this report.
 
 ## Summary
 
-- Total assets required: **702**
-- Completed: **406**
+- Total assets required: **664**
+- Completed: **389**
 - Missing: **0**
-- Placeholder: **296**
-- Completion: **57.8%**
+- Placeholder: **275**
+- Completion: **58.6%**
 
 ## By type
 
 | Type | Total | Complete | Missing | Placeholder |
 |------|-------|----------|---------|-------------|
-| component_illustration | 44 | 1 | 0 | 43 |
-| component_photo | 45 | 45 | 0 | 0 |
-| component_pinout | 44 | 2 | 0 | 42 |
-| component_wiring | 45 | 45 | 0 | 0 |
-| concept_illustration | 41 | 41 | 0 | 0 |
-| guide_output | 16 | 0 | 0 | 16 |
+| component_illustration | 43 | 1 | 0 | 42 |
+| component_photo | 44 | 44 | 0 | 0 |
+| component_pinout | 43 | 2 | 0 | 41 |
+| component_wiring | 44 | 44 | 0 | 0 |
+| concept_illustration | 40 | 40 | 0 | 0 |
+| guide_output | 15 | 0 | 0 | 15 |
 | icon | 16 | 0 | 0 | 16 |
-| project_hero | 86 | 29 | 0 | 57 |
-| project_illustration | 233 | 176 | 0 | 57 |
-| project_output | 57 | 0 | 0 | 57 |
-| project_wiring | 58 | 50 | 0 | 8 |
-| wiring_diagram | 17 | 17 | 0 | 0 |
+| project_hero | 77 | 26 | 0 | 51 |
+| project_illustration | 223 | 172 | 0 | 51 |
+| project_output | 51 | 0 | 0 | 51 |
+| project_wiring | 52 | 44 | 0 | 8 |
+| wiring_diagram | 16 | 16 | 0 | 0 |
 
 ## Validation
 
@@ -73,8 +73,6 @@ Run `py tools/validate_visual_assets.py` to refresh this report.
 - `components/apds9960-sensor:pinout` — component_pinout (/components/apds9960-sensor.html)
 - `components/dc-brushless-cooling-fan:illustration` — component_illustration (/components/dc-brushless-cooling-fan.html)
 - `components/dc-brushless-cooling-fan:pinout` — component_pinout (/components/dc-brushless-cooling-fan.html)
-- `components/dht22:illustration` — component_illustration (/components/dht22.html)
-- `components/dht22:pinout` — component_pinout (/components/dht22.html)
 - `components/discrete-leds:illustration` — component_illustration (/components/discrete-leds.html)
 - `components/discrete-leds:pinout` — component_pinout (/components/discrete-leds.html)
 - `components/dupont-jumper-wires:illustration` — component_illustration (/components/dupont-jumper-wires.html)
@@ -87,4 +85,6 @@ Run `py tools/validate_visual_assets.py` to refresh this report.
 - `components/ft232r-usb-ttl:illustration` — component_illustration (/components/ft232r-usb-ttl.html)
 - `components/ft232r-usb-ttl:pinout` — component_pinout (/components/ft232r-usb-ttl.html)
 - `components/hc-sr04:illustration` — component_illustration (/components/hc-sr04.html)
-- … and 266 more
+- `components/hc-sr04:pinout` — component_pinout (/components/hc-sr04.html)
+- `components/irlb8721-mosfet:illustration` — component_illustration (/components/irlb8721-mosfet.html)
+- … and 245 more

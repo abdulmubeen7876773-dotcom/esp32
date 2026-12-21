@@ -1,6 +1,6 @@
 # Release Report
 
-Generated: 2026-12-21T11:08:00Z
+Generated: 2026-12-21T18:40:29Z
 
 ## Release Status
 
@@ -86,5 +86,5 @@ Count: 300
 ### incomplete_roadmap_items (3)
 
 - Guides roadmap: 16/100 complete (84 remaining)
-- Components roadmap: 7/210 complete (203 remaining)
-- Projects portfolio: 57 golden projects published
+- Components roadmap: 6/210 complete (204 remaining)
+- Projects portfolio: 51 golden projects published

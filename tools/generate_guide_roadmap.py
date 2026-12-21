@@ -6,7 +6,7 @@ COMPLETE = {
     "what-is-esp32",
     "installing-arduino-ide-esp32",
     "blink-led-esp32",
-    "read-temperature-dht22",
+    "read-temperature-dht11",
     "connect-oled-esp32",
 }
 
@@ -64,7 +64,7 @@ def build_missions():
     ]
 
     sensors = [
-        mission("read-temperature-dht22", "Read Temperature with DHT22", "Teach Your ESP32 to Feel the Weather", "Sensors", "Temperature", "Beginner", "10-15 min"),
+        mission("read-temperature-dht11", "Read Temperature with DHT11", "Teach Your ESP32 to Feel the Weather", "Sensors", "Temperature", "Beginner", "10-15 min"),
         mission("read-humidity-dht11", "Read Humidity with DHT11", "Measure Sticky Air", "Sensors", "Temperature", "Beginner", "10-15 min"),
         mission("ds18b20-precision-temp", "Precise Temp with DS18B20", "One-Wire Temperature Pro", "Sensors", "Temperature", "Beginner", "12 min"),
         mission("bme280-weather-read", "Read Weather with BME280", "Tiny Weather Chip", "Sensors", "Environment", "Intermediate", "15 min"),

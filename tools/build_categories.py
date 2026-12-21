@@ -109,7 +109,7 @@ CATEGORY_SEO_DETAILS = {
         "skills": ["sensor calibration", "wet/dry threshold testing", "relay and pump boundaries", "outdoor enclosure planning"],
         "watch": ["Soil probes drift and corrode, so compare readings against real soil moisture before automating irrigation.", "Keep pumps and water physically separated from USB-powered breadboards.", "Use relays, drivers, fuses, and enclosures for any load that is not powered directly by the ESP32."],
         "guides": [("Environmental sensors", "/guides/environmental-sensors.html"), ("Reading analog sensors", "/guides/reading-analog-sensors.html"), ("Digital inputs", "/guides/digital-inputs-floating-pins.html")],
-        "components": [("DHT22", "/components/dht22.html"), ("BME280", "/components/bme280.html"), ("Relay module", "/components/relay-module.html")],
+        "components": [("DHT11 guide", "/guides/esp32-dht11.html"), ("BME280", "/components/bme280.html"), ("Relay module", "/components/relay-module.html")],
         "related": [("Sensor Projects", "/category/sensor-projects.html"), ("Environmental", "/category/environmental.html"), ("IoT Projects", "/category/iot-projects.html")],
     },
     "Display Projects": {
@@ -145,7 +145,7 @@ CATEGORY_SEO_DETAILS = {
         "skills": ["I2C sensor reads", "calibration checks", "threshold decisions", "local status displays"],
         "watch": ["Sensor placement changes readings, especially near fans, heat sources, enclosures, or direct sunlight.", "Air-quality and gas values need calibration and should not replace certified detectors.", "Log several readings before choosing thresholds for alerts or automation."],
         "guides": [("Environmental sensors", "/guides/environmental-sensors.html"), ("I2C communication", "/guides/i2c-communication.html"), ("OLED display", "/guides/oled-display-esp32.html")],
-        "components": [("BME280", "/components/bme280.html"), ("DHT22", "/components/dht22.html"), ("SSD1306 OLED", "/components/ssd1306-oled.html")],
+        "components": [("BME280", "/components/bme280.html"), ("DHT11 guide", "/guides/esp32-dht11.html"), ("SSD1306 OLED", "/components/ssd1306-oled.html")],
         "related": [("Sensor Projects", "/category/sensor-projects.html"), ("IoT Projects", "/category/iot-projects.html")],
     },
     "ESP32-CAM": {
@@ -169,8 +169,8 @@ CATEGORY_SEO_DETAILS = {
         "covers": "ESP32 home automation builds for smart thermostats, climate control, relay-safe switching, door locks, lighting, and sensor-triggered actions.",
         "start": "Begin with a low-voltage sensor-and-output project such as the smart thermostat before moving to relays, locks, or network dashboards.",
         "skills": ["relay control", "sensor thresholds", "manual overrides", "safe low-voltage prototyping", "dashboard-ready status"],
-        "guides": [("Digital inputs", "/guides/digital-inputs-floating-pins.html"), ("Read temperature with DHT22", "/guides/read-temperature-dht22.html"), ("PWM fundamentals", "/guides/pwm-fundamentals.html")],
-        "components": [("Relay module", "/components/relay-module.html"), ("DHT22", "/components/dht22.html"), ("PIR sensor", "/components/pir-sensor.html"), ("SSD1306 OLED", "/components/ssd1306-oled.html")],
+        "guides": [("Digital inputs", "/guides/digital-inputs-floating-pins.html"), ("Read temperature with DHT11", "/guides/read-temperature-dht11.html"), ("PWM fundamentals", "/guides/pwm-fundamentals.html")],
+        "components": [("Relay module", "/components/relay-module.html"), ("DHT11 guide", "/guides/esp32-dht11.html"), ("PIR sensor", "/components/pir-sensor.html"), ("SSD1306 OLED", "/components/ssd1306-oled.html")],
         "related": [("Security Projects", "/category/security-projects.html"), ("IoT Projects", "/category/iot-projects.html")],
     },
     "LED Projects": {
@@ -205,7 +205,7 @@ CATEGORY_SEO_DETAILS = {
         "start": "Start with a single sensor reading in Serial Monitor, then add a display or alert once values make sense.",
         "skills": ["ADC readings", "voltage-divider awareness", "digital sensors", "threshold testing"],
         "guides": [("Reading analog sensors", "/guides/reading-analog-sensors.html"), ("Analog inputs", "/guides/analog-inputs.html"), ("I2C communication", "/guides/i2c-communication.html")],
-        "components": [("HC-SR04", "/components/hc-sr04.html"), ("BME280", "/components/bme280.html"), ("DHT22", "/components/dht22.html")],
+        "components": [("HC-SR04", "/components/hc-sr04.html"), ("BME280", "/components/bme280.html"), ("DHT11 guide", "/guides/esp32-dht11.html")],
         "related": [("Environmental", "/category/environmental.html"), ("Smart City", "/category/smart-city.html")],
     },
     "Smart City": {
@@ -233,13 +233,13 @@ CATEGORY_DEEP_DETAILS = {
         "progression": [
             ("Read one sensor", "/projects/esp32-soil-moisture-monitor.html", "Start by proving soil readings in the actual pot, tray, or bed before any automated decision."),
             ("Compare sensor types", "/projects/esp32-soil-ph-monitor.html", "Use the soil pH monitor to see why calibration and probe care matter before trusting plant data."),
-            ("Add climate context", "/projects/esp32-greenhouse-automation-controller.html", "Move from one soil value to a greenhouse controller that watches temperature and vent behaviour."),
+            ("Add climate context", "/projects/esp32-iot-weather-station.html", "Move from one soil value to a weather station that watches temperature, humidity, and pressure."),
             ("Make it connected", "/projects/esp32-smart-irrigation-system.html", "Use the irrigation project only after manual thresholds, pump wiring, and fail-safe behaviour are understood."),
         ],
         "choose": [
             ("Soil moisture first", "/projects/esp32-soil-moisture-monitor.html", "Best first build because it exposes ADC drift, wet/dry calibration, and threshold decisions."),
             ("Plant chemistry lesson", "/projects/esp32-soil-ph-monitor.html", "Choose this when the learning goal is calibration and slow-changing readings, not instant automation."),
-            ("Greenhouse airflow", "/projects/esp32-greenhouse-automation-controller.html", "Use this when you want a low-voltage vent or fan-control model."),
+            ("Weather monitoring", "/projects/esp32-iot-weather-station.html", "Use this when you want a complete temperature, humidity, and pressure display."),
             ("Watering automation", "/projects/esp32-smart-irrigation-system.html", "Choose this only after confirming pump power, common ground, and manual override behaviour."),
         ],
         "reality": [
@@ -397,14 +397,14 @@ CATEGORY_DEEP_DETAILS = {
     },
     "Home Automation": {
         "progression": [
-            ("Read the room", "/projects/esp32-home-climate-automation.html", "Start with sensor readings and local control before adding remote commands."),
-            ("Control temperature", "/projects/esp32-smart-thermostat.html", "Use thermostat logic to learn thresholds, hysteresis, and manual override."),
+            ("Read the room", "/projects/esp32-iot-weather-station.html", "Start with sensor readings and a local display before adding remote commands."),
+            ("Control watering", "/projects/esp32-smart-irrigation-system.html", "Use irrigation logic to learn thresholds, hysteresis, and manual override."),
             ("Add alerts", "/projects/esp32-water-leak-detector.html", "Use leak detection for safe low-voltage sensing and event response."),
             ("Use relays carefully", "/projects/esp32-smart-power-strip.html", "Study the simulator before adapting any relay project to real loads."),
         ],
         "choose": [
-            ("Climate automation", "/projects/esp32-home-climate-automation.html", "Choose this for sensors, fan/relay decisions, and indoor thresholds."),
-            ("Simple thermostat", "/projects/esp32-smart-thermostat.html", "Choose this when you need clear temperature-control logic and test steps."),
+            ("Weather station", "/projects/esp32-iot-weather-station.html", "Choose this for sensors, displays, and indoor environment readings."),
+            ("Smart irrigation", "/projects/esp32-smart-irrigation-system.html", "Choose this when you need clear threshold-control logic and test steps."),
             ("Access control", "/projects/esp32-smart-door-lock.html", "Choose this for lock-control concepts with safety and fallback thinking."),
             ("Sound-triggered relay", "/projects/esp32-voice-controlled-relay.html", "Choose this for input-to-relay behaviour without voice-assistant claims."),
         ],
@@ -449,19 +449,19 @@ CATEGORY_DEEP_DETAILS = {
         "skills": ["Wi-Fi setup", "MQTT topics", "BLE advertising", "LoRa packet flow", "network debugging", "sensor data publishing"],
         "watch": ["Keep credentials out of shared sketches and screenshots.", "Use local test brokers or LAN pages before depending on cloud services.", "Plan reconnection, power stability, and enclosure needs before remote deployment."],
         "guides": [("ESP32 basics", "/guides/what-is-esp32.html"), ("Environmental sensors", "/guides/environmental-sensors.html"), ("I2C communication", "/guides/i2c-communication.html")],
-        "components": [("ESP32 DevKit", "/components/esp32-devkit.html"), ("BME280", "/components/bme280.html"), ("DHT22", "/components/dht22.html")],
+        "components": [("ESP32 DevKit", "/components/esp32-devkit.html"), ("BME280", "/components/bme280.html"), ("DHT11 guide", "/guides/esp32-dht11.html")],
         "related": [("Sensor Projects", "/category/sensor-projects.html"), ("Home Automation", "/category/home-automation.html"), ("Smart City", "/category/smart-city.html")],
         "progression": [
             ("Connect to Wi-Fi", "/projects/esp32-iot-weather-station.html", "Start with a weather station because it combines sensor data and a clear network result."),
-            ("Publish data", "/projects/esp32-mqtt-sensor-dashboard.html", "Use MQTT when you need a broker, topic names, and repeatable payloads."),
+            ("Publish data", "/projects/esp32-iot-weather-station.html", "Use a weather station build when you need repeatable sensor readings and a local display."),
             ("Try local wireless", "/projects/esp32-ble-beacon.html", "Use BLE beacons to compare short-range advertising with Wi-Fi dashboards."),
-            ("Go remote", "/projects/esp32-lora-remote-sensor-node.html", "Use LoRa when the lesson is low-rate long-range sensor packets."),
+            ("Go wireless", "/guides/esp32-esp-now.html", "Use ESP-NOW when the lesson is low-rate wireless sensor packets between ESP32 boards."),
         ],
         "choose": [
             ("Wi-Fi sensor project", "/projects/esp32-iot-weather-station.html", "Best first connected sensor because the data is understandable and easy to verify."),
-            ("MQTT dashboard", "/projects/esp32-mqtt-sensor-dashboard.html", "Choose this for broker, topic, retain, and payload debugging practice."),
+            ("Weather station", "/projects/esp32-iot-weather-station.html", "Choose this for sensor, display, and Wi-Fi debugging practice."),
             ("BLE beacon", "/projects/esp32-ble-beacon.html", "Choose this when the goal is advertising packets rather than internet dashboards."),
-            ("LoRa node", "/projects/esp32-lora-remote-sensor-node.html", "Choose this for remote sensing where messages are small and infrequent."),
+            ("ESP-NOW link", "/guides/esp32-esp-now.html", "Choose this for wireless sensing where messages are small and infrequent."),
         ],
         "reality": [
             "IoT failures are often network, broker, credential, or power issues rather than sensor-code issues.",
@@ -551,7 +551,7 @@ CATEGORY_DEEP_DETAILS = {
             ("Read analog values", "/guides/analog-inputs.html", "Start with ADC limits, input range, and why raw numbers need context."),
             ("Use real sensors", "/guides/reading-analog-sensors.html", "Practice calibration and smoothing before building a finished monitor."),
             ("Measure distance", "/projects/esp32-distance-monitoring-system.html", "Use HC-SR04-style sensing with echo-voltage caution."),
-            ("Build environment projects", "/projects/esp32-iot-weather-station.html", "Move into BME280, DHT22, or other sensors once reading patterns are understood."),
+            ("Build environment projects", "/projects/esp32-iot-weather-station.html", "Move into BME280, DHT11, or other sensors once reading patterns are understood."),
         ],
         "choose": [
             ("Soil sensing", "/projects/esp32-soil-moisture-monitor.html", "Choose this for ADC calibration, wet/dry testing, and threshold behaviour."),

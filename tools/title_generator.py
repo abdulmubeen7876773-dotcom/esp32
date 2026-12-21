@@ -19,7 +19,6 @@ WORD_CASE = {
     "oled": "OLED",
     "bme280": "BME280",
     "dht11": "DHT11",
-    "dht22": "DHT22",
     "mq135": "MQ135",
 }
 
@@ -268,7 +267,7 @@ def polish_title(title: str) -> str:
 def clean_part(name: str) -> str:
     n = (name or "Sensor").strip()
     n = re.sub(r"\s+(signal|control|module|device)$", "", n, flags=re.I)
-    fixes = {"Mq135": "MQ135", "Mq 135": "MQ135", "Dht11": "DHT11", "Dht22": "DHT22", "Esp32": "ESP32"}
+    fixes = {"Mq135": "MQ135", "Mq 135": "MQ135", "Dht11": "DHT11", "Esp32": "ESP32"}
     for old, new in fixes.items():
         n = re.sub(re.escape(old), new, n, flags=re.I)
     if n.lower().endswith(" sensor"):

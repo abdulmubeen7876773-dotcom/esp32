@@ -1,10 +1,10 @@
 # Content Dashboard
 
-Generated: 2026-12-21T11:07:50Z
+Generated: 2026-12-21T18:40:16Z
 
 ## Components
 
-- Complete: 44
+- Complete: 43
 - Planned: 210
 
 ## Guides
@@ -14,29 +14,29 @@ Generated: 2026-12-21T11:07:50Z
 
 ## Projects
 
-- Complete: 58
-- Planned: 58
+- Complete: 52
+- Planned: 52
 
 ## Mission Count
 
-16
+15
 
 ## Illustrations
 
-- Complete: 16
+- Complete: 15
 - Missing: 0
 
 ## Photos
 
-- Complete: 44
+- Complete: 43
 - Missing: 0
 
 ## Pinouts
 
-- Complete: 44
+- Complete: 43
 - Missing: 0
 
 ## Wiring
 
-- Complete: 60
+- Complete: 58
 - Missing: 0
