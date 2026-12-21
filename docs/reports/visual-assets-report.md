@@ -1,6 +1,6 @@
 # Visual Assets Report
 
-Generated: 2026-11-06T16:34:16Z
+Generated: 2026-12-21T08:48:43Z
 
 Manifest: [assets/visuals/manifest.json](../../assets/visuals/manifest.json)
 
@@ -8,11 +8,11 @@ Run `py tools/validate_visual_assets.py` to refresh this report.
 
 ## Summary
 
-- Total assets required: **631**
-- Completed: **328**
+- Total assets required: **702**
+- Completed: **406**
 - Missing: **0**
-- Placeholder: **303**
-- Completion: **52.0%**
+- Placeholder: **296**
+- Completion: **57.8%**
 
 ## By type
 
@@ -22,13 +22,13 @@ Run `py tools/validate_visual_assets.py` to refresh this report.
 | component_photo | 45 | 45 | 0 | 0 |
 | component_pinout | 44 | 2 | 0 | 42 |
 | component_wiring | 45 | 45 | 0 | 0 |
-| concept_illustration | 40 | 40 | 0 | 0 |
-| guide_output | 15 | 0 | 0 | 15 |
+| concept_illustration | 41 | 41 | 0 | 0 |
+| guide_output | 16 | 0 | 0 | 16 |
 | icon | 16 | 0 | 0 | 16 |
-| project_hero | 75 | 18 | 0 | 57 |
-| project_illustration | 175 | 118 | 0 | 57 |
+| project_hero | 86 | 29 | 0 | 57 |
+| project_illustration | 233 | 176 | 0 | 57 |
 | project_output | 57 | 0 | 0 | 57 |
-| project_wiring | 58 | 42 | 0 | 16 |
+| project_wiring | 58 | 50 | 0 | 8 |
 | wiring_diagram | 17 | 17 | 0 | 0 |
 
 ## Validation
@@ -37,10 +37,19 @@ Run `py tools/validate_visual_assets.py` to refresh this report.
 
 ### Warnings
 
+- Duplicate filename button-pressed.webp across paths: disk:/assets/visuals/guides/photos/contributor-media-20261101/button-pressed.webp, disk:/assets/visuals/home/retouched-20261210/button-pressed.webp
+- Duplicate filename button-released.webp across paths: disk:/assets/visuals/guides/photos/contributor-media-20261101/button-released.webp, disk:/assets/visuals/home/retouched-20261210/button-released.webp
 - Duplicate filename dht11-module.jpeg across paths: disk:/assets/visuals/guides/photos/contributor-media-20261101/dht11-module.jpeg, disk:/assets/visuals/guides/photos/contributor-media-20261103/dht11-module.jpeg
+- Duplicate filename dht11-module.webp across paths: disk:/assets/visuals/guides/photos/contributor-media-20261101/dht11-module.webp, disk:/assets/visuals/guides/photos/contributor-media-20261103/dht11-module.webp, disk:/assets/visuals/home/retouched-20261210/dht11-module.webp
 - Duplicate filename dht11-serial.png across paths: disk:/assets/visuals/guides/photos/contributor-media-20261101/dht11-serial.png, disk:/assets/visuals/guides/photos/contributor-media-20261103/dht11-serial.png
+- Duplicate filename dht11-serial.webp across paths: disk:/assets/visuals/guides/photos/contributor-media-20261101/dht11-serial.webp, disk:/assets/visuals/guides/photos/contributor-media-20261103/dht11-serial.webp
 - Duplicate filename dht11-upload.png across paths: disk:/assets/visuals/guides/photos/contributor-media-20261101/dht11-upload.png, disk:/assets/visuals/guides/photos/contributor-media-20261103/dht11-upload.png
 - Duplicate filename dht11-wiring.jpeg across paths: disk:/assets/visuals/guides/photos/contributor-media-20261101/dht11-wiring.jpeg, disk:/assets/visuals/guides/photos/contributor-media-20261103/dht11-wiring.jpeg
+- Duplicate filename dht11-wiring.webp across paths: disk:/assets/visuals/guides/photos/contributor-media-20261101/dht11-wiring.webp, disk:/assets/visuals/guides/photos/contributor-media-20261103/dht11-wiring.webp
+- Duplicate filename oled-hello-maker.webp across paths: disk:/assets/visuals/guides/photos/contributor-media-20261101/oled-hello-maker.webp, disk:/assets/visuals/home/retouched-20261210/oled-hello-maker.webp
+- Duplicate filename capstone-green.webp across paths: disk:/assets/visuals/guides/photos/contributor-media-20261104/capstone-green.webp, disk:/assets/visuals/home/retouched-20261210/capstone-green.webp
+- Duplicate filename capstone-red.webp across paths: disk:/assets/visuals/guides/photos/contributor-media-20261104/capstone-red.webp, disk:/assets/visuals/home/retouched-20261210/capstone-red.webp
+- Duplicate filename environment-display.webp across paths: disk:/assets/visuals/guides/photos/contributor-media-20261104/environment-display.webp, disk:/assets/visuals/home/retouched-20261210/environment-display.webp
 
 ## Missing assets
 
@@ -78,4 +87,4 @@ Run `py tools/validate_visual_assets.py` to refresh this report.
 - `components/ft232r-usb-ttl:illustration` — component_illustration (/components/ft232r-usb-ttl.html)
 - `components/ft232r-usb-ttl:pinout` — component_pinout (/components/ft232r-usb-ttl.html)
 - `components/hc-sr04:illustration` — component_illustration (/components/hc-sr04.html)
-- … and 273 more
+- … and 266 more

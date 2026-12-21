@@ -1,6 +1,6 @@
 import sys
 import json
-from responsive_images import responsive_attributes
+from responsive_images import responsive_attributes, webp_preferred
 import re
 from html import unescape
 from pathlib import Path
@@ -78,7 +78,7 @@ def legacy_guide_card_html(g: dict) -> str:
         desc = desc[:157].rstrip() + "…"
     reading = g.get("reading_time", "")
     srcset = guide_image_srcset(slug, (480, 640))
-    image = guide_image_variant_path(slug, 640) if srcset else guide_image_path(slug)
+    image = webp_preferred(guide_image_variant_path(slug, 640) if srcset else guide_image_path(slug))
     srcset_attr = f' srcset="{esc(srcset)}" sizes="(max-width: 680px) 100vw, 33vw"' if srcset else ""
     width = "640" if srcset else "1024"
     height = "360" if srcset else "576"
@@ -537,7 +537,7 @@ def render_guides_index(guides: list[dict]) -> str:
     if legacy:
         intro_card = (
             f'<a class="guide-index-card reference-guide-card" href="{esc(intro_url)}" target="_blank" rel="noopener noreferrer">'
-            f'<span class="card-media card-media--has-image"><img class="card-media-img" src="{esc(intro_video["image"])}" alt="Thumbnail for the ESP32 beginner components video" width="1280" height="720" loading="lazy" decoding="async" style="object-fit:contain;"></span>'
+            f'<span class="card-media card-media--has-image"><img class="card-media-img" src="{esc(webp_preferred(intro_video["image"]))}" alt="Thumbnail for the ESP32 beginner components video" width="1280" height="720" loading="lazy" decoding="async" style="object-fit:contain;"></span>'
             '<span class="badge badge-reference">Reference Video</span><span class="badge badge-beginner">Beginner</span>'
             f'<h3>{esc(intro_video["title"])}</h3><p>{esc(intro_video["description"])}</p>'
             '<span class="card-read-more">Watch on YouTube (opens in a new tab)<span aria-hidden="true"> →</span></span></a>'

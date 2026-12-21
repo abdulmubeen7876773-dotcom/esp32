@@ -20,3 +20,18 @@ def responsive_attributes(src, sizes):
 
 
 HOME_HERO_SIZES = "(max-width: 760px) calc(100vw - 36px), (max-width: 1100px) 50vw, 640px"
+
+
+def webp_preferred(src):
+    """Return the .webp sibling of a jpg/png asset when it exists and is smaller."""
+    if not src or not src.startswith("/") or "?" in src:
+        return src
+    path = Path(src)
+    if path.suffix.lower() not in (".jpg", ".jpeg", ".png"):
+        return src
+    candidate = path.with_suffix(".webp")
+    original_file = ROOT / src.lstrip("/")
+    candidate_file = ROOT / str(candidate).lstrip("/")
+    if candidate_file.is_file() and (not original_file.is_file() or candidate_file.stat().st_size < original_file.stat().st_size):
+        return str(candidate).replace("\\", "/")
+    return src

@@ -1,24 +1,20 @@
-tutorial_video:
-  youtube_id: zLHl_6ToUck
-  title: Read Temperature with DHT11 — video tutorial
-  note: This tutorial and guide use DHT11. Follow this guide’s GPIO4 wiring and DHT11 code when building.
 format: mission
 phase: 1
 sort_order: 2
 mission_number: 2
 slug: read-temperature-dht22
 guide_type: quick_build
-title: ESP32 DHT11 Temperature and Humidity Sensor Tutorial | ESP32 Engine
-headline: Read Temperature with DHT11
-meta_description: Learn how to connect a DHT11 temperature and humidity sensor to ESP32, wire it safely, install
-  the Arduino library, upload working code, and fix common sensor errors.
-lead: Build a real ESP32 room sensor with the DHT11. You will wire power, ground, and one data pin, then read temperature
+title: ESP32 DHT22 Sensor Tutorial | ESP32 Engine
+headline: Read Temperature with DHT22
+meta_description: Connect a DHT22 temperature and humidity sensor to ESP32 GPIO4, wire the 3.3 V pull-up safely,
+  upload Arduino code, and fix NaN reading errors.
+lead: Build a real ESP32 room sensor with the DHT22. You will wire power, ground, and one data pin, then read temperature
   and humidity in Arduino Serial Monitor.
-keywords: ESP32 DHT11, DHT11 ESP32 tutorial, ESP32 temperature sensor, ESP32 humidity sensor, Arduino DHT11 ESP32
+keywords: ESP32 DHT22, DHT22 ESP32 tutorial, AM2302 ESP32, ESP32 temperature sensor, ESP32 humidity sensor
 proficiency_level: Beginner
 reading_time: 14-18 min
 date_published: '2026-06-26'
-date_modified: '2026-11-04'
+date_modified: '2026-12-21'
 section_order:
 - parts
 - concept
@@ -32,46 +28,44 @@ section_order:
 - continue-learning
 academy:
   future_paths:
-  - title: Aosong DHT11 product manual
-    href: https://seeeddoc.github.io/Grove-Temperature_and_Humidity_Sensor/res/DHT11.pdf
-    description: Manufacturer manual hosted by Seeed; check supply, startup and sampling recommendations against
+  - title: Aosong DHT22 datasheet
+    href: https://www.sparkfun.com/datasheets/Sensors/Temperature/DHT22.pdf
+    description: Manufacturer datasheet hosted by SparkFun; check supply, startup and sampling recommendations against
       your actual part.
   - title: Adafruit DHT library 1.4.6 timing implementation
     href: https://github.com/adafruit/DHT-sensor-library/blob/1.4.6/DHT.cpp
     description: The 2000 ms cache is a library policy, separate from the sensor timing requirements.
 faqs:
-- question: Can I power the DHT11 from 5 V with an ESP32?
-  answer: This circuit assumes a documented 3.3 V-compatible DHT11/module with DATA pulled up to 3.3 V. Some revisions
-    specify a higher minimum supply; check the actual part. A 5 V-powered module may pull DATA to 5 V and require
-    suitable signal-level interfacing. Do not simply change this circuit’s supply to 5 V.
-- question: Why does the DHT11 sometimes return NaN?
+- question: Can I power the DHT22 from 5 V with an ESP32?
+  answer: Power the DHT22 from 3.3 V in this circuit so DATA is pulled up to 3.3 V. The DHT22 datasheet allows a
+    wider supply range, but a 5 V-powered module may pull DATA to 5 V, which must never reach an ESP32 GPIO.
+- question: Why does the DHT22 sometimes return NaN?
   answer: NaN means the library did not receive a valid reading. The usual causes are wrong pin number, missing
     pull-up resistor, loose jumper wires, incorrect library, or reading faster than the sensor can update.
-- question: Can I use a DHT22 instead?
-  answer: Yes. Change DHTTYPE to DHT22 and follow the separate DHT22 component reference at /components/dht22.html.
-    This mission and its code use DHT11.
-- question: Which ESP32 GPIO should I use for DHT11 data?
+- question: Can I use a DHT11 instead?
+  answer: Yes, with DHTTYPE set to DHT11 and its own documented limits. Follow the separate DHT11 mission at /guides/read-temperature-dht11.html.
+    This mission and its code use DHT22, which offers a wider range (-40 to 80 C, 0-100% RH) and finer resolution.
+- question: Which ESP32 GPIO should I use for DHT22 data?
   answer: GPIO4 is a safe beginner choice. GPIO16, GPIO17, GPIO18, GPIO19, GPIO21, GPIO22, GPIO23, GPIO25, GPIO26,
     and GPIO27 can also work. Avoid boot strapping pins until you understand their startup behavior.
 mission:
   show_output_preview: false
   repeat_explanations: false
-  badge: Mission 2
+  badge: Quick Build
   icon: 🌡
   title: Teach Your ESP32 to Feel the Weather
   story: 'Your ESP32 already knows how to blink an LED. Now it needs a sense of the room around it.
 
 
-    The DHT11 is a beginner-friendly digital sensor that measures air temperature and relative humidity. It is used
-    in small weather stations, room comfort monitors, greenhouse controllers, smart thermostats, and school science
-    projects.
+    The DHT22 is a accurate digital sensor that measures air temperature and relative humidity. It is used in small
+    weather stations, room comfort monitors, greenhouse controllers, smart thermostats, and school science projects.
 
 
-    In this mission you will connect the DHT11 to one ESP32 GPIO pin, read live values in Serial Monitor, and learn
+    In this mission you will connect the DHT22 to one ESP32 GPIO pin, read live values in Serial Monitor, and learn
     why sensor timing, pull-up resistors, and clean power matter.
 
     '
-  eli12: 'The DHT11 is like a tiny weather reporter. It has power, ground, and one data wire. The ESP32 asks, "What
+  eli12: 'The DHT22 is like a tiny weather reporter. It has power, ground, and one data wire. The ESP32 asks, "What
     is the room like right now?" and the sensor replies with two numbers: temperature and humidity.
 
 
@@ -79,13 +73,13 @@ mission:
     Temperature tells you how warm the air is.
 
     '
-  what_you_build: '- A breadboard circuit with a DHT11 connected to ESP32 GPIO4.
+  what_you_build: '- A breadboard circuit with a DHT22 connected to ESP32 GPIO4.
 
     - Arduino code that reads humidity and temperature about every 2 seconds.
 
     - Serial Monitor output that shows real room values.
 
-    - A safe troubleshooting checklist for the most common DHT11 problems.
+    - A safe troubleshooting checklist for the most common DHT22 problems.
 
     '
   things_you_need:
@@ -94,11 +88,11 @@ mission:
       pin check.
     link: /components/esp32-devkit.html
     icon: 🖥
-  - item: DHT11 temperature and humidity sensor module
-    note: A 3-pin module is easiest because it usually includes the pull-up resistor.
+  - item: DHT22 temperature and humidity sensor module
+    note: A 3-pin AM2302/DHT22 module is easiest because it usually includes the pull-up resistor.
     icon: 🌡
   - item: 10 k ohm resistor
-    note: Only required if you use a bare 4-pin DHT11 sensor without a module board.
+    note: Only required if you use a bare 4-pin DHT22 sensor without a module board (4.7-10 k ohm).
     icon: 🎚
   - item: Breadboard
     note: Half-size breadboard is enough.
@@ -110,90 +104,97 @@ mission:
     note: Charge-only cables can power the board but cannot upload code.
     icon: 🔌
   safety:
-  - text: Use a DHT11 sensor/module whose own documentation supports 3.3 V supply, with DATA pulled up to 3.3 V.
-      The linked Aosong manual supports this supply, but other revisions may specify a higher minimum; do not assume
-      all modules match.
+  - text: Power the DHT22 from ESP32 3.3 V with DATA pulled up to 3.3 V. The datasheet allows 3.3-6 V supply, but
+      the data line must never pull an ESP32 GPIO to 5 V.
   - text: Do not connect a 5 V pulled-up data signal to an ESP32 input pin.
   - text: Unplug USB before moving wires on the breadboard.
   - text: Keep water, soil, and condensation away from the ESP32 and breadboard.
-  component_spotlight_lead: 'These two parts do most of the work: the ESP32 reads the signal, and the DHT11 measures
+  component_spotlight_lead: 'These two parts do most of the work: the ESP32 reads the signal, and the DHT22 measures
     the air.'
   concept:
-    title: How the DHT11 Actually Works
-    image: /assets/visuals/guides/concepts/read-temperature-dht11-concept.svg
-    illustration_alt: DHT11 data line connected to ESP32 GPIO4 with 3.3 V, ground, and a pull-up resistor
-    body: 'The DHT11 is a digital temperature and humidity sensor. Inside the package are a humidity sensing element,
-      a temperature sensor, and a small controller that converts the measurement into a digital signal.
+    title: How the DHT22 Actually Works
+    image: /assets/visuals/guides/concepts/read-temperature-dht22-concept.svg
+    illustration_alt: DHT22 data line connected to ESP32 GPIO4 with 3.3 V, ground, and a pull-up resistor
+    body: 'The DHT22 (also sold as AM2302) is a digital temperature and humidity sensor. Inside the package are
+      a capacitive humidity sensing element, a temperature sensor, and a small controller that converts the measurement
+      into a digital signal.
 
 
       It does not behave like an analog sensor. The ESP32 cannot use analogRead() here. Instead, the ESP32 sends
-      a start signal on one GPIO pin. The DHT11 replies by pulling that same data line HIGH and LOW in a timed pattern.
+      a start signal on one GPIO pin. The DHT22 replies by pulling that same data line HIGH and LOW in a timed pattern.
       The Arduino DHT library measures those pulses and converts them into humidity and temperature values.
 
 
-      The data line needs a pull-up resistor so it normally rests at 3.3 V. Many DHT11 modules already include this
-      resistor. A bare DHT11 sensor usually needs an external 10 k ohm resistor between DATA and 3.3 V.
+      Published DHT22 range is -40 to 80 C and 0-100% relative humidity, with typical accuracy around +/-0.5 C and
+      +/-2-5% RH and 0.1 resolution. That is wider and finer than a DHT11, which is why the DHT22 is preferred for
+      room and greenhouse logging.
 
 
-      The linked Aosong DHT11 manual specifies a sampling period greater than 2 seconds and recommends more than
-      5 seconds between reads for accurate data. The supplied example uses a two-second delay, matching its recorded
-      build. This is the contributor timing, not proof of compliance with the manual recommendation. Separately,
+      The data line needs a pull-up resistor so it normally rests at 3.3 V. Many DHT22 modules already include this
+      resistor. A bare DHT22 sensor needs an external 4.7-10 k ohm resistor between DATA and 3.3 V.
+
+
+      The DHT22 sampling period is greater than 2 seconds; the example waits 2.5 seconds between reads. Separately,
       Adafruit DHT 1.4.6 returns its cached result if another read is requested within 2000 ms. That library limit
-      does not establish the sensor’s sampling specification or guarantee a new physical measurement on every line.
-      The DHT11 provides coarse readings; showing a decimal digit does not imply greater sensor accuracy.
+      does not establish the sensor sampling specification.
 
       '
   wiring:
-    illustration_alt: DHT11 VCC to ESP32 3.3 V, GND to ESP32 GND, DATA to ESP32 GPIO4, optional 10 k ohm pull-up
+    illustration_alt: DHT22 VCC to ESP32 3.3 V, GND to ESP32 GND, DATA to ESP32 GPIO4, optional 10 k ohm pull-up
       from DATA to 3.3 V
-    image: /assets/visuals/guides/wiring/read-temperature-dht11-wiring.svg
+    image: /assets/visuals/guides/wiring/read-temperature-dht22-wiring.svg
     steps:
     - Unplug the ESP32 USB cable before wiring.
-    - Place the DHT11 module on the breadboard so each pin has its own row. Follow its printed labels; module pin
+    - Place the DHT22 module on the breadboard so each pin has its own row. Follow its printed labels; module pin
       order varies.
     - For a bare 4-pin sensor viewed from the front grille, pins left to right are VCC, DATA, NC, and GND.
-    - Connect DHT11 VCC or + to ESP32 3.3 V.
-    - Connect DHT11 GND or - to ESP32 GND.
-    - Connect DHT11 DATA or OUT to ESP32 GPIO4.
-    - If you are using a bare 4-pin DHT11, add a 10 k ohm resistor from DATA to 3.3 V.
-    - Leave the unused NC pin on a bare DHT11 disconnected.
+    - Connect DHT22 VCC or + to ESP32 3.3 V.
+    - Connect DHT22 GND or - to ESP32 GND.
+    - Connect DHT22 DATA or OUT to ESP32 GPIO4.
+    - If you are using a bare 4-pin DHT22, add a 4.7-10 k ohm resistor from DATA to 3.3 V.
+    - Leave the unused NC pin on a bare DHT22 disconnected.
     - In Arduino IDE, install "DHT sensor library" by Adafruit and "Adafruit Unified Sensor" from Library Manager.
   code:
-    filename: dht11_original_2s.ino
+    filename: esp32_dht22_readings.ino
     notes: '- DHTPIN must match the GPIO you wired to the DATA pin.
 
-      - DHTTYPE must be DHT11 to match the sensor used in this mission and video.
+
+      - DHTTYPE must be DHT22 to match the sensor used in this mission.
+
 
       - Review baseline: classic ESP32-WROOM, Arduino-ESP32 3.3.2, Adafruit DHT sensor library 1.4.6 and Adafruit
       Unified Sensor. This is not a latest-release claim.
 
-      - The supplied example waits 2 seconds at startup and between read attempts. It matches the original contributor
-      sketch. The library cache interval is a separate 2000 ms policy; printed lines do not guarantee fresh physical
-      samples.
+
+      - The example waits 2.5 seconds between read attempts, above the DHT22 greater-than-2-second sampling period.
+      The library cache interval is a separate 2000 ms policy.
+
 
       - Humidity and temperature calls use the same cached transaction; do not force repeated reads to bypass timing.
 
+
       - Documentation review only; compilation and hardware testing were not performed.
+
 
       - isnan() protects your program from printing bad values when a read fails.
 
       '
-    content: "#include \"DHT.h\"\n\n// DHT11 data pin connected to ESP32 GPIO4.\n#define DHTPIN 4\n\n// Tell the\
-      \ library which DHT sensor model you are using.\n#define DHTTYPE DHT11\n\nDHT dht(DHTPIN, DHTTYPE);\n\nvoid\
-      \ setup() {\n  Serial.begin(115200);\n  delay(2000);\n\n  dht.begin();\n  Serial.println(\"DHT11 ESP32 room\
-      \ sensor ready\");\n  Serial.println(\"Reading every 2 seconds...\");\n}\n\nvoid loop() {\n  float humidity\
+    content: "#include \"DHT.h\"\n\n// DHT22 data pin connected to ESP32 GPIO4.\n#define DHTPIN 4\n\n// Tell the\
+      \ library which DHT sensor model you are using.\n#define DHTTYPE DHT22\n\nDHT dht(DHTPIN, DHTTYPE);\n\nvoid\
+      \ setup() {\n  Serial.begin(115200);\n  delay(2500);\n\n  dht.begin();\n  Serial.println(\"DHT22 ESP32 room\
+      \ sensor ready\");\n  Serial.println(\"Reading every 2.5 seconds...\");\n}\n\nvoid loop() {\n  float humidity\
       \ = dht.readHumidity();\n  float temperatureC = dht.readTemperature();\n  float temperatureF = dht.readTemperature(true);\n\
       \n  if (isnan(humidity) || isnan(temperatureC) || isnan(temperatureF)) {\n    Serial.println(\"Read failed.\
-      \ Check wiring, power, pull-up resistor, and library setup.\");\n    delay(2000);\n    return;\n  }\n\n  float\
+      \ Check wiring, power, pull-up resistor, and library setup.\");\n    delay(2500);\n    return;\n  }\n\n  float\
       \ heatIndexC = dht.computeHeatIndex(temperatureC, humidity, false);\n\n  Serial.print(\"Temperature: \");\n\
       \  Serial.print(temperatureC, 1);\n  Serial.print(\" C / \");\n  Serial.print(temperatureF, 1);\n  Serial.print(\"\
       \ F  |  Humidity: \");\n  Serial.print(humidity, 1);\n  Serial.print(\" %  |  Heat index: \");\n  Serial.print(heatIndexC,\
-      \ 1);\n  Serial.println(\" C\");\n\n  delay(2000);\n}"
-  expected_output: 'Open Serial Monitor at 115200 baud. After the two-second startup delay, readings appear about
-    every 2 seconds. Illustrative output, not a recorded measurement:
+      \ 1);\n  Serial.println(\" C\");\n\n  delay(2500);\n}"
+  expected_output: 'Open Serial Monitor at 115200 baud. After the startup delay, readings appear about every 2.5
+    seconds. Illustrative output, not a recorded measurement:
 
 
-    Temperature: 24.0 C / 75.2 F  |  Humidity: 55.0 %  |  Heat index: 23.9 C
+    Temperature: 24.3 C / 75.7 F  |  Humidity: 55.2 %  |  Heat index: 24.1 C
 
 
     Warm the sensor gently with your hand or breathe near it from a short distance. Temperature or humidity should
@@ -201,14 +202,14 @@ mission:
 
     '
   quiz:
-  - question: Does a two-second print interval guarantee a fresh, accurate DHT11 measurement?
+  - question: How often can the DHT22 provide a fresh measurement?
     options:
-    - No; sensor timing and library caching must be considered separately
-    - Yes; every printed decimal is a new accurate measurement
-    - Yes; Serial Monitor controls sensor accuracy
+    - About every 2 seconds or slower; the example waits 2.5 seconds
+    - Every millisecond
+    - Only when Serial Monitor asks
     correct: 0
-    explanation: The supplied sketch waits 2 seconds. Sensor timing and the library cache are separate limits, so
-      a printed line does not guarantee a fresh accurate sample.
+    explanation: The DHT22 sampling period is greater than 2 seconds, and the library also caches reads for 2000
+      ms.
   - question: What does NaN mean in the Serial output?
     options:
     - The reading failed, usually because of wiring, timing, or library setup
@@ -236,8 +237,8 @@ mission:
   - problem: Serial Monitor says "Read failed"
     cause: DATA is on the wrong GPIO, DHTTYPE does not match the sensor, the pull-up resistor is missing, or the
       sensor is being read too quickly.
-    fix: Confirm DHTTYPE is DHT11 and DATA goes to GPIO4, use 3.3 V and GND, add a 10 k ohm pull-up for a bare sensor,
-      and increase the sampling interval according to your sensor’s documentation if reads fail.
+    fix: Confirm DHTTYPE is DHT22 and DATA goes to GPIO4, use 3.3 V and GND, add a 4.7-10 k ohm pull-up for a bare
+      sensor, and increase the sampling interval according to your sensor’s documentation if reads fail.
   - problem: Code does not compile because DHT.h is missing
     cause: The Adafruit DHT library is not installed, or the wrong library was installed.
     fix: Open Arduino IDE Library Manager and install "DHT sensor library" by Adafruit plus "Adafruit Unified Sensor".
@@ -262,7 +263,7 @@ mission:
 
       '
     skills:
-    - Wire a DHT11 to ESP32 3.3 V, GND, and GPIO4
+    - Wire a DHT22 to ESP32 3.3 V, GND, and GPIO4
     - Choose safe ESP32 GPIO pins for a digital sensor
     - Install and use the Arduino DHT library
     - Read Celsius, Fahrenheit, humidity, and heat index
@@ -282,60 +283,17 @@ setup:
     value: Classic ESP32-WROOM DevKit / ESP32 Dev Module, Arduino IDE 2 and Arduino-ESP32 3.3.2 review baseline,
       not a latest-release claim. Match GPIO labels, not header positions.
   - label: Circuit and dependencies
-    value: Actual DHT11 on GPIO4 with DATA pull-up to 3.3 V. Use only a documented 3.3 V-compatible sensor/module;
-      verify bare versus module pin order. DHT 1.4.6 and Unified Sensor 1.1.15.
+    value: Actual DHT22 on GPIO4 with DATA pull-up to 3.3 V. Verify bare versus module pin order. DHT 1.4.6 and
+      Unified Sensor 1.1.15.
   - label: Before this lesson
     value: Complete the Serial-only Arduino IDE upload first.
   - label: Evidence limits
-    value: Expected behavior describes the example, not a hardware test performed in this review. Contributor media,
-      where present, is identified separately; no compilation, board upload or accuracy measurement is claimed.
+    value: Expected behavior describes the example, not a hardware test performed in this review. No compilation,
+      board upload or accuracy measurement is claimed.
 sources:
+- title: Aosong DHT22 datasheet (hosted by SparkFun)
+  url: https://www.sparkfun.com/datasheets/Sensors/Temperature/DHT22.pdf
+  note: Range, supply, pull-up and sampling period.
 - title: Adafruit DHT 1.4.6 implementation
   url: https://github.com/adafruit/DHT-sensor-library/blob/1.4.6/DHT.cpp
   note: DHT model selection, invalid reads and independent 2000 ms read caching.
-media_evidence:
-  heading: Supplied DHT11 build and Serial readings
-  before_id: output
-  notes:
-  - The photos and IDE captures document the supplied two-second sketch displayed above. No independent compilation,
-    board upload or accuracy measurement was performed in this integration.
-  - Owner-supplied build records. Photos can hide breadboard contacts; use the guide wiring and actual module labels.
-    These captures are not an independent hardware retest or accuracy measurement.
-  - Guide 19 uses the blue DHT11 module and DHTTYPE DHT11 on GPIO4. The existing URL is retained so previous links
-    continue to work.
-  - The library capture shows Adafruit DHT sensor library 1.4.7 installed. This records the supplied setup; the
-    separate documentation review baseline remains 1.4.6. The installed ESP32 core and dependency versions are not
-    shown.
-  - Serial Monitor shows about 30.1 C, 47.0% RH and a calculated 30.7 C heat index at 115200 baud. Repeated displayed
-    values do not establish fresh samples or calibrated accuracy.
-  images:
-  - src: /assets/visuals/guides/photos/contributor-media-20261103/dht11-wiring.jpeg
-    width: 1600
-    height: 900
-    alt: ESP32 with a blue DHT11 breakout wired on a breadboard
-    caption: DHT11 wiring overview for the supplied GPIO4 sketch; verify the actual module S, supply and ground
-      labels.
-  - src: /assets/visuals/guides/photos/contributor-media-20261103/dht11-module.jpeg
-    width: 1600
-    height: 900
-    alt: Close-up of a blue DHT11 sensor on a three-pin breakout
-    caption: The supplied sensor is DHT11, as specified in the owner note and sketch.
-  - src: /assets/visuals/guides/photos/contributor-media-20261103/dht11-library.png
-    width: 1360
-    height: 708
-    alt: Arduino Library Manager showing Adafruit DHT sensor library 1.4.7 installed
-    caption: 'Supplied library setup capture: Adafruit DHT sensor library 1.4.7.'
-  - src: /assets/visuals/guides/photos/contributor-media-20261103/dht11-upload.png
-    width: 1360
-    height: 705
-    alt: Arduino IDE showing DHT11 GPIO4 definitions and upload completion
-    caption: Supplied upload-completion capture for the DHT11 sketch.
-  - src: /assets/visuals/guides/photos/contributor-media-20261103/dht11-serial.png
-    width: 1358
-    height: 707
-    alt: Serial Monitor showing DHT11 temperature humidity and calculated heat index
-    caption: 'Displayed results: 30.1 C, 47.0% RH and calculated heat index 30.7 C; these are supplied readings,
-      not accuracy validation.'
-  downloads:
-  - href: /assets/downloads/guides/contributor-media-20261101/dht11_original_2s.ino
-    label: Download the supplied two-second DHT11 sketch

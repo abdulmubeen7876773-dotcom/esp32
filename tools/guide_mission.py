@@ -8,6 +8,7 @@ from parent_registry import PARENT_BY_SLUG
 from article_sections import prepare_article, jump_links, setup_section, examples_section, sources_section, comparison_section
 from project_text import card_description, project_slug_from_href, project_title
 from pull_resistor_demo import pull_resistor_demo
+from responsive_images import webp_preferred
 
 _ROOT = Path(__file__).resolve().parent.parent
 
@@ -70,7 +71,7 @@ def illustration_block(
                     if width > 0 and height > 0:
                         dimensions = f' width="{width:g}" height="{height:g}"'
             return f"""<figure class="mission-illustration mission-illustration--image" aria-label="{esc(alt)}">
-  <img src="{esc(image)}" alt="{esc(alt)}"{dimensions} loading="lazy" decoding="async">
+  <img src="{esc(webp_preferred(image))}" alt="{esc(alt)}"{dimensions} loading="lazy" decoding="async">
 </figure>"""
     return illustration_placeholder(alt, label, icon)
 
@@ -757,7 +758,7 @@ def tutorial_video_section(guide: dict) -> str:
             '</style></head><body>'
             f'<a href="https://www.youtube-nocookie.com/embed/{video_id}?autoplay=1" '
             f'aria-label="Play {esc(title)}">'
-            f'<img src="{esc(thumbnail["image"])}" alt="Supplied video thumbnail artwork" '
+            f'<img src="{esc(webp_preferred(thumbnail["image"]))}" alt="Supplied video thumbnail artwork" '
             f'width="{thumbnail["width"]}" height="{thumbnail["height"]}">'
             '<span aria-hidden="true">&#9654;</span></a></body></html>'
         )
@@ -1103,7 +1104,7 @@ def mission_index_card(guide: dict) -> str:
         alt = f"{headline} — supplied thumbnail artwork"
 
     return f"""<a class="mission-index-card" href="{esc(href)}">
-  <span class="card-media card-media--has-image"><img class="card-media-img" src="{esc(image)}"{srcset_attr} alt="{esc(alt)}" width="{width}" height="{height}" loading="lazy" decoding="async" style="object-fit:contain;"></span>
+  <span class="card-media card-media--has-image"><img class="card-media-img" src="{esc(webp_preferred(image))}"{srcset_attr} alt="{esc(alt)}" width="{width}" height="{height}" loading="lazy" decoding="async" style="object-fit:contain;"></span>
   <span class="mission-index-icon" aria-hidden="true">{esc(icon)}</span>
   {mission_meta_badges_html(guide)}
   <h3>{esc(headline)}</h3>
