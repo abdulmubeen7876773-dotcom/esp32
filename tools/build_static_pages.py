@@ -51,6 +51,53 @@ def page_schema(page: dict) -> str:
     schema = organization_schema() + webpage_schema(title, desc, f"{slug}.html", page_type) + crumbs
     if slug == "about":
         schema += website_schema()
+    if slug == "academy":
+        courses = [
+            ("ESP32 Fundamentals", "Beginner", 10),
+            ("Arduino Coding for ESP32", "Beginner", 11),
+            ("Sensors & Analog Inputs", "Intermediate", 12),
+            ("Displays & Output Control", "Intermediate", 4),
+            ("IoT & Wireless", "Intermediate", 6),
+            ("Power, Sleep & Capstone", "Advanced", 4),
+        ]
+        schema += json_ld_script(
+            {
+                "@context": "https://schema.org",
+                "@type": "ItemList",
+                "name": "ESP32 Engine Academy Courses",
+                "url": f"{SITE_DOMAIN}/academy.html",
+                "numberOfItems": len(courses),
+                "itemListElement": [
+                    {
+                        "@type": "ListItem",
+                        "position": i + 1,
+                        "item": {
+                            "@type": "Course",
+                            "name": name,
+                            "description": f"{level} ESP32 course with {count} lessons, wiring diagrams and Arduino code.",
+                            "url": f"{SITE_DOMAIN}/academy.html",
+                            "provider": {"@type": "Organization", "name": "ESP32 Engine", "url": SITE_DOMAIN + "/"},
+                            "isAccessibleForFree": True,
+                        },
+                    }
+                    for i, (name, level, count) in enumerate(courses)
+                ],
+            }
+        )
+        schema += json_ld_script(
+            {
+                "@context": "https://schema.org",
+                "@type": "FAQPage",
+                "mainEntity": [
+                    {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}}
+                    for q, a in [
+                        ("Is the Academy free?", "Yes. All courses, guides and videos are free, with no sign-up required."),
+                        ("Which board do I need?", "A classic ESP32-WROOM-32 on a 30-pin DevKit V1 development board, plus a data-capable USB cable. Each lesson lists its exact parts."),
+                        ("Where do I start if I am a complete beginner?", "Start with ESP32 Fundamentals, Lesson 1: What Is ESP32?, then follow the lessons in order."),
+                    ]
+                ],
+            }
+        )
     if slug == "author":
         schema += json_ld_script(
             {

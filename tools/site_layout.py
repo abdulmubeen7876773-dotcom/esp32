@@ -108,12 +108,14 @@ SOCIAL_IMAGE_BY_PATH = {
     "/projects/esp32-water-leak-detector.html": "/assets/images/og/esp32-water-leak-detector.webp",
     "/projects/esp32-wifi-robot-controller.html": "/assets/images/og/esp32-wifi-robot-controller.webp",
     "/teachers.html": "/assets/images/og/esp32-for-teachers.webp",
+    "/academy.html": "/assets/images/og/esp32-learning-guides.webp",
 }
 DIRECTORY_ALIAS_PAGES = {
     "projects",
     "guides",
     "components",
     "learning",
+    "academy",
     "parents",
     "teachers",
     "downloads",
@@ -133,7 +135,7 @@ CANONICAL_ROUTE_SCRIPT = """<script>(function(){
     path = path.replace(/^\\/esp32(?=\\/|$)/i, "");
     if (!path || path === "/index.html") return "/";
     if (/\\/index\\.html$/i.test(path)) return path.replace(/index\\.html$/i, "");
-    if (/^\\/(projects|guides|components|learning|parents|teachers|downloads|tools|news|search|about|contact|privacy|terms|disclaimer|sitemap)\\/$/i.test(path)) {
+    if (/^\\/(projects|guides|components|learning|academy|parents|teachers|downloads|tools|news|search|about|contact|privacy|terms|disclaimer|sitemap)\\/$/i.test(path)) {
       return path.replace(/\\/$/, ".html");
     }
     return path;
@@ -225,6 +227,7 @@ NAV_ITEMS = [
     ("projects", "Projects", "projects.html"),
     ("components", "Components", "components.html"),
     ("learning", "Learning", "learning.html"),
+    ("academy", "Academy", "academy.html"),
 ]
 
 
@@ -2213,7 +2216,7 @@ def footer_html(base: str = "") -> str:
         <a href="{esc(YOUTUBE_URL)}" rel="noopener noreferrer" target="_blank" aria-label="YouTube">{ICON_YOUTUBE}</a>
       </div>
     </div>
-    <div class="footer-col"><p class="footer-col-title">Learn</p><a href="{site_href('learning.html')}">Learning Paths</a><a href="{site_href('guides.html')}">Guides</a><a href="{site_href('components.html')}">Components</a><a href="{site_href('projects.html')}">Projects</a><a href="{site_href('category/')}">Project Categories</a></div>
+    <div class="footer-col"><p class="footer-col-title">Learn</p><a href="{site_href('academy.html')}">Academy</a><a href="{site_href('learning.html')}">Learning Paths</a><a href="{site_href('guides.html')}">Guides</a><a href="{site_href('components.html')}">Components</a><a href="{site_href('projects.html')}">Projects</a><a href="{site_href('category/')}">Project Categories</a></div>
     <div class="footer-col"><p class="footer-col-title">Resources</p><a href="{site_href('parents.html')}">For Parents</a><a href="{site_href('teachers.html')}">For Teachers</a><a href="{site_href('downloads.html')}">Learning Resources</a><a href="{site_href('tools.html')}">Tools</a><a href="{site_href('testing-methodology.html')}">Testing Methodology</a><a href="{site_href('news.html')}">News &amp; Updates</a></div>
     <div class="footer-col"><p class="footer-col-title">Company</p><a href="{site_href('about.html')}">About</a><a href="{site_href('author.html')}">Author</a><a href="{site_href('editorial-policy.html')}">Editorial Policy</a><a href="{site_href('contact.html')}">Contact</a><a href="{site_href('privacy.html')}">Privacy</a><a href="{site_href('terms.html')}">Terms</a><a href="{site_href('disclaimer.html')}">Disclaimer</a></div>
   </div>

@@ -32,6 +32,7 @@ SITEMAP_HTML = ROOT / "sitemap.html"
 
 STATIC_PAGES = [
     ("", "weekly", "1.0"),
+    ("academy.html", "weekly", "0.95"),
     ("learning.html", "weekly", "0.95"),
     ("components.html", "weekly", "0.95"),
     ("guides.html", "weekly", "0.92"),
