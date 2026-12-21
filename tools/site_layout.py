@@ -614,6 +614,71 @@ def homepage_hero_preload_html() -> str:
     return """<link rel="preload" as="image" href="/assets/images/heroes/home-hero.webp" type="image/webp" fetchpriority="high">"""
 
 
+
+# Shortened <title> overrides (H1/content unchanged) so titles fit ~60 chars
+# including the " | ESP32 Engine" suffix. Keyed by canonical path.
+SEO_TITLE_OVERRIDES = {'components/electrolytic-capacitors.html': 'Electrolytic Capacitors: Polarity Guide',
+    'components/l298n-motor-driver.html': 'L298N Motor Driver: Safe Direction Test',
+    'components/solderless-breadboard.html': 'Solderless Breadboard: First LED Circuit',
+    'projects/esp32-cam-face-detection.html': 'ESP32-CAM Face Detection Limits',
+    'components/mpu6050-motion-sensor.html': 'MPU6050 with ESP32: Motion Sensing',
+    'components/rgb-led.html': 'RGB LED with ESP32: Color Test',
+    'guides/esp32-variables-data-types.html': 'ESP32 Variables and Data Types',
+    'guides/esp32-reusable-functions.html': 'ESP32 Functions: Reusable Helpers',
+    'guides/esp32-arrays-strings.html': 'ESP32 Arrays and Strings Guide',
+    'guides/esp32-ota-updates.html': 'ESP32 OTA Updates: USB First Setup',
+    'components/dht22.html': 'DHT22 with ESP32: Wiring & Readings',
+    'projects/esp32-iot-weather-station.html': 'ESP32 BME280 Weather Node Guide',
+    'projects/esp32-oled-weather-clock.html': 'ESP32 OLED Weather Clock Guide',
+    'guides/circuitpython-esp32-s3-feather.html': 'CircuitPython on ESP32-S3 Feather',
+    'components/apds9960-sensor.html': 'APDS-9960 with ESP32: Gesture Sensor',
+    'guides/read-temperature-dht11.html': 'ESP32 DHT11 Temperature Tutorial',
+    'guides/esp32-web-server.html': 'ESP32 Web Server: Access Point Guide',
+    'components/2n2222-npn-transistor.html': '2N2222 Transistor: ESP32 LED Switch',
+    'projects/esp32-smart-thermostat.html': 'ESP32 Smart Thermostat Guide',
+    'guides/pull-up-vs-pull-down-resistors.html': 'ESP32 Pull-up vs Pull-down Resistors',
+    'guides/multiple-buttons-state-detection.html': 'ESP32 Multiple Buttons Tutorial',
+    'components/a4988-stepper-driver.html': 'A4988 Stepper Driver: Current Limit',
+    'components/dupont-jumper-wires.html': 'Dupont Jumper Wires: Safe Checks',
+    'components/max7219-led-matrix.html': 'MAX7219 LED Matrix with ESP32',
+    'components/through-hole-resistors.html': 'Through-Hole Resistors & LED Wiring',
+    'components/veml6075-uv-sensor.html': 'VEML6075 UV Sensor with ESP32',
+    'projects/esp32-neopixel-music-visualizer.html': 'ESP32 NeoPixel Music Visualizer',
+    'projects/esp32-water-leak-detector.html': 'ESP32 Water-Contact Detector Demo',
+    'components/discrete-leds.html': 'Discrete LEDs: ESP32 Blink Guide',
+    'projects/esp32-ir-remote-control.html': 'ESP32 IR Remote: Receive and Send',
+    'projects/esp32-soil-ph-monitor.html': 'ESP32 Soil-Water pH Lesson',
+    'projects/esp32-wifi-robot-controller.html': 'ESP32 Wi-Fi Robot Controller',
+    'components/passive-buzzer.html': 'Passive Buzzer: ESP32 Tone Guide',
+    'components/sg90-micro-servo.html': 'SG90 Servo: ESP32 Pulse Control',
+    'components/tsop38238-ir-receiver.html': 'TSOP38238 IR Receiver with ESP32',
+    'guides/analog-inputs.html': 'ESP32 Analog Input: GPIO34 Guide',
+    'guides/esp32-state-machines.html': 'ESP32 State Machines Guide',
+    'components/reed-switch.html': 'Reed Switch with ESP32: Debouncing',
+    'components/tactile-push-button.html': 'Tactile Button with ESP32 Guide',
+    'projects/esp32-ecg-monitor.html': 'ESP32 AD8232 Signal Viewer Demo',
+    'projects/esp32-led-matrix-display.html': 'ESP32 LED Matrix Display Guide',
+    'guides/digital-inputs-floating-pins.html': 'ESP32 Floating Inputs: Pull-Up Fix',
+    'guides/esp32-gpio-button.html': 'ESP32 Push Button Wiring Guide',
+    'guides/esp32-if-else-switch.html': 'ESP32 if, else and switch Guide',
+    'guides/esp32-dht11-vs-bme280.html': 'ESP32 DHT11 vs BME280 Guide',
+    'components/active-buzzer-module.html': 'Active Buzzer Module with ESP32',
+    'components/analog-joystick.html': 'Analog Joystick with ESP32',
+    'components/dc-brushless-cooling-fan.html': 'DC Brushless Fan with ESP32',
+    'projects/esp32-cam-qr-scanner.html': 'ESP32-CAM QR Scanner Guide',
+    'projects/esp32-smart-power-strip.html': 'ESP32 Smart Power Strip Simulator',
+    'guides/esp32-arduino-ide.html': 'ESP32 Arduino IDE Reference',
+    'guides/esp32-dht11.html': 'ESP32 DHT11 Pinout & Troubleshooting',
+    'guides/esp32-ble-fundamentals.html': 'ESP32 BLE Services & Characteristics',
+    'components/bme280.html': 'BME280 with ESP32: I2C Guide',
+    'components/irlb8721-mosfet.html': 'IRLB8721 MOSFET Load Switching',
+    'components/mfrc522-rfid-reader.html': 'MFRC522 RFID Reader with ESP32',
+    'components/neo-6m-gps.html': 'NEO-6M GPS with ESP32: UART Guide',
+    'projects/esp32-ac-power-monitor.html': 'ESP32 AC Current Monitor Prototype',
+    'projects/esp32-camera-capture-server.html': 'ESP32-CAM JPEG Capture Server',
+    'projects/esp32-greenhouse-automation-controller.html': 'ESP32 Greenhouse Vent Controller',
+    'projects/esp32-lora-remote-sensor-node.html': 'ESP32 LoRa Remote Sensor Node'}
+
 def head_html(
     base: str,
     title: str,
@@ -635,6 +700,10 @@ def head_html(
     extras = head_extras_html()
     redirect = CANONICAL_ROUTE_SCRIPT
     social_image = og_image or social_image_for_path(canonical_path)
+    _override = SEO_TITLE_OVERRIDES.get((canonical_path or "").lstrip("/"))
+    if _override:
+        title = f"{_override} | {SITE_NAME}"
+        t = esc(title)
     return f"""<meta charset="utf-8">
 {redirect}
 {GOOGLE_TAG_HTML}
@@ -646,6 +715,8 @@ def head_html(
 <meta name="robots" content="{esc(robots)}">
 <link rel="canonical" href="{esc(canon)}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/icons/icon-192.png">
+<link rel="manifest" href="/site.webmanifest">
 {extras}
 {social_meta(title, description, canon, og_type, social_image)}
 {pinterest}
@@ -2143,7 +2214,7 @@ def footer_html(base: str = "") -> str:
       </div>
     </div>
     <div class="footer-col"><p class="footer-col-title">Learn</p><a href="{site_href('learning.html')}">Learning Paths</a><a href="{site_href('guides.html')}">Guides</a><a href="{site_href('components.html')}">Components</a><a href="{site_href('projects.html')}">Projects</a><a href="{site_href('category/')}">Project Categories</a></div>
-    <div class="footer-col"><p class="footer-col-title">Resources</p><a href="{site_href('parents.html')}">For Parents</a><a href="{site_href('teachers.html')}">For Teachers</a><a href="{site_href('downloads.html')}">Learning Resources</a><a href="{site_href('tools.html')}">Tools</a><a href="{site_href('testing-methodology.html')}">Testing Methodology</a></div>
+    <div class="footer-col"><p class="footer-col-title">Resources</p><a href="{site_href('parents.html')}">For Parents</a><a href="{site_href('teachers.html')}">For Teachers</a><a href="{site_href('downloads.html')}">Learning Resources</a><a href="{site_href('tools.html')}">Tools</a><a href="{site_href('testing-methodology.html')}">Testing Methodology</a><a href="{site_href('news.html')}">News &amp; Updates</a></div>
     <div class="footer-col"><p class="footer-col-title">Company</p><a href="{site_href('about.html')}">About</a><a href="{site_href('author.html')}">Author</a><a href="{site_href('editorial-policy.html')}">Editorial Policy</a><a href="{site_href('contact.html')}">Contact</a><a href="{site_href('privacy.html')}">Privacy</a><a href="{site_href('terms.html')}">Terms</a><a href="{site_href('disclaimer.html')}">Disclaimer</a></div>
   </div>
   <div class="wrap footer-bottom"><button type="button" class="btn btn-secondary" data-cookie-settings>Analytics choices</button><button type="button" class="btn btn-secondary" data-ad-privacy hidden style="display:none">Privacy and cookie settings (ads)</button><p>© 2026 {SITE_NAME}. All rights reserved.</p></div>

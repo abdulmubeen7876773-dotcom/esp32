@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PUBLIC_DIRS = {"assets", "category", "components", "guides", "projects"}
 ROOT_EXTENSIONS = {".html", ".css", ".js", ".xml", ".svg", ".jpg", ".png", ".webp"}
-ROOT_FILES = {".nojekyll", "CNAME", "ads.txt", "robots.txt", "projects.json", "search-index.json", "favicon.ico"}
+ROOT_FILES = {".nojekyll", "CNAME", "ads.txt", "robots.txt", "projects.json", "search-index.json", "favicon.ico", "site.webmanifest"}
 PROTECTED = {"component images.zip", "esp32-component-master-catalog.backup.csv",
              "esp32-component-master-catalog.csv", "esp32-component-master-catalog.md"}
 
@@ -18,6 +18,8 @@ PROTECTED = {"component images.zip", "esp32-component-master-catalog.backup.csv"
 def public_file(relative: Path) -> bool:
     if relative.name in PROTECTED or "_archive" in relative.parts:
         return False
+    if relative.as_posix() == ".well-known/security.txt":
+        return True
     if len(relative.parts) == 1:
         return (relative.suffix in ROOT_EXTENSIONS or relative.name in ROOT_FILES
                 or relative.name.startswith("esp32engineindex") and relative.suffix == ".txt")
@@ -62,6 +64,9 @@ def package_site(output: Path) -> int:
     output.mkdir(parents=True, exist_ok=False)
     count = 0
     candidates = list(ROOT.iterdir())
+    well_known = ROOT / ".well-known"
+    if well_known.is_dir():
+        candidates.extend(well_known.iterdir())
     for directory in PUBLIC_DIRS:
         candidates.extend((ROOT / directory).rglob("*"))
     for source in sorted(set(candidates)):

@@ -667,7 +667,23 @@ def category_context_html(cat: str, projects: list[dict]) -> str:
 {watch_html}
       </div>
     </section>"""
-    return base_html + progression_html + choose_html + reality_html
+    # Structured enrichment from existing category data (counts, difficulty mix,
+    # first projects) so category pages are useful landing pages, not thin lists.
+    from collections import Counter
+    diff_counts = Counter(p.get("difficulty", "") for p in projects if p.get("difficulty"))
+    diff_text = ", ".join(f"{n} {d.lower()}" for d, n in sorted(diff_counts.items())) or "mixed difficulty"
+    starter = "".join(
+        f'<li><a href="../projects/{esc(p["slug"])}.html">{esc(p["title"])}</a></li>'
+        for p in projects[:3]
+    )
+    enrich_html = f"""<section class="category-context">
+      <h2>How to use this category</h2>
+      <p>This category currently lists {len(projects)} public ESP32 project tutorials ({esc(diff_text)}). Each project page states its difficulty, wiring, Arduino code, and safety limits up front, so you can check the parts list and pin choices before buying or wiring anything. Work through the builds in difficulty order: finish a beginner build and confirm the Serial Monitor output before adapting the circuit, and keep every first test on a low-voltage bench supply with a common ground.</p>
+      <p>New to ESP32? Read <a href="/guides/what-is-esp32.html">What Is ESP32?</a> and the <a href="/components/esp32-devkit.html">ESP32 DevKit pin reference</a> first, then return here and pick a starter build:</p>
+      <ul>{starter}</ul>
+      <p>When a build does not behave as documented, compare your wiring against the project page pin table, re-check power and ground, and only then change code — most ESP32 faults are wiring, power, or pin-choice issues rather than sketch bugs.</p>
+    </section>"""
+    return base_html + progression_html + choose_html + reality_html + enrich_html
 
 
 def category_intro(cat: str) -> str:

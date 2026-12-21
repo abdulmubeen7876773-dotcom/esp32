@@ -143,8 +143,7 @@ def write_sitemap_xml(project_files: list[Path]) -> int:
             continue
         seen.add(loc)
         lines.append(
-            f"<url><loc>{html.escape(loc)}</loc><lastmod>{lastmod_for(page)}</lastmod>"
-            f"<changefreq>{freq}</changefreq><priority>{priority}</priority></url>"
+            f"<url><loc>{html.escape(loc)}</loc><lastmod>{lastmod_for(page)}</lastmod></url>"
         )
     public_slugs = {p["slug"] for p in public_projects(PARENTS)}
     for path in project_files:
@@ -159,8 +158,7 @@ def write_sitemap_xml(project_files: list[Path]) -> int:
         seen.add(loc)
         rel_page = f"projects/{path.name}"
         lines.append(
-            f"<url><loc>{html.escape(loc)}</loc><lastmod>{lastmod_for(rel_page)}</lastmod>"
-            f"<changefreq>weekly</changefreq><priority>0.8</priority></url>"
+            f"<url><loc>{html.escape(loc)}</loc><lastmod>{lastmod_for(rel_page)}</lastmod></url>"
         )
     lines.append("</urlset>")
     SITEMAP_XML.write_text("\n".join(lines) + "\n", encoding="utf-8")

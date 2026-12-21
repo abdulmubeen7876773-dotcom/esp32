@@ -80,7 +80,7 @@ def search_page_html() -> str:
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
-{head_html("", title, desc, canonical_path="search.html", extra_schema=schema)}
+{head_html("", title, desc, canonical_path="search.html", extra_schema=schema, robots="noindex,follow")}
 </head>
 <body>
 <main>
