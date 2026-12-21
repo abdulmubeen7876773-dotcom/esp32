@@ -115,3 +115,15 @@ def guide_image_alt(guide: dict) -> str:
         return custom
     headline = guide.get("headline") or guide.get("title", "").split("|")[0].strip() or "ESP32 guide"
     return f"{headline} guide illustration"
+
+
+def guide_thumbnail(guide: dict) -> dict:
+    """Supplied card/video artwork; not a wiring diagram or hardware evidence."""
+    import json
+    from pathlib import Path
+
+    records = json.loads((Path(__file__).resolve().parent.parent / "content/guide-thumbnails.json").read_text(encoding="utf-8"))
+    thumbnail = records.get(guide.get("slug", ""), {})
+    if thumbnail and thumbnail["youtube_id"] != (guide.get("tutorial_video") or {}).get("youtube_id"):
+        raise ValueError(f"Thumbnail/video mapping mismatch: {guide.get('slug')}")
+    return thumbnail

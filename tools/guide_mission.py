@@ -3,7 +3,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 from site_layout import badge_class, esc, site_href
-from guide_images import guide_image_alt, guide_image_path, guide_image_srcset, guide_image_variant_path
+from guide_images import guide_thumbnail, guide_image_alt, guide_image_path, guide_image_srcset, guide_image_variant_path
 from parent_registry import PARENT_BY_SLUG
 from article_sections import prepare_article, jump_links, setup_section, examples_section, sources_section, comparison_section
 from project_text import card_description, project_slug_from_href, project_title
@@ -741,11 +741,33 @@ def tutorial_video_section(guide: dict) -> str:
     title = video.get("title") or f"{guide.get('headline', 'ESP32')} video tutorial"
     note = video.get("note", "")
     note_html = f'<p class="mission-section-lead">{esc(note)}</p>' if note else ""
+    thumbnail = guide_thumbnail(guide)
+    poster_attr = ""
+    permissions = "encrypted-media; picture-in-picture; fullscreen"
+    if thumbnail:
+        # Local srcdoc poster: contact YouTube only after play is activated.
+        poster_doc = (
+            '<!doctype html><html lang="en"><head><meta charset="utf-8"><style>'
+            'html,body{margin:0;height:100%;background:#102b24}'
+            'a{position:absolute;inset:0;display:grid;place-items:center;color:white}'
+            'img{position:absolute;width:100%;height:100%;object-fit:contain}'
+            'span{z-index:1;display:grid;place-items:center;width:64px;height:48px;'
+            'background:#102b24;border:2px solid white;border-radius:12px;font:28px Arial}'
+            'a:focus-visible{outline:4px solid #8dd6b3;outline-offset:-4px}'
+            '</style></head><body>'
+            f'<a href="https://www.youtube-nocookie.com/embed/{video_id}?autoplay=1" '
+            f'aria-label="Play {esc(title)}">'
+            f'<img src="{esc(thumbnail["image"])}" alt="Supplied video thumbnail artwork" '
+            f'width="{thumbnail["width"]}" height="{thumbnail["height"]}">'
+            '<span aria-hidden="true">&#9654;</span></a></body></html>'
+        )
+        poster_attr = f' srcdoc="{esc(poster_doc)}"'
+        permissions = "autoplay; " + permissions
     return f"""<section class="mission-section guide-tutorial-video" id="watch-tutorial" aria-labelledby="watch-tutorial-heading">
   <h2 id="watch-tutorial-heading">Watch the tutorial</h2>
   {note_html}
   <div class="guide-video-frame" style="position:relative;aspect-ratio:16 / 9;width:100%;overflow:hidden;border-radius:var(--radius-lg);background:var(--surface);outline:1px solid var(--border);outline-offset:-1px;">
-    <iframe src="https://www.youtube-nocookie.com/embed/{video_id}" title="{esc(title)}" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" width="560" height="315" style="position:absolute;inset:0;width:100%;height:100%;border:0;"></iframe>
+    <iframe{poster_attr} src="https://www.youtube-nocookie.com/embed/{video_id}" title="{esc(title)}" loading="lazy" allow="{permissions}" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" width="560" height="315" style="position:absolute;inset:0;width:100%;height:100%;border:0;"></iframe>
   </div>
   <p><a href="https://www.youtube.com/watch?v={video_id}" target="_blank" rel="noopener noreferrer" aria-label="Open on YouTube: {esc(title)} (opens in a new tab)">Open on YouTube</a></p>
 </section>"""
@@ -1073,6 +1095,13 @@ def mission_index_card(guide: dict) -> str:
     width = "640" if srcset else "1024"
     height = "360" if srcset else "576"
     alt = guide_image_alt(guide)
+    thumbnail = guide_thumbnail(guide)
+    if thumbnail:
+        image = thumbnail["image"]
+        width, height = thumbnail["width"], thumbnail["height"]
+        srcset_attr = ""
+        alt = f"{headline} — supplied thumbnail artwork"
+
     return f"""<a class="mission-index-card" href="{esc(href)}">
   <span class="card-media card-media--has-image"><img class="card-media-img" src="{esc(image)}"{srcset_attr} alt="{esc(alt)}" width="{width}" height="{height}" loading="lazy" decoding="async" style="object-fit:contain;"></span>
   <span class="mission-index-icon" aria-hidden="true">{esc(icon)}</span>
