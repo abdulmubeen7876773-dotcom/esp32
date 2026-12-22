@@ -8,7 +8,7 @@ import shutil
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PUBLIC_DIRS = {"assets", "category", "components", "guides", "projects"}
+PUBLIC_DIRS = {"assets", "category", "components", "guides", "projects", "tools"}
 ROOT_EXTENSIONS = {".html", ".css", ".js", ".xml", ".svg", ".jpg", ".png", ".webp"}
 ROOT_FILES = {".nojekyll", "CNAME", "ads.txt", "robots.txt", "projects.json", "search-index.json", "favicon.ico", "site.webmanifest"}
 PROTECTED = {"component images.zip", "esp32-component-master-catalog.backup.csv",
