@@ -631,7 +631,7 @@ SEO_TITLE_OVERRIDES = {'components/electrolytic-capacitors.html': 'Electrolytic 
     'guides/read-temperature-dht11.html': 'ESP32 DHT11 Temperature Tutorial',
     'guides/esp32-web-server.html': 'ESP32 Web Server: Access Point Guide',
     'components/2n2222-npn-transistor.html': '2N2222 Transistor: ESP32 LED Switch',
-    'guides/pull-up-vs-pull-down-resistors.html': 'ESP32 Pull-up vs Pull-down Resistors',
+    'guides/pull-up-vs-pull-down-resistors.html': 'ESP32 Pull-Up Resistor: Button Wiring Guide',
     'guides/multiple-buttons-state-detection.html': 'ESP32 Multiple Buttons Tutorial',
     'components/a4988-stepper-driver.html': 'A4988 Stepper Driver: Current Limit',
     'components/dupont-jumper-wires.html': 'Dupont Jumper Wires: Safe Checks',
@@ -647,7 +647,7 @@ SEO_TITLE_OVERRIDES = {'components/electrolytic-capacitors.html': 'Electrolytic 
     'components/passive-buzzer.html': 'Passive Buzzer: ESP32 Tone Guide',
     'components/sg90-micro-servo.html': 'SG90 Servo: ESP32 Pulse Control',
     'components/tsop38238-ir-receiver.html': 'TSOP38238 IR Receiver with ESP32',
-    'guides/analog-inputs.html': 'ESP32 Analog Input: GPIO34 Guide',
+    'guides/analog-inputs.html': 'ESP32 Analog Input (ADC): Pins & Code',
     'guides/esp32-state-machines.html': 'ESP32 State Machines Guide',
     'components/reed-switch.html': 'Reed Switch with ESP32: Debouncing',
     'components/tactile-push-button.html': 'Tactile Button with ESP32 Guide',
@@ -1081,7 +1081,7 @@ def home_learning_paths_section() -> str:
     return f"""<section class="section-premium wrap reveal" id="learning-paths">
   <div class="section-head">
     <div><p class="section-eyebrow">Choose your adventure</p><h2>Learning Paths</h2><p class="section-sub">Pick a path that matches your level. Every journey has fun missions and real builds.</p></div>
-    <a class="btn btn-secondary btn-sm" href="{site_href('learning.html')}">All paths</a>
+    <a class="btn btn-secondary btn-sm" href="{site_href('learning.html')}">Learn ESP32 roadmap</a>
   </div>
   <div class="learning-path-grid">{"".join(cards)}</div>
 </section>"""
@@ -2202,7 +2202,7 @@ def footer_html(base: str = "") -> str:
         <a href="{esc(YOUTUBE_URL)}" rel="noopener noreferrer" target="_blank" aria-label="YouTube">{ICON_YOUTUBE}</a>
       </div>
     </div>
-    <div class="footer-col"><p class="footer-col-title">Learn</p><a href="{site_href('academy.html')}">Academy</a><a href="{site_href('learning.html')}">Learning Paths</a><a href="{site_href('guides.html')}">Guides</a><a href="{site_href('components.html')}">Components</a><a href="{site_href('projects.html')}">Projects</a><a href="{site_href('category/')}">Project Categories</a></div>
+    <div class="footer-col"><p class="footer-col-title">Learn</p><a href="{site_href('academy.html')}">Academy</a><a href="{site_href('learning.html')}">Learn ESP32 Roadmap</a><a href="{site_href('guides.html')}">Guides</a><a href="{site_href('components.html')}">Components</a><a href="{site_href('projects.html')}">Projects</a><a href="{site_href('category/')}">Project Categories</a></div>
     <div class="footer-col"><p class="footer-col-title">Resources</p><a href="{site_href('parents.html')}">For Parents</a><a href="{site_href('teachers.html')}">For Teachers</a><a href="{site_href('downloads.html')}">Learning Resources</a><a href="{site_href('tools.html')}">Tools</a><a href="{site_href('testing-methodology.html')}">Testing Methodology</a><a href="{site_href('news.html')}">News &amp; Updates</a></div>
     <div class="footer-col"><p class="footer-col-title">Company</p><a href="{site_href('about.html')}">About</a><a href="{site_href('author.html')}">Author</a><a href="{site_href('editorial-policy.html')}">Editorial Policy</a><a href="{site_href('contact.html')}">Contact</a><a href="{site_href('privacy.html')}">Privacy</a><a href="{site_href('terms.html')}">Terms</a><a href="{site_href('disclaimer.html')}">Disclaimer</a></div>
   </div>
