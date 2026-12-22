@@ -595,6 +595,15 @@ def related_components_section(guide: dict) -> str:
 </section>"""
 
 
+def related_guides_section(guide: dict) -> str:
+    items = guide.get("related_guides", []) or []
+    if not items:
+        return ""
+    return f"""<section class="mission-section academy-unlocks" id="related-guides" aria-labelledby="related-guides-heading">
+  {section_heading("related-guides", "Tools", "Related Guides & Tools")}
+  {academy_link_list(items, "guides")}
+</section>"""
+
 def related_projects_section(guide: dict) -> str:
     """Default to catalog cards; explicit authored copy preserves page-reviewed labels."""
     academy = guide.get("academy") or {}
@@ -1002,6 +1011,7 @@ def render_mission_guide(guide: dict) -> str:
     faq_html = mission_faq_section(guide.get("faqs", []))
     related_components_html = related_components_section(guide)
     related_projects_html = related_projects_section(guide)
+    related_guides_html = related_guides_section(guide)
     previous_html = mission_nav_section("previous-mission", "Previous", "Previous Mission", academy.get("previous_mission"), "Start here.")
     next_item = academy.get("next_mission")
     if not next_item and m.get("next_missions"):
@@ -1036,6 +1046,7 @@ def render_mission_guide(guide: dict) -> str:
             "next-mission": next_html,
             "continue-learning": continue_html,
             "sources": sources_section(guide.get("sources", [])),
+            "related-guides": related_guides_html,
         }
         order = guide["section_order"]
         if len(order) != len(set(order)) or any(key not in sections for key in order):
@@ -1076,6 +1087,7 @@ def render_mission_guide(guide: dict) -> str:
 {faq_html}
 {related_components_html}
 {related_projects_html}
+{related_guides_html}
 {previous_html}
 {next_html}
 {continue_html}

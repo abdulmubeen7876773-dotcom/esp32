@@ -41,6 +41,9 @@ STATIC_PAGES = [
     ("teachers.html", "monthly", "0.7"),
     ("downloads.html", "monthly", "0.6"),
     ("tools.html", "monthly", "0.6"),
+    ("tools/esp32-pinout-tool.html", "monthly", "0.9"),
+    ("tools/esp32-adc-calculator.html", "monthly", "0.85"),
+    ("tools/led-resistor-calculator.html", "monthly", "0.85"),
     ("news.html", "weekly", "0.6"),
     ("about.html", "monthly", "0.5"),
     ("author.html", "monthly", "0.5"),
@@ -78,6 +81,8 @@ def source_for_page(page: str) -> Path:
         return ROOT / "content" / "components" / (Path(page).stem + ".yaml")
     if page.startswith("projects/") and page.endswith(".html"):
         return ROOT / "content" / "projects" / (Path(page).stem + ".yaml")
+    if page.startswith("tools/") and page.endswith(".html"):
+        return ROOT / "content" / "pages" / ("tools-" + Path(page).stem + ".yaml")
     if page.startswith("category/") and page.endswith(".html"):
         return ROOT / "content" / "categories.yaml"
     if page.endswith(".html"):

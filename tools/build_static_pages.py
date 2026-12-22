@@ -53,9 +53,9 @@ def page_schema(page: dict) -> str:
         schema += website_schema()
     if slug == "academy":
         courses = [
-            ("ESP32 Fundamentals", "Beginner", 10),
+            ("ESP32 Fundamentals", "Beginner", 11),
             ("Arduino Coding for ESP32", "Beginner", 11),
-            ("Sensors & Analog Inputs", "Intermediate", 12),
+            ("Sensors & Analog Inputs", "Intermediate", 10),
             ("Displays & Output Control", "Intermediate", 4),
             ("IoT & Wireless", "Intermediate", 6),
             ("Power, Sleep & Capstone", "Advanced", 4),
@@ -96,6 +96,21 @@ def page_schema(page: dict) -> str:
                         ("Where do I start if I am a complete beginner?", "Start with ESP32 Fundamentals, Lesson 1: What Is ESP32?, then follow the lessons in order."),
                     ]
                 ],
+            }
+        )
+    if slug.startswith("tools/"):
+        schema += json_ld_script(
+            {
+                "@context": "https://schema.org",
+                "@type": "WebApplication",
+                "name": title.split("|")[0].strip(),
+                "description": desc,
+                "url": f"{SITE_DOMAIN}/{slug}.html",
+                "applicationCategory": "UtilitiesApplication",
+                "operatingSystem": "Any (web browser)",
+                "isAccessibleForFree": True,
+                "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+                "publisher": {"@type": "Organization", "name": "ESP32 Engine", "url": SITE_DOMAIN + "/"},
             }
         )
     if slug == "author":
@@ -174,6 +189,7 @@ def main():
         raise SystemExit("No pages found in content/pages/. Add a YAML file under content/pages/.")
     for slug, data in pages.items():
         out = ROOT / f"{slug}.html"
+        out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(cms_page_html(data), encoding="utf-8")
         print(f"Wrote {slug}.html")
     (ROOT / "404.html").write_text(not_found_page(), encoding="utf-8")
