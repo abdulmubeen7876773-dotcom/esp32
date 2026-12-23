@@ -1,8 +1,43 @@
 # ESP32 Engine
 
-The world's friendliest ESP32 learning platform — static-first, no server required at runtime.
+**Learn ESP32 step by step — free guides, an Academy course, browser tools and video lessons.**
 
-**Live site:** [esp32engine.com](https://esp32engine.com)
+🌐 Website: [esp32engine.com](https://esp32engine.com) ·
+🎓 Academy: [esp32engine.com/academy.html](https://esp32engine.com/academy.html) ·
+📚 Guides: [esp32engine.com/guides.html](https://esp32engine.com/guides.html) ·
+🛠️ Tools: [esp32engine.com/tools.html](https://esp32engine.com/tools.html) ·
+▶️ YouTube: [@ESP32Engine](https://www.youtube.com/@ESP32Engine)
+
+ESP32 Engine is a beginner-friendly ESP32 learning platform: 46 Academy lessons,
+51 projects, written guides with wiring diagrams and code, and free interactive
+tools that run in your browser:
+
+- [Interactive ESP32 pinout tool](https://esp32engine.com/tools/esp32-pinout-tool.html) — click any pin of the 30-pin DevKit V1 to see its functions and warnings (strapping, input-only and flash pins clearly marked)
+- [ESP32 ADC calculator](https://esp32engine.com/tools/esp32-adc-calculator.html) — raw ADC value ↔ voltage, with attenuation and resolution settings
+- [LED resistor calculator](https://esp32engine.com/tools/led-resistor-calculator.html) — standard resistor value, actual current and wattage for your LED
+
+## Course 1 — ESP32 Fundamentals
+
+Start here if you are new to ESP32. Each lesson has a video, a written guide
+and a runnable sketch in [`examples/`](examples/):
+
+| Lesson | Video | Written guide | Sketch |
+|--------|-------|---------------|--------|
+| 01 — What Is ESP32? Board Tour & Getting Started | [YouTube](https://www.youtube.com/watch?v=mLC5LjDf450) | [Guide](https://esp32engine.com/guides/what-is-esp32.html) | [examples/lesson01-board-check](examples/lesson01-board-check/) |
+| 02 — ESP32 Pinout Explained | [YouTube](https://www.youtube.com/watch?v=pPxT7mZdNso) | [Guide](https://esp32engine.com/guides/esp32-pinout.html) | [examples/lesson02-safe-pins](examples/lesson02-safe-pins/) |
+| 03 — Add ESP32 to Arduino IDE | [YouTube](https://www.youtube.com/watch?v=-6t_R0Rqs2c) | [Guide](https://esp32engine.com/guides/installing-arduino-ide-esp32.html) | [examples/lesson03-setup-test](examples/lesson03-setup-test/) |
+| 04 — Blink an LED with ESP32 | [YouTube](https://www.youtube.com/watch?v=Wm_ITyeC5JU) | [Guide](https://esp32engine.com/guides/blink-led-esp32.html) | [examples/lesson04-blink-led](examples/lesson04-blink-led/) |
+
+## Hardware standard
+
+Every lesson uses the same board so beginners are never confused by pin
+differences: **ESP32-WROOM-32 on a 30-pin ESP32 DevKit V1** (15 pins per side,
+antenna at the top, USB at the bottom, 3.3 V logic). ESP32 GPIO pins are
+**not 5 V tolerant** — always check a pin in the
+[pinout tool](https://esp32engine.com/tools/esp32-pinout-tool.html) before wiring.
+
+This repository contains the full source of the website (static-first, no
+server required at runtime) plus the lesson example sketches.
 
 ---
 
