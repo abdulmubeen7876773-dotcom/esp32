@@ -173,6 +173,7 @@ def not_found_page() -> str:
 {header_html("home")}
 <section class="section-block wrap page-head static-page">
   <h1>Page not found</h1>
+  <img src="/assets/images/heroes/academy-hero.webp" alt="ESP32 Engine Academy workspace — start a lesson while we find your page" width="1024" height="572" loading="eager" decoding="async" style="width:100%;height:auto;display:block;border-radius:14px;object-fit:cover;margin:0 0 1.25rem;">
   <p>The page you requested does not exist or may have moved.</p>
   <p><a class="btn btn-primary" href="/">Back to Home</a> · <a class="btn btn-secondary" href="/projects.html">Browse Projects</a></p>
 </section>

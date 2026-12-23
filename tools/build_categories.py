@@ -6,6 +6,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from cms_loader import load_categories
 from parent_registry import PARENTS
 from project_icons import slug_cat
+from project_images import project_image_path
 from project_text import card_description, primary_difficulty, project_title, public_projects
 from site_layout import (
     SITE_DOMAIN,
@@ -707,6 +708,7 @@ def projects_for_category(cat: str) -> list[dict]:
                 "difficulty": primary_difficulty(p),
                 "slug": p["slug"],
                 "featured": False,
+                "featured_image": project_image_path(p["slug"]) or p.get("featured_image") or p.get("image") or "",
             }
         )
     return items
@@ -784,8 +786,16 @@ def render_category_index(by_cat: dict[str, list[dict]]) -> str:
         slug = slug_cat(cat)
         projects = projects_for_category(cat)
         desc = category_intro(cat)
+        cat_image = next((p["featured_image"] for p in projects if p.get("featured_image")), "")
+        cat_media = (
+            f'<div class="card-media-wrap"><div class="card-media card-media--has-image">'
+            f'<img class="card-media-img" src="{esc(cat_image)}" alt="{esc(short_category(cat))} ESP32 project illustration" width="1600" height="900" loading="lazy" decoding="async">'
+            f"</div></div>"
+            if cat_image
+            else ""
+        )
         cards.append(
-            f"""<a class="post-card modern-card" href="{site_href(f'category/{slug}.html')}">
+            f"""<a class="post-card modern-card" href="{site_href(f'category/{slug}.html')}">{cat_media}
   <div class="card-body">
     <div class="card-badges"><span class="badge badge-cat">{esc(short_category(cat))}</span><span class="badge badge-time">{len(projects)} projects</span></div>
     <h3>{esc(CATEGORY_TITLE_OVERRIDES.get(cat, category_section_title(cat)))}</h3>

@@ -198,6 +198,7 @@ def write_sitemap_html(project_files: list[Path]) -> None:
         for path in valid
     )
     body = f"""  <h1>Sitemap</h1>
+  <img src="/assets/images/heroes/home-hero.webp" alt="ESP32 Engine project workspace linking every guide, project and category" width="1024" height="572" loading="eager" decoding="async" style="width:100%;height:auto;display:block;border-radius:14px;object-fit:cover;margin:0 0 1.25rem;">
   <p>Browse every page on {SITE_DOMAIN.replace("https://", "")} — main pages, categories, and {len(valid)} ESP32 project tutorials.</p>
   <section class="sitemap-static"><h2>Main Pages</h2><ul>{static_links}</ul></section>
   <section class="sitemap-categories"><h2>Categories ({len({p["category"] for p in public_projects(PARENTS)})})</h2><ul>{cat_links}</ul></section>
