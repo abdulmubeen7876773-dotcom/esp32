@@ -555,7 +555,7 @@ def render_page(parent: dict, hardware: dict, related: list) -> str:
 {ADSENSE_SITE_VERIFICATION_HTML}
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#081D3A">
+<meta name="theme-color" content="#FCFBF7">
 <meta name="robots" content="index,follow,max-image-preview:large">
 {pinterest_verification_meta()}
 {gsc_verification_meta()}
