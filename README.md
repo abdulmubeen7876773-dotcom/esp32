@@ -27,6 +27,7 @@ and a runnable sketch in [`examples/`](examples/):
 | 02 — ESP32 Pinout Explained | [YouTube](https://www.youtube.com/watch?v=pPxT7mZdNso) | [Guide](https://esp32engine.com/guides/esp32-pinout.html) | [examples/lesson02-safe-pins](examples/lesson02-safe-pins/) |
 | 03 — Add ESP32 to Arduino IDE | [YouTube](https://www.youtube.com/watch?v=-6t_R0Rqs2c) | [Guide](https://esp32engine.com/guides/installing-arduino-ide-esp32.html) | [examples/lesson03-setup-test](examples/lesson03-setup-test/) |
 | 04 — Blink an LED with ESP32 | [YouTube](https://www.youtube.com/watch?v=Wm_ITyeC5JU) | [Guide](https://esp32engine.com/guides/blink-led-esp32.html) | [examples/lesson04-blink-led](examples/lesson04-blink-led/) |
+| 05 — Button Controls LED with ESP32 | [YouTube](https://www.youtube.com/watch?v=8qq8yby1Qpk) | [Guide](https://esp32engine.com/guides/button-led-control.html) | [examples/lesson05-button-led](examples/lesson05-button-led/) |
 
 ## Hardware standard
 
