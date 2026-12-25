@@ -13,6 +13,7 @@ not 5 V tolerant).
 | [lesson03-setup-test](lesson03-setup-test/) | 03 — Add ESP32 to Arduino IDE | [Written guide](https://esp32engine.com/guides/installing-arduino-ide-esp32.html) | [YouTube](https://www.youtube.com/watch?v=-6t_R0Rqs2c) |
 | [lesson04-blink-led](lesson04-blink-led/) | 04 — Blink an LED with ESP32 | [Written guide](https://esp32engine.com/guides/blink-led-esp32.html) | [YouTube](https://www.youtube.com/watch?v=Wm_ITyeC5JU) |
 | [lesson05-button-led](lesson05-button-led/) | 05 — Button Controls LED with ESP32 | [Written guide](https://esp32engine.com/guides/button-led-control.html) | [YouTube](https://www.youtube.com/watch?v=8qq8yby1Qpk) |
+| [lesson06-digital-inputs](lesson06-digital-inputs/) | 06 — Digital Inputs & Floating Pins | [Written guide](https://esp32engine.com/guides/digital-inputs-floating-pins.html) | [YouTube](https://www.youtube.com/watch?v=BgzWPt1XU7Y) |
 
 Free browser tools: [interactive pinout tool](https://esp32engine.com/tools/esp32-pinout-tool.html) ·
 [ADC calculator](https://esp32engine.com/tools/esp32-adc-calculator.html) ·

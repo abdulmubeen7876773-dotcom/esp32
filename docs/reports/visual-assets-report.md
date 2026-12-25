@@ -1,6 +1,6 @@
 # Visual Assets Report
 
-Generated: 2026-12-25T15:35:05Z
+Generated: 2026-12-25T16:50:14Z
 
 Manifest: [assets/visuals/manifest.json](../../assets/visuals/manifest.json)
 
@@ -8,18 +8,18 @@ Run `py tools/validate_visual_assets.py` to refresh this report.
 
 ## Summary
 
-- Total assets required: **665**
-- Completed: **390**
+- Total assets required: **667**
+- Completed: **392**
 - Missing: **0**
 - Placeholder: **275**
-- Completion: **58.6%**
+- Completion: **58.8%**
 
 ## By type
 
 | Type | Total | Complete | Missing | Placeholder |
 |------|-------|----------|---------|-------------|
 | component_illustration | 43 | 1 | 0 | 42 |
-| component_photo | 44 | 44 | 0 | 0 |
+| component_photo | 46 | 46 | 0 | 0 |
 | component_pinout | 43 | 2 | 0 | 41 |
 | component_wiring | 44 | 44 | 0 | 0 |
 | concept_illustration | 40 | 40 | 0 | 0 |
@@ -33,7 +33,10 @@ Run `py tools/validate_visual_assets.py` to refresh this report.
 
 ## Validation
 
-- No blocking errors.
+### Errors
+
+- Wrong format: /assets/visuals/components/photos/bme280.jfif (disk:/assets/visuals/components/photos/bme280.jfif)
+- Wrong format on disk: /assets/visuals/components/photos/bme280.jfif
 
 ### Warnings
 
