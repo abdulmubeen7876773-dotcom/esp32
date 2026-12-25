@@ -1121,7 +1121,7 @@ def mission_index_card(guide: dict) -> str:
     width = "640" if srcset else "1024"
     height = "360" if srcset else "576"
     alt = guide_image_alt(guide)
-    thumbnail = guide_thumbnail(guide) if section_id == "watch-tutorial" else {}
+    thumbnail = guide_thumbnail(guide)
     if thumbnail:
         image = thumbnail["image"]
         width, height = thumbnail["width"], thumbnail["height"]
