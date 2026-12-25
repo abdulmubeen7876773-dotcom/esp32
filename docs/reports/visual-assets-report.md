@@ -1,6 +1,6 @@
 # Visual Assets Report
 
-Generated: 2026-12-25T19:02:34Z
+Generated: 2026-12-25T19:11:46Z
 
 Manifest: [assets/visuals/manifest.json](../../assets/visuals/manifest.json)
 
@@ -8,25 +8,25 @@ Run `py tools/validate_visual_assets.py` to refresh this report.
 
 ## Summary
 
-- Total assets required: **691**
-- Completed: **416**
+- Total assets required: **903**
+- Completed: **628**
 - Missing: **0**
 - Placeholder: **275**
-- Completion: **60.2%**
+- Completion: **69.5%**
 
 ## By type
 
 | Type | Total | Complete | Missing | Placeholder |
 |------|-------|----------|---------|-------------|
 | component_illustration | 43 | 1 | 0 | 42 |
-| component_photo | 46 | 46 | 0 | 0 |
+| component_photo | 64 | 64 | 0 | 0 |
 | component_pinout | 43 | 2 | 0 | 41 |
 | component_wiring | 44 | 44 | 0 | 0 |
-| concept_illustration | 40 | 40 | 0 | 0 |
+| concept_illustration | 110 | 110 | 0 | 0 |
 | guide_output | 15 | 0 | 0 | 15 |
 | icon | 16 | 0 | 0 | 16 |
 | project_hero | 77 | 26 | 0 | 51 |
-| project_illustration | 248 | 197 | 0 | 51 |
+| project_illustration | 372 | 321 | 0 | 51 |
 | project_output | 51 | 0 | 0 | 51 |
 | project_wiring | 52 | 44 | 0 | 8 |
 | wiring_diagram | 16 | 16 | 0 | 0 |
@@ -40,7 +40,13 @@ Run `py tools/validate_visual_assets.py` to refresh this report.
 
 ### Warnings
 
+- Duplicate filename button-pressed-1024.webp across paths: disk:/assets/visuals/guides/photos/contributor-media-20261101/button-pressed-1024.webp, disk:/assets/visuals/home/retouched-20261210/button-pressed-1024.webp
+- Duplicate filename button-pressed-480.webp across paths: disk:/assets/visuals/guides/photos/contributor-media-20261101/button-pressed-480.webp, disk:/assets/visuals/home/retouched-20261210/button-pressed-480.webp
+- Duplicate filename button-pressed-768.webp across paths: disk:/assets/visuals/guides/photos/contributor-media-20261101/button-pressed-768.webp, disk:/assets/visuals/home/retouched-20261210/button-pressed-768.webp
 - Duplicate filename button-pressed.webp across paths: disk:/assets/visuals/guides/photos/contributor-media-20261101/button-pressed.webp, disk:/assets/visuals/home/retouched-20261210/button-pressed.webp
+- Duplicate filename button-released-1024.webp across paths: disk:/assets/visuals/guides/photos/contributor-media-20261101/button-released-1024.webp, disk:/assets/visuals/home/retouched-20261210/button-released-1024.webp
+- Duplicate filename button-released-480.webp across paths: disk:/assets/visuals/guides/photos/contributor-media-20261101/button-released-480.webp, disk:/assets/visuals/home/retouched-20261210/button-released-480.webp
+- Duplicate filename button-released-768.webp across paths: disk:/assets/visuals/guides/photos/contributor-media-20261101/button-released-768.webp, disk:/assets/visuals/home/retouched-20261210/button-released-768.webp
 - Duplicate filename button-released.webp across paths: disk:/assets/visuals/guides/photos/contributor-media-20261101/button-released.webp, disk:/assets/visuals/home/retouched-20261210/button-released.webp
 - Duplicate filename dht11-module.jpeg across paths: disk:/assets/visuals/guides/photos/contributor-media-20261101/dht11-module.jpeg, disk:/assets/visuals/guides/photos/contributor-media-20261103/dht11-module.jpeg
 - Duplicate filename dht11-module.webp across paths: disk:/assets/visuals/guides/photos/contributor-media-20261101/dht11-module.webp, disk:/assets/visuals/guides/photos/contributor-media-20261103/dht11-module.webp, disk:/assets/visuals/home/retouched-20261210/dht11-module.webp
@@ -49,9 +55,24 @@ Run `py tools/validate_visual_assets.py` to refresh this report.
 - Duplicate filename dht11-upload.png across paths: disk:/assets/visuals/guides/photos/contributor-media-20261101/dht11-upload.png, disk:/assets/visuals/guides/photos/contributor-media-20261103/dht11-upload.png
 - Duplicate filename dht11-wiring.jpeg across paths: disk:/assets/visuals/guides/photos/contributor-media-20261101/dht11-wiring.jpeg, disk:/assets/visuals/guides/photos/contributor-media-20261103/dht11-wiring.jpeg
 - Duplicate filename dht11-wiring.webp across paths: disk:/assets/visuals/guides/photos/contributor-media-20261101/dht11-wiring.webp, disk:/assets/visuals/guides/photos/contributor-media-20261103/dht11-wiring.webp
+- Duplicate filename oled-hello-maker-1024.webp across paths: disk:/assets/visuals/guides/photos/contributor-media-20261101/oled-hello-maker-1024.webp, disk:/assets/visuals/home/retouched-20261210/oled-hello-maker-1024.webp
+- Duplicate filename oled-hello-maker-480.webp across paths: disk:/assets/visuals/guides/photos/contributor-media-20261101/oled-hello-maker-480.webp, disk:/assets/visuals/home/retouched-20261210/oled-hello-maker-480.webp
+- Duplicate filename oled-hello-maker-768.webp across paths: disk:/assets/visuals/guides/photos/contributor-media-20261101/oled-hello-maker-768.webp, disk:/assets/visuals/home/retouched-20261210/oled-hello-maker-768.webp
 - Duplicate filename oled-hello-maker.webp across paths: disk:/assets/visuals/guides/photos/contributor-media-20261101/oled-hello-maker.webp, disk:/assets/visuals/home/retouched-20261210/oled-hello-maker.webp
+- Duplicate filename dht11-module-1024.webp across paths: disk:/assets/visuals/guides/photos/contributor-media-20261103/dht11-module-1024.webp, disk:/assets/visuals/home/retouched-20261210/dht11-module-1024.webp
+- Duplicate filename dht11-module-480.webp across paths: disk:/assets/visuals/guides/photos/contributor-media-20261103/dht11-module-480.webp, disk:/assets/visuals/home/retouched-20261210/dht11-module-480.webp
+- Duplicate filename dht11-module-768.webp across paths: disk:/assets/visuals/guides/photos/contributor-media-20261103/dht11-module-768.webp, disk:/assets/visuals/home/retouched-20261210/dht11-module-768.webp
+- Duplicate filename capstone-green-1024.webp across paths: disk:/assets/visuals/guides/photos/contributor-media-20261104/capstone-green-1024.webp, disk:/assets/visuals/home/retouched-20261210/capstone-green-1024.webp
+- Duplicate filename capstone-green-480.webp across paths: disk:/assets/visuals/guides/photos/contributor-media-20261104/capstone-green-480.webp, disk:/assets/visuals/home/retouched-20261210/capstone-green-480.webp
+- Duplicate filename capstone-green-768.webp across paths: disk:/assets/visuals/guides/photos/contributor-media-20261104/capstone-green-768.webp, disk:/assets/visuals/home/retouched-20261210/capstone-green-768.webp
 - Duplicate filename capstone-green.webp across paths: disk:/assets/visuals/guides/photos/contributor-media-20261104/capstone-green.webp, disk:/assets/visuals/home/retouched-20261210/capstone-green.webp
+- Duplicate filename capstone-red-1024.webp across paths: disk:/assets/visuals/guides/photos/contributor-media-20261104/capstone-red-1024.webp, disk:/assets/visuals/home/retouched-20261210/capstone-red-1024.webp
+- Duplicate filename capstone-red-480.webp across paths: disk:/assets/visuals/guides/photos/contributor-media-20261104/capstone-red-480.webp, disk:/assets/visuals/home/retouched-20261210/capstone-red-480.webp
+- Duplicate filename capstone-red-768.webp across paths: disk:/assets/visuals/guides/photos/contributor-media-20261104/capstone-red-768.webp, disk:/assets/visuals/home/retouched-20261210/capstone-red-768.webp
 - Duplicate filename capstone-red.webp across paths: disk:/assets/visuals/guides/photos/contributor-media-20261104/capstone-red.webp, disk:/assets/visuals/home/retouched-20261210/capstone-red.webp
+- Duplicate filename environment-display-1024.webp across paths: disk:/assets/visuals/guides/photos/contributor-media-20261104/environment-display-1024.webp, disk:/assets/visuals/home/retouched-20261210/environment-display-1024.webp
+- Duplicate filename environment-display-480.webp across paths: disk:/assets/visuals/guides/photos/contributor-media-20261104/environment-display-480.webp, disk:/assets/visuals/home/retouched-20261210/environment-display-480.webp
+- Duplicate filename environment-display-768.webp across paths: disk:/assets/visuals/guides/photos/contributor-media-20261104/environment-display-768.webp, disk:/assets/visuals/home/retouched-20261210/environment-display-768.webp
 - Duplicate filename environment-display.webp across paths: disk:/assets/visuals/guides/photos/contributor-media-20261104/environment-display.webp, disk:/assets/visuals/home/retouched-20261210/environment-display.webp
 
 ## Missing assets

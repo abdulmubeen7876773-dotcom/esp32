@@ -8,7 +8,7 @@ from parent_registry import PARENT_BY_SLUG
 from article_sections import prepare_article, jump_links, setup_section, examples_section, sources_section, comparison_section
 from project_text import card_description, project_slug_from_href, project_title
 from pull_resistor_demo import pull_resistor_demo
-from responsive_images import webp_preferred
+from responsive_images import responsive_attributes, webp_preferred
 
 _ROOT = Path(__file__).resolve().parent.parent
 
@@ -63,6 +63,13 @@ def illustration_block(
         rel = image.lstrip("/")
         if (_ROOT / rel).is_file():
             dimensions = ""
+            if Path(rel).suffix.lower() in (".webp", ".jpg", ".jpeg", ".png"):
+                try:
+                    from PIL import Image
+                    with Image.open(_ROOT / rel) as _im:
+                        dimensions = f' width="{_im.width}" height="{_im.height}"'
+                except Exception:
+                    pass
             if Path(rel).suffix.lower() == ".svg":
                 svg = ET.parse(_ROOT / rel).getroot()
                 view_box = svg.get("viewBox", "").split()
@@ -71,7 +78,7 @@ def illustration_block(
                     if width > 0 and height > 0:
                         dimensions = f' width="{width:g}" height="{height:g}"'
             return f"""<figure class="mission-illustration mission-illustration--image" aria-label="{esc(alt)}">
-  <img src="{esc(webp_preferred(image))}" alt="{esc(alt)}"{dimensions} loading="lazy" decoding="async">
+  <img src="{esc(webp_preferred(image))}"{responsive_attributes(image, "(max-width: 900px) 100vw, 76vw")} alt="{esc(alt)}"{dimensions} loading="lazy" decoding="async">
 </figure>"""
     return illustration_placeholder(alt, label, icon)
 

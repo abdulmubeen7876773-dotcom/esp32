@@ -50,12 +50,19 @@ def guide_hero_image_html(guide: dict) -> str:
     slug = guide["slug"]
     image = guide_image_path(slug)
     srcset = guide_image_srcset(slug, (640, 1024, 1200))
-    srcset_attr = f' srcset="{esc(srcset)}" sizes="(max-width: 900px) 100vw, 76vw"' if srcset else ""
-    loading_attr = ' loading="eager" fetchpriority="high"' if srcset else ""
+    srcset_attr = f' srcset="{esc(srcset)}" sizes="(max-width: 900px) 100vw, 76vw"' if srcset else responsive_attributes(image, "(max-width: 900px) 100vw, 76vw")
+    loading_attr = ' loading="eager" fetchpriority="high"' if srcset_attr else ""
     alt = guide_image_alt(guide)
+    hero_w, hero_h = 1200, 675
+    try:
+        from PIL import Image
+        with Image.open(Path(__file__).resolve().parent.parent / image.lstrip("/")) as _im:
+            hero_w, hero_h = _im.width, _im.height
+    except Exception:
+        pass
     return (
         f'<figure class="guide-hero-image" style="margin:1.5rem 0 0;">'
-        f'<img src="{esc(image)}"{srcset_attr} alt="{esc(alt)}" width="1200" height="675"{loading_attr} decoding="async" '
+        f'<img src="{esc(image)}"{srcset_attr} alt="{esc(alt)}" width="{hero_w}" height="{hero_h}"{loading_attr} decoding="async" '
         f'style="display:block;width:100%;height:auto;border-radius:var(--radius-lg);border:1px solid var(--border);box-shadow:var(--shadow-md);object-fit:contain;background:var(--surface);">'
         f"</figure>"
     )
@@ -445,7 +452,7 @@ def recorded_media_section(media: dict) -> str:
         card_class = "recorded-media-card recorded-media-card--overview" if overview else "recorded-media-card"
         figures.append(
             f'<figure class="{card_class}"><a class="recorded-media-image" href="{esc(image["src"])}">'
-            f'<img src="{esc(image["src"])}" alt="{esc(image["alt"])}" '
+            f'<img src="{esc(webp_preferred(image["src"]))}"{responsive_attributes(image["src"], "(max-width: 680px) 100vw, 50vw")} alt="{esc(image["alt"])}" '
             f'width="{int(image["width"])}" height="{int(image["height"])}" loading="lazy" decoding="async"></a>'
             f'<figcaption><span class="recorded-media-label">Image {index:02d}</span>'
             f'<p>{esc(image["caption"])}</p>'

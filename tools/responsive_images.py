@@ -8,9 +8,11 @@ def responsive_attributes(src, sizes):
     path = Path(src)
     variants = []
     for width in widths:
-        variant = str(path.with_name(path.stem + "-" + str(width) + path.suffix)).replace("\\", "/")
-        if (ROOT / variant.lstrip("/")).is_file():
-            variants.append(f"{variant} {width}w")
+        for suffix in dict.fromkeys((path.suffix, ".webp")):
+            variant = str(path.with_name(path.stem + "-" + str(width) + suffix)).replace("\\", "/")
+            if (ROOT / variant.lstrip("/")).is_file():
+                variants.append(f"{variant} {width}w")
+                break
     if not variants:
         return ""
     # Keep the original as the largest candidate only for known source dimensions.
@@ -21,7 +23,8 @@ def responsive_attributes(src, sizes):
             original_width = _im.width
     except Exception:
         pass
-    variants.append(f"{src} {original_width}w")
+    if original_width > max(int(v.rsplit(" ", 1)[1][:-1]) for v in variants):
+        variants.append(f"{webp_preferred(src)} {original_width}w")
     return f' srcset="{", ".join(variants)}" sizes="{sizes}"'
 
 

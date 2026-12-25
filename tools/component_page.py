@@ -3,6 +3,7 @@ import re
 from urllib.parse import quote
 
 from component_images import component_image_path
+from responsive_images import responsive_attributes, webp_preferred
 from article_sections import prepare_article, jump_links, setup_section, examples_section, sources_section
 from guide_mission import code_panel, illustration_placeholder
 from site_layout import badge_class, esc, site_href, UI_JS_SRC, SEARCH_JS_SRC
@@ -165,7 +166,7 @@ def local_visual_figure(image: str, alt: str, class_name: str = "component-visua
     dims = _image_dimensions(local_path)
     dim_attr = f' width="{dims[0]}" height="{dims[1]}"' if dims else ""
     return f"""<figure class="{esc(class_name)}">
-  <img src="{esc(image)}" alt="{esc(alt)}"{dim_attr} loading="lazy" decoding="async">
+  <img src="{esc(webp_preferred(image))}"{responsive_attributes(image, "(max-width: 900px) 100vw, 60vw")} alt="{esc(alt)}"{dim_attr} loading="lazy" decoding="async">
 </figure>"""
 
 
@@ -593,7 +594,7 @@ def derive_quick_facts(component: dict) -> list:
 def component_card_html(c: dict) -> str:
     img = component_image_path(c["slug"]) or c.get("image", "")
     alt = c.get("image_alt") or c["name"]
-    img_html = f'<img src="{esc(img)}" alt="{esc(alt)}" width="{int(c.get("image_width", 1376))}" height="{int(c.get("image_height", 768))}" loading="lazy" decoding="async">' if img else component_art_svg(c)
+    img_html = f'<img src="{esc(webp_preferred(img))}"{responsive_attributes(img, "(max-width: 680px) 100vw, 33vw")} alt="{esc(alt)}" width="{int(c.get("image_width", 1376))}" height="{int(c.get("image_height", 768))}" loading="lazy" decoding="async">' if img else component_art_svg(c)
     facts = derive_quick_facts(c)
     first_fact = facts[0].get("value", "") if facts and isinstance(facts[0], dict) else "ESP32 ready"
     summary = c.get("summary", "")
@@ -676,7 +677,7 @@ def component_hero_html(component: dict) -> str:
     img = component_image_path(component["slug"]) or component.get("image", "")
     icon = component.get("icon", "C")
     alt = component.get("image_alt") or name
-    media_img = f'<img src="{esc(img)}" alt="{esc(alt)}" loading="eager" width="{int(component.get("image_width", 320))}" height="{int(component.get("image_height", 240))}">' if img else f'<span class="component-hero-fallback" aria-hidden="true">{esc(icon)}</span>'
+    media_img = f'<img src="{esc(webp_preferred(img))}"{responsive_attributes(img, "(max-width: 900px) 100vw, 50vw")} alt="{esc(alt)}" loading="eager" fetchpriority="high" decoding="async" width="{int(component.get("image_width", 320))}" height="{int(component.get("image_height", 240))}">' if img else f'<span class="component-hero-fallback" aria-hidden="true">{esc(icon)}</span>'
     media = f'<div class="component-hero-photo">{media_img}</div><div class="component-hero-illustration" aria-hidden="true">{component_art_svg(component)}</div>'
     return f"""<div class="component-hero-band">
   <section class="wrap component-hero{" component-hero--concise" if component.get("concise_layout") else ""}">

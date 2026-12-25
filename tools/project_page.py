@@ -4,6 +4,7 @@ import re
 from guide_mission import code_panel, illustration_placeholder
 from parent_registry import PARENT_BY_SLUG
 from project_text import card_description, project_meta_description, project_slug_from_href, project_title
+from responsive_images import responsive_attributes, webp_preferred
 from site_layout import badge_class, esc, site_href, UI_JS_SRC, SEARCH_JS_SRC
 
 
@@ -656,7 +657,7 @@ def project_hero_html(p: dict, category: str) -> str:
         hero_alt = p.get("image_alt") or title
         hero_art = (
             f'\n    <div class="project-hero-art">'
-            f'<img src="{esc(hero_image)}" alt="{esc(hero_alt)}" width="1600" height="900" loading="eager" decoding="async"></div>'
+            f'<img src="{esc(webp_preferred(hero_image))}"{responsive_attributes(hero_image, "(max-width: 900px) 100vw, 60vw")} alt="{esc(hero_alt)}" width="1600" height="900" loading="eager" fetchpriority="high" decoding="async"></div>'
         )
     return f"""<div class="project-hero-band">
   <section class="wrap project-hero">
