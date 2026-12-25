@@ -1,0 +1,52 @@
+slug: tools/voltage-divider-calculator
+title: Voltage Divider Calculator for ESP32 ADC | ESP32 Engine
+nav: tools
+meta_description: 'Free voltage divider calculator: R1, R2 and Vin to Vout, current and resistor power, with a worked 5V sensor to 3.3V ESP32 ADC example.'
+body_html: |
+  <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/tools.html">Tools</a></li><li aria-current="page">Voltage Divider Calculator</li></ol></nav>
+  <section class="premium-page-hero">
+    <div class="premium-page-copy">
+      <p class="section-eyebrow">Free ESP32 Tool</p>
+      <h1>Voltage Divider Calculator</h1>
+      <p class="section-sub">Two resistors turn a higher voltage into a smaller, predictable one. Enter Vin, R1 and R2 to get Vout, the divider current and the power each resistor must handle — the safe way to feed a 5V sensor signal into a 3.3V ESP32 pin.</p>
+    </div>
+    <div class="premium-page-visual"><img src="/assets/images/generated/guides/analog-inputs-640.webp" srcset="/assets/images/generated/guides/analog-inputs-480.webp 480w, /assets/images/generated/guides/analog-inputs-640.webp 640w, /assets/images/generated/guides/analog-inputs-1024.webp 1024w" sizes="(max-width:640px) 100vw, 50vw" alt="ESP32 reading an analog voltage signal" width="640" height="360" loading="eager" decoding="async" style="width:100%;height:100%;min-height:300px;object-fit:cover;display:block;"></div>
+  </section>
+  <section class="tool-workbench">
+    <article class="tool-card tool-live">
+      <span class="premium-icon">Divider</span><h2>Calculate divider output</h2>
+      <p>Wiring: Vin → R1 → node (Vout, to ESP32 pin) → R2 → GND.</p>
+      <label>Input voltage Vin (V) <input data-div="vin" type="number" value="5" min="0" step="0.1"></label>
+      <label>R1 to Vin (Ω) <input data-div="r1" type="number" value="20000" min="1" step="100"></label>
+      <label>R2 to GND (Ω) <input data-div="r2" type="number" value="33000" min="1" step="100"></label>
+      <output data-div-output>Result appears here.</output>
+      <pre class="lm-code" data-div-code></pre>
+    </article>
+  </section>
+  <section>
+    <h2>Worked example: 5V sensor into an ESP32 ADC pin</h2>
+    <p>ESP32 GPIO pins are 3.3V logic and are <strong>not 5V tolerant</strong>. A sensor that outputs 0–5V must be scaled down before it touches the board. With R1 = 20 kΩ and R2 = 33 kΩ, a 5V signal becomes 5 × 33 ÷ (20 + 33) = <strong>3.11V</strong> at full scale — safely inside the ADC range with a little headroom for resistor tolerance and supply variation. The divider draws only about 0.094 mA, so it barely loads the sensor.</p>
+    <p>Choose total resistance with care. Very low values (under ~1 kΩ total) waste current and can pull a weak sensor output down. Very high values (over ~1 MΩ total) make the ADC reading noisy and slow to settle, because the ESP32 ADC input itself draws small charge pulses. For most sensor work, a total of 10 kΩ–100 kΩ is the sweet spot, and a small 100 nF capacitor from the Vout node to GND steadies the reading.</p>
+    <p>A divider only scales a signal — it cannot power a load, and it does not isolate anything. Both sides must share a common ground. For a digital 5V signal (like a UART TX line) a divider works too, but keep the resistors lower (for example 1 kΩ / 2 kΩ) so edges stay sharp at higher baud rates. Read the <a href="/guides/analog-inputs.html">ESP32 ADC range and calibration guide</a>, convert counts with the <a href="/tools/esp32-adc-calculator.html">ADC Calculator</a>, and pick a safe ADC1 pin with the <a href="/tools/esp32-pinout-tool.html">Pinout Tool</a> (ADC2 pins clash with Wi-Fi).</p>
+    <h2>Frequently asked questions</h2>
+    <details><summary>What is the voltage divider formula?</summary><p>Vout = Vin × R2 ÷ (R1 + R2), where R1 connects to the input and R2 connects to ground. The same current flows through both resistors: I = Vin ÷ (R1 + R2).</p></details>
+    <details><summary>Which resistors divide 5V down to about 3.3V?</summary><p>R1 = 10 kΩ and R2 = 20 kΩ give 3.33V — slightly above 3.3V with no margin. R1 = 20 kΩ and R2 = 33 kΩ give 3.11V, which is safer for an ESP32 ADC input. Always leave headroom for tolerance.</p></details>
+    <details><summary>Can a voltage divider power my ESP32 from 5V?</summary><p>No. A divider voltage collapses as soon as the load draws varying current. Power the board through its USB or 3V3/VIN regulator path, and use dividers only for signals and sensing.</p></details>
+    <p>More free tools: <a href="/tools/esp32-adc-calculator.html">ADC Calculator</a> · <a href="/tools/led-resistor-calculator.html">LED Resistor Calculator</a> · <a href="/tools/resistor-color-code-calculator.html">Resistor Color Code</a> · <a href="/tools.html">All ESP32 tools</a> · <a href="/academy.html">ESP32 Academy</a></p>
+  </section>
+  <script>
+  (function(){
+    function num(k){var el=document.querySelector('[data-div="'+k+'"]');var v=el?Number(el.value):NaN;return Number.isFinite(v)?v:NaN;}
+    function calc(){
+      var vin=num('vin'),r1=num('r1'),r2=num('r2');
+      var out=document.querySelector('[data-div-output]');var code=document.querySelector('[data-div-code]');
+      if(!(vin>=0&&r1>0&&r2>0)){out.textContent='Enter Vin and positive R1/R2 values.';code.textContent='';return;}
+      var vout=vin*r2/(r1+r2),i=vin/(r1+r2),p1=i*i*r1*1000,p2=i*i*r2*1000;
+      var warn=vout>3.3?' Warning: Vout is above 3.3V — not safe for an ESP32 pin. Increase R1 or decrease R2.':' Safe for a 3.3V ESP32 input.';
+      out.textContent='Vout: '+vout.toFixed(3)+' V | Ratio: '+(r2/(r1+r2)).toFixed(3)+' | Current: '+(i*1000).toFixed(3)+' mA | Power R1: '+p1.toFixed(2)+' mW, R2: '+p2.toFixed(2)+' mW.'+warn;
+      code.textContent='// Recover the real input voltage from the ADC reading\nconst float R1 = '+r1+';\nconst float R2 = '+r2+';\nfloat vout = analogReadMilliVolts(34) / 1000.0;\nfloat vin = vout * (R1 + R2) / R2;';
+    }
+    document.querySelectorAll('[data-div]').forEach(function(el){el.addEventListener('input',calc);});
+    calc();
+  })();
+  </script>

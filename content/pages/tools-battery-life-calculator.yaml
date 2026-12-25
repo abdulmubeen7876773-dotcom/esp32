@@ -1,0 +1,54 @@
+slug: tools/battery-life-calculator
+title: ESP32 Battery Life Calculator — Deep Sleep Runtime | ESP32 Engine
+nav: tools
+meta_description: 'Free ESP32 battery life calculator: capacity, active and deep-sleep current with duty cycle to runtime in hours and days, with deep-sleep examples.'
+body_html: |
+  <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/tools.html">Tools</a></li><li aria-current="page">Battery Life Calculator</li></ol></nav>
+  <section class="premium-page-hero">
+    <div class="premium-page-copy">
+      <p class="section-eyebrow">Free ESP32 Tool</p>
+      <h1>ESP32 Battery Life Calculator</h1>
+      <p class="section-sub">How long will your ESP32 project run on a battery? Enter capacity, active current, sleep current and how long each phase lasts — get average current and runtime in hours and days.</p>
+    </div>
+    <div class="premium-page-visual"><img src="/assets/images/heroes/tools-hero.webp" alt="ESP32 maker toolbox with breadboards, sensors and battery-powered components" width="1024" height="576" loading="eager" decoding="async" style="width:100%;height:100%;min-height:300px;object-fit:cover;display:block;"></div>
+  </section>
+  <section class="tool-workbench">
+    <article class="tool-card tool-live">
+      <span class="premium-icon">Battery</span><h2>Estimate runtime</h2>
+      <label>Battery capacity (mAh) <input data-bat="cap" type="number" value="2000" min="1" step="50"></label>
+      <label>Usable capacity (%) <input data-bat="usable" type="number" value="85" min="10" max="100" step="5"></label>
+      <label>Active current (mA) <input data-bat="ama" type="number" value="160" min="0" step="1"></label>
+      <label>Active time per cycle (seconds) <input data-bat="asec" type="number" value="5" min="0" step="0.5"></label>
+      <label>Sleep current (mA) <input data-bat="sma" type="number" value="0.05" min="0" step="0.01"></label>
+      <label>Sleep time per cycle (seconds) <input data-bat="ssec" type="number" value="3600" min="0" step="10"></label>
+      <output data-bat-output>Result appears here.</output>
+    </article>
+  </section>
+  <section>
+    <h2>Why duty cycle decides everything</h2>
+    <p>An ESP32 with Wi-Fi active draws roughly 120–240 mA, so a 2000 mAh cell running it continuously lasts only about half a day. The same board waking for 5 seconds every hour to take a reading and send it, then deep-sleeping, averages under 0.3 mA — the same battery can last months. Battery projects are won or lost on the sleep current and the wake duty cycle, not on battery size.</p>
+    <p><strong>Measure your real sleep current.</strong> The ESP32 chip itself deep-sleeps at around 10 µA, but a DevKit V1 board adds a voltage regulator, USB-serial chip and power LED that can raise board-level sleep to several milliamps. If your measured sleep current is 5 mA instead of 0.05 mA, runtime collapses from months to about two weeks — try both values above and see. For serious battery builds, power the board efficiently, remove or avoid the power LED load, and switch sensors off between readings.</p>
+    <p>The usable-capacity factor covers regulator losses, the battery's voltage cutoff, temperature and ageing; 80–90% is a realistic planning figure for lithium cells. Wi-Fi transmit bursts also demand short current peaks a weak battery cannot supply, which shows up as random brownout resets even when the average maths looks fine. Follow the <a href="/guides/esp32-deep-sleep.html">ESP32 deep sleep guide</a> for wake sources and timer setup, and plan safe pins with the <a href="/tools/esp32-pinout-tool.html">Pinout Tool</a>.</p>
+    <h2>Frequently asked questions</h2>
+    <details><summary>How is battery life calculated?</summary><p>Average current = (active mA × active seconds + sleep mA × sleep seconds) ÷ total cycle seconds. Runtime hours = usable capacity in mAh ÷ average current in mA.</p></details>
+    <details><summary>How long does an ESP32 last on a 2000 mAh battery?</summary><p>Always-on with Wi-Fi, roughly 8–14 hours. Waking briefly each hour with true low sleep current, several months. Your board's sleep current is the deciding number — measure it.</p></details>
+    <details><summary>Why does my battery die faster than the calculator says?</summary><p>Common causes: DevKit regulator and power LED drain, sensors left powered, Wi-Fi reconnect retries, cold weather, and an aged or overstated battery. Lower the usable percentage and enter measured currents for a realistic estimate.</p></details>
+    <p>More free tools: <a href="/tools/voltage-divider-calculator.html">Voltage Divider</a> · <a href="/tools/esp32-pwm-calculator.html">PWM Calculator</a> · <a href="/tools/esp32-adc-calculator.html">ADC Calculator</a> · <a href="/tools.html">All ESP32 tools</a> · <a href="/academy.html">ESP32 Academy</a></p>
+  </section>
+  <script>
+  (function(){
+    function num(k){var el=document.querySelector('[data-bat="'+k+'"]');var v=el?Number(el.value):NaN;return Number.isFinite(v)?v:NaN;}
+    function calc(){
+      var cap=num('cap'),usable=num('usable'),ama=num('ama'),asec=num('asec'),sma=num('sma'),ssec=num('ssec');
+      var out=document.querySelector('[data-bat-output]');
+      var cycle=asec+ssec;
+      if(!(cap>0&&usable>0&&usable<=100&&ama>=0&&sma>=0&&cycle>0)){out.textContent='Enter capacity, usable %, currents and cycle times.';return;}
+      var avg=(ama*asec+sma*ssec)/cycle;
+      if(!(avg>0)){out.textContent='Average current is zero — enter a current above 0.';return;}
+      var hours=cap*usable/100/avg,days=hours/24,cyclesPerDay=86400/cycle;
+      out.textContent='Average current: '+avg.toFixed(3)+' mA | Runtime: '+hours.toFixed(1)+' hours ('+days.toFixed(1)+' days) | Wake cycles per day: '+cyclesPerDay.toFixed(1)+'.';
+    }
+    document.querySelectorAll('[data-bat]').forEach(function(el){el.addEventListener('input',calc);});
+    calc();
+  })();
+  </script>
