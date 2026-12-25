@@ -1,0 +1,106 @@
+slug: tools/esp32-gpio-planner
+title: ESP32 GPIO Planner — Safe Pin Assignment Tool | ESP32 Engine
+nav: tools
+meta_description: 'Free ESP32 GPIO planner for the 30-pin DevKit V1: assign pins to LEDs, buttons, ADC, PWM, I2C, SPI and UART with conflict, strapping and input-only warnings.'
+body_html: |
+  <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/tools.html">Tools</a></li><li aria-current="page">ESP32 GPIO Planner</li></ol></nav>
+  <section class="premium-page-hero">
+    <div class="premium-page-copy">
+      <p class="section-eyebrow">Free ESP32 Tool</p>
+      <h1>ESP32 GPIO Planner</h1>
+      <p class="section-sub">Plan every pin before you wire. Add each LED, button, sensor and bus, pick a GPIO on the 30-pin ESP32-WROOM-32 DevKit V1, and get instant warnings for conflicts, strapping pins, input-only pins and ADC2/Wi-Fi clashes — then copy a wiring summary and Arduino pin defines.</p>
+    </div>
+    <div class="premium-page-visual"><img src="/assets/images/generated/guides/what-is-esp32-640.webp" srcset="/assets/images/generated/guides/what-is-esp32-480.webp 480w, /assets/images/generated/guides/what-is-esp32-640.webp 640w, /assets/images/generated/guides/what-is-esp32-1024.webp 1024w" sizes="(max-width:640px) 100vw, 50vw" alt="ESP32 DevKit V1 pinout for planning safe GPIO assignments" width="640" height="360" loading="eager" decoding="async" style="width:100%;height:100%;min-height:300px;object-fit:cover;display:block;"></div>
+  </section>
+  <section class="tool-workbench">
+    <article class="tool-card tool-live">
+      <span class="premium-icon">GPIO</span><h2>Assign your pins</h2>
+      <p>Start from a preset or add rows. Warnings update as you plan; nothing is sent anywhere.</p>
+      <p>
+        <button type="button" class="btn btn-secondary btn-sm" data-preset="starter">Preset: LED + button</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-preset="weather">Preset: BME280 + OLED (I2C)</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-preset="robot">Preset: motors + ultrasonic</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-add-row>Add signal</button>
+      </p>
+      <div data-plan-rows></div>
+      <output data-plan-output>Your plan check appears here.</output>
+      <h3>Wiring summary</h3>
+      <pre class="lm-code" data-plan-summary></pre>
+      <h3>Arduino pin defines</h3>
+      <pre class="lm-code" data-plan-code></pre>
+      <p><button type="button" class="btn btn-card" data-copy-plan>Copy summary + code</button> <span data-copy-status></span></p>
+    </article>
+  </section>
+  <section>
+    <h2>How to choose safe ESP32 pins</h2>
+    <p>On the 30-pin DevKit V1 the safest general-purpose pins are <strong>GPIO13, 14, 16, 17, 18, 19, 21, 22, 23, 25, 26, 27 and 32, 33</strong>. Keep <strong>GPIO21/22</strong> for I2C (SDA/SCL) and <strong>GPIO18/19/23</strong> for SPI (SCK/MISO/MOSI) with GPIO5 or another free pin as chip select, so library defaults and examples work without remapping. Analog sensors belong on <strong>ADC1 pins (GPIO32–39)</strong> because ADC2 pins stop working for analogRead while Wi-Fi is on.</p>
+    <p>Four pins are <strong>input-only with no internal pull resistors: GPIO34, 35, 36 and 39</strong>. They are excellent for potentiometers and analog sensors, but a button there needs an external 10 kΩ pull-up or pull-down, and they can never drive an LED, relay or PWM output. <strong>Strapping pins GPIO0, 2, 5, 12 and 15</strong> are read at reset: GPIO0 held low enters download mode, GPIO12 held high selects the wrong flash voltage and can stop the board booting, and GPIO2 is the built-in LED on most DevKit V1 boards. Use them only when you understand the boot state your circuit creates.</p>
+    <p>Never use <strong>GPIO6–GPIO11</strong>: they connect to the internal flash chip and will crash or corrupt the program. <strong>GPIO1 and GPIO3</strong> are the USB serial lines (UART0) — anything wired there fights the Serial Monitor and uploads. All GPIO logic is <strong>3.3V and not 5V tolerant</strong>; divide or level-shift 5V signals first with the <a href="/tools/voltage-divider-calculator.html">Voltage Divider Calculator</a>, check every pin on the <a href="/tools/esp32-pinout-tool.html">interactive Pinout Tool</a>, and learn the why in <a href="/academy/course-1/lesson-02.html">Academy Lesson 02: Pinout Explained</a> and <a href="/academy/course-1/lesson-06.html">Lesson 06: Digital Inputs &amp; Floating Pins</a>.</p>
+    <h2>Frequently asked questions</h2>
+    <details><summary>Which ESP32 pins are safe for a relay or LED output?</summary><p>GPIO13, 14, 16, 17, 25, 26, 27, 32 and 33 are safe outputs. Avoid strapping pins for relays that could pull the pin high or low at boot, and always drive a relay module or transistor — never a bare relay coil from a GPIO.</p></details>
+    <details><summary>Why does my analog reading fail when Wi-Fi connects?</summary><p>Your sensor is probably on an ADC2 pin (GPIO0, 2, 4, 12–15, 25–27). The Wi-Fi driver reserves ADC2, so analogRead returns errors or garbage. Move analog inputs to ADC1: GPIO32, 33, 34, 35, 36 or 39.</p></details>
+    <details><summary>Can I use GPIO34 for a button with INPUT_PULLUP?</summary><p>No. GPIO34, 35, 36 and 39 have no internal pull-up or pull-down resistors, so INPUT_PULLUP does nothing there and the pin floats. Add an external 10 kΩ resistor, or move the button to a pin like GPIO22 as in Academy Lesson 05.</p></details>
+    <p>More free tools: <a href="/tools/esp32-pinout-tool.html">Pinout Tool</a> · <a href="/tools/esp32-adc-calculator.html">ADC Calculator</a> · <a href="/tools/esp32-pwm-calculator.html">PWM Calculator</a> · <a href="/tools.html">All ESP32 tools</a> · <a href="/academy.html">ESP32 Academy</a></p>
+  </section>
+  <script>
+  (function(){
+    var PINS=[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,21,22,23,25,26,27,32,33,34,35,36,39];
+    var TYPES=['Digital output (LED/relay)','Digital input','Button (INPUT_PULLUP)','Analog input (ADC)','PWM output','I2C SDA','I2C SCL','SPI SCK','SPI MISO','SPI MOSI','SPI CS','UART TX','UART RX','Servo / buzzer'];
+    var INPUT_ONLY={34:1,35:1,36:1,39:1}, FLASH={6:1,7:1,8:1,9:1,10:1,11:1}, STRAP={0:1,2:1,5:1,12:1,15:1};
+    var ADC1={32:1,33:1,34:1,35:1,36:1,39:1}, ADC2={0:1,2:1,4:1,12:1,13:1,14:1,15:1,25:1,26:1,27:1};
+    var OUTPUT_TYPES={'Digital output (LED/relay)':1,'PWM output':1,'I2C SDA':1,'I2C SCL':1,'SPI SCK':1,'SPI MOSI':1,'SPI CS':1,'UART TX':1,'Servo / buzzer':1};
+    var rowsEl=document.querySelector('[data-plan-rows]');
+    function pinOptions(sel){return PINS.map(function(p){return '<option value="'+p+'"'+(p===sel?' selected':'')+'>GPIO'+p+'</option>';}).join('');}
+    function typeOptions(sel){return TYPES.map(function(t){return '<option'+(t===sel?' selected':'')+'>'+t+'</option>';}).join('');}
+    function addRow(name,type,pin){
+      var d=document.createElement('div');d.className='plan-row';
+      d.innerHTML='<label>Signal <input data-f="name" value="'+name+'"></label> <label>Type <select data-f="type">'+typeOptions(type)+'</select></label> <label>Pin <select data-f="pin">'+pinOptions(pin)+'</select></label> <button type="button" class="btn btn-secondary btn-sm" data-remove>Remove</button> <span data-row-warn></span>';
+      rowsEl.appendChild(d);
+      d.querySelectorAll('input,select').forEach(function(el){el.addEventListener('input',check);el.addEventListener('change',check);});
+      d.querySelector('[data-remove]').addEventListener('click',function(){d.remove();check();});
+    }
+    function collect(){return Array.prototype.map.call(rowsEl.querySelectorAll('.plan-row'),function(d){return{name:d.querySelector('[data-f=name]').value.trim()||'Signal',type:d.querySelector('[data-f=type]').value,pin:Number(d.querySelector('[data-f=pin]').value),el:d};});}
+    function warnings(r,all){
+      var w=[];
+      if(FLASH[r.pin])w.push('ERROR: GPIO'+r.pin+' is wired to internal flash — never use it.');
+      if(INPUT_ONLY[r.pin]&&OUTPUT_TYPES[r.type])w.push('ERROR: GPIO'+r.pin+' is input-only and cannot drive an output.');
+      if(INPUT_ONLY[r.pin]&&r.type==='Button (INPUT_PULLUP)')w.push('ERROR: GPIO'+r.pin+' has no internal pull resistor — add external 10k or move the button.');
+      if(r.type==='Analog input (ADC)'&&ADC2[r.pin])w.push('WARNING: GPIO'+r.pin+' is ADC2 — analogRead fails while Wi-Fi is on. Prefer ADC1 (32-39).');
+      if(r.type==='Analog input (ADC)'&&!ADC1[r.pin]&&!ADC2[r.pin])w.push('ERROR: GPIO'+r.pin+' has no ADC channel.');
+      if(STRAP[r.pin])w.push('CAUTION: GPIO'+r.pin+' is a strapping pin read at reset — check the boot state your circuit creates.');
+      if(r.pin===12)w.push('CAUTION: GPIO12 high at boot selects 1.8V flash and can stop booting.');
+      if(r.pin===0)w.push('CAUTION: GPIO0 low at reset enters download mode (it is the BOOT button).');
+      if(r.pin===2)w.push('NOTE: GPIO2 usually drives the built-in LED.');
+      if(r.pin===1||r.pin===3)w.push('WARNING: GPIO'+r.pin+' is USB UART0 — it fights Serial Monitor and uploads.');
+      var dup=all.filter(function(x){return x!==r&&x.pin===r.pin;});
+      var busShare=dup.length&&dup.every(function(x){return (r.type.indexOf('I2C')===0&&x.type===r.type)||(r.type.indexOf('SPI')===0&&x.type===r.type&&r.type!=='SPI CS');});
+      if(dup.length&&!busShare)w.push('ERROR: GPIO'+r.pin+' is also assigned to '+dup.map(function(x){return x.name;}).join(', ')+'.');
+      if(r.type==='I2C SDA'&&r.pin!==21)w.push('NOTE: default I2C SDA is GPIO21; remapping works with Wire.begin(sda,scl).');
+      if(r.type==='I2C SCL'&&r.pin!==22)w.push('NOTE: default I2C SCL is GPIO22; remapping works with Wire.begin(sda,scl).');
+      return w;
+    }
+    function constName(n){return n.toUpperCase().replace(/[^A-Z0-9]+/g,'_').replace(/^_+|_+$/g,'')||'SIGNAL';}
+    function check(){
+      var all=collect(),errors=0,cautions=0;
+      all.forEach(function(r){var w=warnings(r,all);r.w=w;errors+=w.filter(function(x){return x.indexOf('ERROR')===0;}).length;cautions+=w.length-w.filter(function(x){return x.indexOf('ERROR')===0;}).length;r.el.querySelector('[data-row-warn]').textContent=w.join(' ');});
+      var out=document.querySelector('[data-plan-output]');
+      out.textContent=all.length?('Plan check: '+all.length+' signals, '+errors+' error(s), '+cautions+' caution(s). '+(errors?'Fix the errors before wiring.':'No blocking errors — safe to wire with the cautions noted.')):'Add a signal to start planning.';
+      document.querySelector('[data-plan-summary]').textContent=all.map(function(r){return r.name+' ('+r.type+') -> GPIO'+r.pin+(r.w.length?'  ['+r.w.join(' ')+']':'');}).join('\n');
+      document.querySelector('[data-plan-code]').textContent='// ESP32 Engine GPIO plan — 30-pin DevKit V1, 3.3V logic\n'+all.map(function(r){return 'const int '+constName(r.name)+'_PIN = '+r.pin+';  // '+r.type;}).join('\n');
+    }
+    var PRESETS={
+      starter:[['Status LED','Digital output (LED/relay)',13],['Button','Button (INPUT_PULLUP)',22],['Potentiometer','Analog input (ADC)',34]],
+      weather:[['BME280 SDA','I2C SDA',21],['BME280 SCL','I2C SCL',22],['OLED SDA','I2C SDA',21],['OLED SCL','I2C SCL',22],['Rain sensor','Analog input (ADC)',35]],
+      robot:[['Motor A PWM','PWM output',25],['Motor B PWM','PWM output',26],['Ultrasonic TRIG','Digital output (LED/relay)',27],['Ultrasonic ECHO','Digital input',32],['Servo','Servo / buzzer',13]]
+    };
+    document.querySelectorAll('[data-preset]').forEach(function(b){b.addEventListener('click',function(){rowsEl.innerHTML='';PRESETS[b.getAttribute('data-preset')].forEach(function(r){addRow(r[0],r[1],r[2]);});check();});});
+    document.querySelector('[data-add-row]').addEventListener('click',function(){addRow('New signal','Digital output (LED/relay)',13);check();});
+    document.querySelector('[data-copy-plan]').addEventListener('click',function(){
+      var text=document.querySelector('[data-plan-summary]').textContent+'\n\n'+document.querySelector('[data-plan-code]').textContent;
+      var status=document.querySelector('[data-copy-status]');
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){status.textContent='Copied.';},function(){status.textContent='Copy failed — select the text manually.';});}
+      else{status.textContent='Clipboard unavailable — select the text manually.';}
+    });
+    PRESETS.starter.forEach(function(r){addRow(r[0],r[1],r[2]);});check();
+  })();
+  </script>

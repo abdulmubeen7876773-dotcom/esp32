@@ -37,7 +37,37 @@ def compact_css(source):
         else:
             output.append(char)
             i += 1
-    return "".join(output).strip() + "\n"
+    return tighten("".join(output)).strip() + "\n"
+
+
+def tighten(css):
+    # Remove safe whitespace outside strings: after { ; , : and before } ; , {
+    out = []
+    i = 0
+    while i < len(css):
+        char = css[i]
+        if char in ("'", '"'):
+            j = i + 1
+            while j < len(css):
+                if css[j] == "\\":
+                    j += 2
+                elif css[j] == char:
+                    j += 1
+                    break
+                else:
+                    j += 1
+            out.append(css[i:j]); i = j; continue
+        if char == " ":
+            prev = out[-1][-1] if out and out[-1] else ""
+            nxt = css[i + 1] if i + 1 < len(css) else ""
+            if prev in "{;,:(" or nxt in "};,{":
+                i += 1; continue
+            if prev == ";" and nxt == "}":
+                i += 1; continue
+        if char == ";" and i + 1 < len(css) and css[i + 1] == "}":
+            i += 1; continue
+        out.append(char); i += 1
+    return "".join(out)
 
 
 def build():

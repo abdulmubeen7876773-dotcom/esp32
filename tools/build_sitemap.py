@@ -48,6 +48,7 @@ STATIC_PAGES = [
     ("tools/voltage-divider-calculator.html", "monthly", "0.85"),
     ("tools/battery-life-calculator.html", "monthly", "0.85"),
     ("tools/resistor-color-code-calculator.html", "monthly", "0.85"),
+    ("tools/esp32-gpio-planner.html", "monthly", "0.9"),
     ("academy/course-1/lesson-01.html", "monthly", "0.85"),
     ("academy/course-1/lesson-02.html", "monthly", "0.85"),
     ("academy/course-1/lesson-03.html", "monthly", "0.85"),

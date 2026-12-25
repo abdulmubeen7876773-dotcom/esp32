@@ -15,6 +15,12 @@ def responsive_attributes(src, sizes):
         return ""
     # Keep the original as the largest candidate only for known source dimensions.
     original_width = 1672 if path.name == "esp32-workbench.webp" else (1024 if path.name == "guides-hero.webp" else 1408)
+    try:
+        from PIL import Image
+        with Image.open(ROOT / src.lstrip("/")) as _im:
+            original_width = _im.width
+    except Exception:
+        pass
     variants.append(f"{src} {original_width}w")
     return f' srcset="{", ".join(variants)}" sizes="{sizes}"'
 
