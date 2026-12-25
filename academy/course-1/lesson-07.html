@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>(function(){
+  function cleanPath(path){
+    path = (path || "/").replace(/\/+/g, "/");
+    path = path.replace(/^\/esp32(?=\/|$)/i, "");
+    if (!path || path === "/index.html") return "/";
+    if (/\/index\.html$/i.test(path)) return path.replace(/index\.html$/i, "");
+    if (/^\/(projects|guides|components|learning|academy|parents|teachers|downloads|tools|news|search|about|contact|privacy|terms|disclaimer|sitemap)\/$/i.test(path)) {
+      return path.replace(/\/$/, ".html");
+    }
+    return path;
+  }
+  var normalized = cleanPath(location.pathname);
+  if (normalized !== location.pathname) {
+    location.replace(normalized + (location.search || "") + (location.hash || ""));
+  }
+})();</script>
+<script>window.SITE_GA4 = "G-WLHZKSEFP3";</script>
+<script>
+(function(){
+  if (!/^(www\.)?esp32engine\.com$/.test(location.hostname)) return;
+  window.googlefc = window.googlefc || {};
+  window.googlefc.callbackQueue = window.googlefc.callbackQueue || [];
+  if (document.getElementById("adsbygoogle-js")) return;
+  var script = document.createElement("script");
+  script.id = "adsbygoogle-js";
+  script.async = true;
+  script.crossOrigin = "anonymous";
+  script.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1799305676376920";
+  document.head.appendChild(script);
+})();
+</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 07: Pull-Up vs Pull-Down Resistors | ESP32 Engine Academy</title>
+<meta name="description" content="ESP32 Engine Academy Lesson 07: pull-up vs pull-down resistors wired both ways on GPIO22, the logic table, 10k ohm maths (0.33mA), internal vs external pulls and the dangerous short.">
+<meta name="theme-color" content="#FCFBF7">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://esp32engine.com/academy/course-1/lesson-07.html">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/icons/icon-192.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="alternate" type="application/rss+xml" title="ESP32 Engine" href="/feed.xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ESP32 Engine">
+<meta property="og:title" content="Lesson 07: Pull-Up vs Pull-Down Resistors | ESP32 Engine Academy">
+<meta property="og:description" content="ESP32 Engine Academy Lesson 07: pull-up vs pull-down resistors wired both ways on GPIO22, the logic table, 10k ohm maths (0.33mA), internal vs external pulls and the dangerous short.">
+<meta property="og:url" content="https://esp32engine.com/academy/course-1/lesson-07.html">
+<meta property="og:image" content="https://esp32engine.com/assets/images/og/esp32-engine-home.webp">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ESP32 Engine — ESP32 projects and tutorials">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Lesson 07: Pull-Up vs Pull-Down Resistors | ESP32 Engine Academy">
+<meta name="twitter:description" content="ESP32 Engine Academy Lesson 07: pull-up vs pull-down resistors wired both ways on GPIO22, the logic table, 10k ohm maths (0.33mA), internal vs external pulls and the dangerous short.">
+<meta name="twitter:image" content="https://esp32engine.com/assets/images/og/esp32-engine-home.webp">
+<meta name="p:domain_verify" content="f71bc8cce0ff2c76eeea8b5cf86dc70b">
+<meta name="google-site-verification" content="Els4sebtkOekRXaW0BMxMlzn9iBdaqDHmuUCmMvfkCI">
+<script>(function(){try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light"){document.documentElement.setAttribute("data-theme",t);return;}if(window.matchMedia("(prefers-color-scheme: dark)").matches){document.documentElement.setAttribute("data-theme","dark");return;}document.documentElement.setAttribute("data-theme","light");}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
+<script>document.documentElement.classList.add("js")</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400&display=optional" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400&display=optional"></noscript>
+<link rel="preload" href="/assets/style.compact.css?v=86514990e7fc" as="style">
+<link rel="stylesheet" href="/assets/style.compact.css?v=86514990e7fc">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"ESP32 Engine","url":"https://esp32engine.com/","logo":"https://esp32engine.com/assets/images/og/esp32-engine-home.webp","sameAs":["https://github.com/abdulmubeen7876773-dotcom/esp32","https://www.youtube.com/@ESP32Engine","https://www.youtube.com/@ESP32EngineUrdu","https://www.youtube.com/@ESP32-ENGINE"],"contactPoint":{"@type":"ContactPoint","contactType":"customer support","url":"https://github.com/abdulmubeen7876773-dotcom/esp32/issues"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Lesson 07: Pull-Up vs Pull-Down Resistors | ESP32 Engine Academy","description":"ESP32 Engine Academy Lesson 07: pull-up vs pull-down resistors wired both ways on GPIO22, the logic table, 10k ohm maths (0.33mA), internal vs external pulls and the dangerous short.","url":"https://esp32engine.com/academy/course-1/lesson-07.html","isPartOf":{"@type":"WebSite","name":"ESP32 Engine","url":"https://esp32engine.com/"},"publisher":{"@type":"Organization","name":"ESP32 Engine","url":"https://esp32engine.com/"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://esp32engine.com/"},{"@type":"ListItem","position":2,"name":"Lesson 07: Pull-Up vs Pull-Down Resistors","item":"https://esp32engine.com/academy/course-1/lesson-07.html"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Lesson 07: Pull-Up vs Pull-Down Resistors","description":"ESP32 Engine Academy Lesson 07: pull-up vs pull-down resistors wired both ways on GPIO22, the logic table, 10k ohm maths (0.33mA), internal vs external pulls and the dangerous short.","url":"https://esp32engine.com/academy/course-1/lesson-07.html","learningResourceType":"Video lesson","educationalLevel":"Beginner","inLanguage":"en","isAccessibleForFree":true,"provider":{"@type":"Organization","name":"ESP32 Engine","url":"https://esp32engine.com/"},"isPartOf":{"@type":"Course","name":"Course 1 — ESP32 Fundamentals","url":"https://esp32engine.com/academy.html"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoObject","name":"Lesson 07: Pull-Up vs Pull-Down Resistors","description":"ESP32 Engine Academy Lesson 07: pull-up vs pull-down resistors wired both ways on GPIO22, the logic table, 10k ohm maths (0.33mA), internal vs external pulls and the dangerous short.","thumbnailUrl":"https://i.ytimg.com/vi/gR8h6l4hJoI/hqdefault.jpg","uploadDate":"2026-12-25","embedUrl":"https://www.youtube-nocookie.com/embed/gR8h6l4hJoI","contentUrl":"https://www.youtube.com/watch?v=gR8h6l4hJoI","publisher":{"@type":"Organization","name":"ESP32 Engine","url":"https://esp32engine.com/"}}</script>
+</head>
+<body class="academy-page">
+<main>
+<div class="site-nav-sticky">
+<header class="site-header"><div class="wrap header-inner">
+  <a class="site-logo" href="/"><img class="site-logo-img" src="/assets/visuals/brand/esp32engine-logo-header.webp" alt="ESP32 Engine" width="132" height="56" decoding="async" fetchpriority="low"></a>
+  <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+  <nav class="top-nav" aria-label="Main">
+    <a href="/">Home</a><a href="/guides.html">Guides</a><a href="/projects.html">Projects</a><a href="/components.html">Components</a><a href="/learning.html">Learning</a><a href="/academy.html" class="active">Academy</a>
+  </nav>
+  <form class="header-search" action="/search.html" method="get" role="search">
+    <label class="visually-hidden" for="header-search-input">Search projects, guides, components</label>
+    <input id="header-search-input" name="q" type="search" placeholder="Search projects, guides, components..." autocomplete="off" aria-label="Search projects, guides and components">
+    <button type="submit" aria-label="Search"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3-3" stroke-linecap="round"/></svg></button>
+  </form>
+  <div class="header-actions">
+    <button type="button" class="icon-btn theme-toggle" id="theme-toggle" aria-label="Switch to dark mode"><span class="theme-icon theme-icon-moon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="theme-icon theme-icon-sun" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" stroke-linecap="round"/></svg></span></button>
+    <button type="button" class="icon-btn" id="search-open" aria-label="Search"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3-3" stroke-linecap="round"/></svg></button>
+    <a class="icon-btn" href="https://github.com/abdulmubeen7876773-dotcom/esp32" rel="noopener noreferrer" target="_blank" aria-label="GitHub"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg></a>
+    <a class="icon-btn" href="https://www.youtube.com/@ESP32Engine" rel="noopener noreferrer" target="_blank" aria-label="YouTube — Academy English (@ESP32Engine)"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
+  </div>
+</div></header>
+<div class="nav-spotlight" aria-label="New and popular content">
+  <div class="wrap nav-spotlight-scroll">
+    <div class="nav-spotlight-inner">
+    <span class="nav-spotlight-label">Explore</span>
+    <a class="nav-spotlight-link" href="/components/bme280.html">BME280 Sensor</a><a class="nav-spotlight-link" href="/projects/esp32-line-following-robot.html">Line Following Robot</a><a class="nav-spotlight-link nav-spotlight-badge" href="/projects.html">51 Projects</a>
+    </div>
+  </div>
+</div>
+</div>
+<div class="search-overlay" id="search-overlay" hidden inert>
+  <div class="search-overlay-backdrop" data-close-search></div>
+  <div class="search-overlay-panel" role="dialog" aria-label="Search everything">
+    <form class="search-overlay-form" id="global-search-form" action="/search.html" method="get">
+      <label class="visually-hidden" for="global-search">Search</label>
+      <input id="global-search" name="q" type="search" placeholder="Search components, projects, guides…" autocomplete="off" aria-label="Search components, projects and guides">
+      <button type="submit" class="btn btn-primary">Search</button>
+      <button type="button" class="search-close" data-close-search aria-label="Close search">×</button>
+    </form>
+    <div class="search-results" id="search-results-live" hidden></div>
+  </div>
+</div>
+<section class="section-block wrap page-head static-page">
+  <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/academy.html">Academy</a></li><li aria-current="page">Course 1 Lesson 07</li></ol></nav>
+  <section class="premium-page-hero"><div class="premium-page-copy"><p class="section-eyebrow">ESP32 Engine Academy · Course 1 · Lesson 07</p><h1>ESP32 Pull-Up vs Pull-Down Resistors — Why Pressed Reads LOW</h1><p class="section-sub">Now we build with real resistors what INPUT_PULLUP did internally. Wiring the same GPIO22 button as pull-up and then pull-down makes the logic table physical: the resistor sets the resting state, the button overrides it, and the name tells you the rest state.</p><p><label><input type="checkbox" data-lesson-done="7"> Mark lesson done</label> · <a href="/academy.html#lesson-7">Course 1 hub & progress</a></p></div>
+  <div class="premium-page-visual"><img src="/assets/images/generated/guides/pull-up-vs-pull-down-resistors-640.webp" srcset="/assets/images/generated/guides/pull-up-vs-pull-down-resistors-480.webp 480w, /assets/images/generated/guides/pull-up-vs-pull-down-resistors-640.webp 640w, /assets/images/generated/guides/pull-up-vs-pull-down-resistors-1024.webp 1024w" sizes="(max-width:640px) 100vw, 50vw" alt="Pull-Up vs Pull-Down Resistors — ESP32 Engine Academy Lesson 07" width="640" height="360" loading="eager" decoding="async" style="width:100%;height:100%;min-height:300px;object-fit:cover;display:block;"></div></section>
+  <section><h2>Watch the lesson (12:44)</h2><div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:14px;"><iframe src="https://www.youtube-nocookie.com/embed/gR8h6l4hJoI" title="ESP32 Pull-Up vs Pull-Down Resistors — Why Pressed Reads LOW" loading="lazy" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0;"></iframe></div>
+  <h2>What you will learn</h2><ul><li>Wire pull-up (10kΩ to 3.3V, button to GND) and pull-down (10kΩ to GND, button to 3.3V)</li><li>Use the logic table: pull-up rests HIGH/presses LOW; pull-down rests LOW/presses HIGH</li><li>Calculate pressed current: 3.3V ÷ 10kΩ = 0.33mA, and choose values in the 4.7–10kΩ range</li><li>Decide internal vs external pulls and avoid the direct 3.3V-to-GND short</li></ul>
+  <h2>Hardware for this lesson</h2><ul><li>ESP32-WROOM-32 DevKit V1 (30-pin)</li><li>Push button on GPIO22</li><li>10kΩ resistor</li><li>Breadboard and jumper wires</li></ul><p>Every Academy lesson uses the ESP32-WROOM-32 on a 30-pin DevKit V1 (antenna top, USB bottom) at 3.3V logic. Unplug USB before wiring and never connect 5V to a GPIO pin.</p>
+  <h2>Chapters</h2><ol><li><a href="https://www.youtube.com/watch?v=gR8h6l4hJoI&t=0s" target="_blank" rel="noopener noreferrer">00:00 Why Pressed Reads LOW — The Hook</a></li><li><a href="https://www.youtube.com/watch?v=gR8h6l4hJoI&t=44s" target="_blank" rel="noopener noreferrer">00:44 What You Need</a></li><li><a href="https://www.youtube.com/watch?v=gR8h6l4hJoI&t=66s" target="_blank" rel="noopener noreferrer">01:06 Why a Resistor at All?</a></li><li><a href="https://www.youtube.com/watch?v=gR8h6l4hJoI&t=89s" target="_blank" rel="noopener noreferrer">01:29 Two Directions: Name = Resting State</a></li><li><a href="https://www.youtube.com/watch?v=gR8h6l4hJoI&t=112s" target="_blank" rel="noopener noreferrer">01:52 Pull-Up Circuit Wiring</a></li><li><a href="https://www.youtube.com/watch?v=gR8h6l4hJoI&t=141s" target="_blank" rel="noopener noreferrer">02:21 Pull-Up Current Flow</a></li><li><a href="https://www.youtube.com/watch?v=gR8h6l4hJoI&t=167s" target="_blank" rel="noopener noreferrer">02:47 Active-Low Logic Explained</a></li><li><a href="https://www.youtube.com/watch?v=gR8h6l4hJoI&t=190s" target="_blank" rel="noopener noreferrer">03:10 Pull-Down Circuit Wiring</a></li><li><a href="https://www.youtube.com/watch?v=gR8h6l4hJoI&t=218s" target="_blank" rel="noopener noreferrer">03:38 Pull-Down Current Flow</a></li><li><a href="https://www.youtube.com/watch?v=gR8h6l4hJoI&t=245s" target="_blank" rel="noopener noreferrer">04:05 The Logic Table</a></li><li><a href="https://www.youtube.com/watch?v=gR8h6l4hJoI&t=270s" target="_blank" rel="noopener noreferrer">04:30 Which One Should You Choose?</a></li><li><a href="https://www.youtube.com/watch?v=gR8h6l4hJoI&t=297s" target="_blank" rel="noopener noreferrer">04:57 Why 10 kΩ? The Maths (0.33 mA)</a></li><li><a href="https://www.youtube.com/watch?v=gR8h6l4hJoI&t=326s" target="_blank" rel="noopener noreferrer">05:26 Safe Range 4.7 kΩ–10 kΩ</a></li><li><a href="https://www.youtube.com/watch?v=gR8h6l4hJoI&t=351s" target="_blank" rel="noopener noreferrer">05:51 Internal Pulls Inside the Chip</a></li><li><a href="https://www.youtube.com/watch?v=gR8h6l4hJoI&t=377s" target="_blank" rel="noopener noreferrer">06:17 When External Resistors Win</a></li><li><a href="https://www.youtube.com/watch?v=gR8h6l4hJoI&t=406s" target="_blank" rel="noopener noreferrer">06:46 GPIO34–39: External Required</a></li><li><a href="https://www.youtube.com/watch?v=gR8h6l4hJoI&t=436s" target="_blank" rel="noopener noreferrer">07:16 Sensor Modules With Built-In Pulls</a></li><li><a href="https://www.youtube.com/watch?v=gR8h6l4hJoI&t=461s" target="_blank" rel="noopener noreferrer">07:41 Build Both on GPIO22</a></li><li><a href="https://www.youtube.com/watch?v=gR8h6l4hJoI&t=487s" target="_blank" rel="noopener noreferrer">08:07 The Complete Sketch</a></li><li><a href="https://www.youtube.com/watch?v=gR8h6l4hJoI&t=533s" target="_blank" rel="noopener noreferrer">08:53 setup() — Plain INPUT on Purpose</a></li><li><a href="https://www.youtube.com/watch?v=gR8h6l4hJoI&t=557s" target="_blank" rel="noopener noreferrer">09:17 loop() — Raw State to Meaning</a></li><li><a href="https://www.youtube.com/watch?v=gR8h6l4hJoI&t=581s" target="_blank" rel="noopener noreferrer">09:41 Proof: Both Builds vs Predictions</a></li><li><a href="https://www.youtube.com/watch?v=gR8h6l4hJoI&t=609s" target="_blank" rel="noopener noreferrer">10:09 Common Mistakes</a></li><li><a href="https://www.youtube.com/watch?v=gR8h6l4hJoI&t=638s" target="_blank" rel="noopener noreferrer">10:38 The Dangerous Short</a></li><li><a href="https://www.youtube.com/watch?v=gR8h6l4hJoI&t=663s" target="_blank" rel="noopener noreferrer">11:03 Safety First</a></li><li><a href="https://www.youtube.com/watch?v=gR8h6l4hJoI&t=685s" target="_blank" rel="noopener noreferrer">11:25 Recap</a></li><li><a href="https://www.youtube.com/watch?v=gR8h6l4hJoI&t=713s" target="_blank" rel="noopener noreferrer">11:53 Assignment — Predict, Build, Prove</a></li></ol>
+  <h2>Step summary</h2><ol><li>Predict first: write released/pressed values for pull-up before powering the board.</li><li>Build pull-up with plain INPUT in code (the external resistor does the pulling) and verify in Serial Monitor.</li><li>Rebuild as pull-down, flip PRESSED_IS_LOW to false, predict again, then prove it.</li></ol>
+  <h2>Sketch</h2><p>Full runnable sketch, also on GitHub: <a href="https://github.com/abdulmubeen7876773-dotcom/esp32/tree/main/examples/lesson07-pull-resistors" target="_blank" rel="noopener noreferrer">examples/lesson07-pull-resistors</a>. Written companion guide: <a href="/guides/pull-up-vs-pull-down-resistors.html">Pull-Up vs Pull-Down Resistors guide</a>.</p><pre class="lm-code">// ESP32 Engine Academy — Lesson 07: Pull-Up vs Pull-Down Resistors
+  // Guide: https://esp32engine.com/guides/pull-up-vs-pull-down-resistors.html
+  // Video: https://www.youtube.com/watch?v=gR8h6l4hJoI
+  // Wiring (build ONE at a time, unplug USB before wiring):
+  //   Pull-up:   10 kΩ from GPIO22 to 3.3V, button from GPIO22 to GND.
+  //              Released = HIGH, pressed = LOW (active-low).
+  //   Pull-down: 10 kΩ from GPIO22 to GND, button from GPIO22 to 3.3V.
+  //              Released = LOW, pressed = HIGH. Set PRESSED_IS_LOW = false.
+  // Plain INPUT on purpose — the external 10 kΩ resistor does the pulling,
+  // so never enable an internal pull at the same time. Current while pressed
+  // is only 3.3 V / 10 kΩ = 0.33 mA. Always trace the pressed path: current
+  // must pass through the pull resistor, never a direct 3.3V-to-GND short.
+  // Never connect 5V to a GPIO pin. GPIO34-39 have no internal pull
+  // resistors; an external resistor like this one is required there.
+
+  #include &lt;Arduino.h&gt;
+
+  const int INPUT_PIN = 22;
+  const bool PRESSED_IS_LOW = true;  // pull-up build
+  int lastState = -1;
+
+  void setup() {
+    Serial.begin(115200);
+    pinMode(INPUT_PIN, INPUT);  // external 10k does the pulling
+    Serial.println(&quot;Pull resistor test ready&quot;);
+  }
+
+  void loop() {
+    int state = digitalRead(INPUT_PIN);
+    if (state != lastState) {
+      bool pressed = PRESSED_IS_LOW ? (state == LOW) : (state == HIGH);
+      Serial.println(pressed ? &quot;PRESSED&quot; : &quot;RELEASED&quot;);
+      lastState = state;
+    }
+    delay(50);
+  }
+  </pre>
+  <h2>Common mistakes</h2><ul><li>Wiring button and resistor so pressing shorts 3.3V straight to GND</li><li>Enabling internal INPUT_PULLUP against an external pull-down — a tug of war</li><li>Using a tiny resistor value that wastes current, or a huge one that pulls weakly</li></ul>
+  <h2>Assignment</h2><p>Predict, build, prove: both circuits on GPIO22, predictions written before power, results checked in Serial Monitor.</p>
+  <h2>Quick quiz</h2><details><summary>Pull-up circuit: released and pressed values?</summary><p>Released HIGH, pressed LOW (active-low).</p></details><details><summary>How much current flows through 10kΩ at 3.3V while pressed?</summary><p>3.3 ÷ 10000 = 0.33mA.</p></details><details><summary>When is an external resistor mandatory?</summary><p>On GPIO34–39, and when you need a stronger or defined pull than the internal ~45kΩ.</p></details>
+
+  <h2>Keep going</h2><p><a class="btn btn-secondary" href="/academy/course-1/lesson-06.html">← Lesson 06: Digital Inputs & Floating Pins</a> <span>Next: Lesson 08 Button Debouncing (coming soon) · <a href="/academy.html">Back to Academy hub</a></span></p></section>
+  <script>(function(){var key="esp32-academy-course1-done";var done=[];try{done=JSON.parse(localStorage.getItem(key)||"[]")}catch(e){}document.querySelectorAll("[data-lesson-done]").forEach(function(b){b.checked=done.indexOf(b.getAttribute("data-lesson-done"))>=0;b.addEventListener("change",function(){var v=b.getAttribute("data-lesson-done");done=done.filter(function(x){return x!==v});if(b.checked)done.push(v);try{localStorage.setItem(key,JSON.stringify(done))}catch(e){}})});})();</script>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div class="footer-brand">
+      <strong>ESP32 Engine</strong>
+      <p class="footer-tagline">Learn · Build · Explore</p>
+      <p>The world's friendliest ESP32 learning platform — built for students, trusted by parents, loved by makers.</p>
+      <div class="footer-social">
+        <a href="https://github.com/abdulmubeen7876773-dotcom/esp32" rel="noopener noreferrer" target="_blank" aria-label="GitHub"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg></a>
+        <a href="https://www.youtube.com/@ESP32Engine" rel="noopener noreferrer" target="_blank" aria-label="YouTube — Academy English (@ESP32Engine)"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
+      </div>
+    </div>
+    <div class="footer-col"><p class="footer-col-title">Learn</p><a href="/academy.html">Academy</a><a href="/learning.html">Learn ESP32 Roadmap</a><a href="/guides.html">Guides</a><a href="/components.html">Components</a><a href="/projects.html">Projects</a><a href="/category/">Project Categories</a></div>
+    <div class="footer-col"><p class="footer-col-title">Resources</p><a href="/parents.html">For Parents</a><a href="/teachers.html">For Teachers</a><a href="/downloads.html">Learning Resources</a><a href="/tools.html">Tools</a><a href="/testing-methodology.html">Testing Methodology</a><a href="/news.html">News &amp; Updates</a></div>
+    <div class="footer-col"><p class="footer-col-title">YouTube Channels</p><a href="https://www.youtube.com/@ESP32Engine" rel="noopener noreferrer" target="_blank">Academy English (@ESP32Engine)</a><a href="https://www.youtube.com/@ESP32EngineUrdu" rel="noopener noreferrer" target="_blank">Academy Urdu (@ESP32EngineUrdu)</a><a href="https://www.youtube.com/@ESP32-ENGINE" rel="noopener noreferrer" target="_blank">Reference Guides (@ESP32-ENGINE)</a></div>
+    <div class="footer-col"><p class="footer-col-title">Company</p><a href="/about.html">About</a><a href="/author.html">Author</a><a href="/editorial-policy.html">Editorial Policy</a><a href="/contact.html">Contact</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/disclaimer.html">Disclaimer</a></div>
+  </div>
+  <div class="wrap footer-bottom"><button type="button" class="btn btn-secondary" data-cookie-settings>Analytics choices</button><button type="button" class="btn btn-secondary" data-ad-privacy hidden style="display:none">Privacy and cookie settings (ads)</button><p>© 2026 ESP32 Engine. All rights reserved.</p></div>
+</footer>
+<script src="/search.js?v=20260627-header-logo-v2" defer></script>
+<script src="/ui.js?v=20261102-layout-batching" defer></script>
+</body>
+</html>

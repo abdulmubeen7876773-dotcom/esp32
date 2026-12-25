@@ -98,6 +98,26 @@ def page_schema(page: dict) -> str:
                 ],
             }
         )
+    if slug.startswith("academy/course-1/"):
+        vid = page.get("video_id", "")
+        schema += json_ld_script({
+            "@context": "https://schema.org", "@type": "LearningResource",
+            "name": title.split("|")[0].strip(), "description": desc,
+            "url": f"{SITE_DOMAIN}/{slug}.html", "learningResourceType": "Video lesson",
+            "educationalLevel": "Beginner", "inLanguage": "en", "isAccessibleForFree": True,
+            "provider": {"@type": "Organization", "name": "ESP32 Engine", "url": SITE_DOMAIN + "/"},
+            "isPartOf": {"@type": "Course", "name": "Course 1 — ESP32 Fundamentals", "url": f"{SITE_DOMAIN}/academy.html"},
+        })
+        if vid:
+            schema += json_ld_script({
+                "@context": "https://schema.org", "@type": "VideoObject",
+                "name": title.split("|")[0].strip(), "description": desc,
+                "thumbnailUrl": f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg",
+                "uploadDate": str(page.get("upload_date", "2026-12-25")),
+                "embedUrl": f"https://www.youtube-nocookie.com/embed/{vid}",
+                "contentUrl": f"https://www.youtube.com/watch?v={vid}",
+                "publisher": {"@type": "Organization", "name": "ESP32 Engine", "url": SITE_DOMAIN + "/"},
+            })
     if slug.startswith("tools/"):
         schema += json_ld_script(
             {

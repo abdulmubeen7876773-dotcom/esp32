@@ -1,6 +1,6 @@
 # Visual Assets Report
 
-Generated: 2026-12-25T18:17:54Z
+Generated: 2026-12-25T18:37:12Z
 
 Manifest: [assets/visuals/manifest.json](../../assets/visuals/manifest.json)
 

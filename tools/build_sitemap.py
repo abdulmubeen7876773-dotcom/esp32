@@ -45,6 +45,13 @@ STATIC_PAGES = [
     ("tools/esp32-adc-calculator.html", "monthly", "0.85"),
     ("tools/led-resistor-calculator.html", "monthly", "0.85"),
     ("tools/esp32-pwm-calculator.html", "monthly", "0.85"),
+    ("academy/course-1/lesson-01.html", "monthly", "0.85"),
+    ("academy/course-1/lesson-02.html", "monthly", "0.85"),
+    ("academy/course-1/lesson-03.html", "monthly", "0.85"),
+    ("academy/course-1/lesson-04.html", "monthly", "0.85"),
+    ("academy/course-1/lesson-05.html", "monthly", "0.85"),
+    ("academy/course-1/lesson-06.html", "monthly", "0.85"),
+    ("academy/course-1/lesson-07.html", "monthly", "0.85"),
     ("news.html", "weekly", "0.6"),
     ("about.html", "monthly", "0.5"),
     ("author.html", "monthly", "0.5"),
@@ -82,6 +89,8 @@ def source_for_page(page: str) -> Path:
         return ROOT / "content" / "components" / (Path(page).stem + ".yaml")
     if page.startswith("projects/") and page.endswith(".html"):
         return ROOT / "content" / "projects" / (Path(page).stem + ".yaml")
+    if page.startswith("academy/course-1/") and page.endswith(".html"):
+        return ROOT / "content" / "pages" / ("academy-course-1-" + Path(page).stem + ".yaml")
     if page.startswith("tools/") and page.endswith(".html"):
         return ROOT / "content" / "pages" / ("tools-" + Path(page).stem + ".yaml")
     if page.startswith("category/") and page.endswith(".html"):
