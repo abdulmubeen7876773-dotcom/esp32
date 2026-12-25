@@ -29,6 +29,7 @@ and a runnable sketch in [`examples/`](examples/):
 | 04 — Blink an LED with ESP32 | [YouTube](https://www.youtube.com/watch?v=Wm_ITyeC5JU) | [Guide](https://esp32engine.com/guides/blink-led-esp32.html) | [examples/lesson04-blink-led](examples/lesson04-blink-led/) |
 | 05 — Button Controls LED with ESP32 | [YouTube](https://www.youtube.com/watch?v=8qq8yby1Qpk) | [Guide](https://esp32engine.com/guides/button-led-control.html) | [examples/lesson05-button-led](examples/lesson05-button-led/) |
 | 06 — Digital Inputs & Floating Pins | [YouTube](https://www.youtube.com/watch?v=BgzWPt1XU7Y) | [Guide](https://esp32engine.com/guides/digital-inputs-floating-pins.html) | [examples/lesson06-digital-inputs](examples/lesson06-digital-inputs/) |
+| 07 — Pull-Up vs Pull-Down Resistors | [YouTube](https://www.youtube.com/watch?v=gR8h6l4hJoI) | [Guide](https://esp32engine.com/guides/pull-up-vs-pull-down-resistors.html) | [examples/lesson07-pull-resistors](examples/lesson07-pull-resistors/) |
 
 ## Hardware standard
 
