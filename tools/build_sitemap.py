@@ -218,7 +218,7 @@ def write_sitemap_html(project_files: list[Path]) -> None:
     page = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
-{head_html("", "Sitemap | ESP32 Engine", "Complete sitemap of ESP32 Engine pages, categories, and tutorials.", canonical_path="sitemap.html", extra_schema=schema)}
+{head_html("", "Sitemap | ESP32 Engine", "Complete sitemap of ESP32 Engine pages, categories, and tutorials.", canonical_path="sitemap.html", extra_schema=schema, robots="noindex,follow")}
 </head>
 <body>
 <main>
