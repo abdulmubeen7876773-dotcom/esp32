@@ -44,6 +44,7 @@ STATIC_PAGES = [
     ("tools/esp32-pinout-tool.html", "monthly", "0.9"),
     ("tools/esp32-adc-calculator.html", "monthly", "0.85"),
     ("tools/led-resistor-calculator.html", "monthly", "0.85"),
+    ("tools/esp32-pwm-calculator.html", "monthly", "0.85"),
     ("news.html", "weekly", "0.6"),
     ("about.html", "monthly", "0.5"),
     ("author.html", "monthly", "0.5"),

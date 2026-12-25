@@ -1,0 +1,48 @@
+slug: tools/esp32-pwm-calculator
+title: ESP32 PWM Calculator — Frequency, Duty & ledcWrite | ESP32 Engine
+nav: tools
+meta_description: 'Free ESP32 PWM calculator: frequency, duty cycle and resolution to period, on-time and ledcWrite value, with Arduino LEDC code for LED dimming and motors.'
+body_html: |
+  <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/tools.html">Tools</a></li><li aria-current="page">ESP32 PWM Calculator</li></ol></nav>
+  <section class="premium-page-hero">
+    <div class="premium-page-copy">
+      <p class="section-eyebrow">Free ESP32 Tool</p>
+      <h1>ESP32 PWM Calculator</h1>
+      <p class="section-sub">Pick a PWM frequency, duty cycle and resolution for LED dimming, servo signals or motor speed — get the period, on-time and exact ledcWrite() value, plus ready Arduino code.</p>
+    </div>
+    <div class="premium-page-visual"><img src="/assets/images/generated/guides/pwm-fundamentals-640.webp" srcset="/assets/images/generated/guides/pwm-fundamentals-480.webp 480w, /assets/images/generated/guides/pwm-fundamentals-640.webp 640w, /assets/images/generated/guides/pwm-fundamentals-1024.webp 1024w" sizes="(max-width:640px) 100vw, 50vw" alt="ESP32 PWM signal controlling LED brightness" width="640" height="360" loading="eager" decoding="async" style="width:100%;height:100%;min-height:300px;object-fit:cover;display:block;"></div>
+  </section>
+  <section class="tool-workbench">
+    <article class="tool-card tool-live">
+      <span class="premium-icon">PWM</span><h2>Calculate PWM values</h2>
+      <label>Frequency Hz <input data-pwm="freq" type="number" value="5000" min="1" step="1"></label>
+      <label>Duty cycle % <input data-pwm="duty" type="number" value="50" min="0" max="100" step="1"></label>
+      <label>Resolution bits <input data-pwm="bits" type="number" value="8" min="1" max="16" step="1"></label>
+      <label>GPIO pin <input data-pwm="pin" type="number" value="2" min="0" max="39" step="1"></label>
+      <output data-pwm-output>Result appears here.</output>
+      <pre class="lm-code" data-pwm-code></pre>
+    </article>
+  </section>
+  <section>
+    <h2>How to choose PWM settings on ESP32</h2>
+    <p><strong>LED dimming:</strong> 1–5 kHz at 8-bit resolution is flicker-free and simple; duty cycle maps directly to brightness. <strong>Servo motors:</strong> 50 Hz with a 1–2 ms pulse (about 5–10% duty at 50 Hz) — use 16-bit resolution for finer position steps. <strong>DC motors:</strong> 20 kHz or above moves switching noise out of hearing range, but check your driver module's limit first.</p>
+    <p>Frequency and resolution trade off on the ESP32 LEDC peripheral: higher frequency means fewer duty steps. At 8 bits you get 256 steps, which is plenty for LEDs; the calculator warns when a combination is unrealistic.</p>
+    <p>Never drive a motor or servo directly from a GPIO pin — PWM is a signal, not power. Use a transistor or driver module, keep logic at 3.3V, and read the <a href="/guides/pwm-fundamentals.html">PWM Fundamentals guide</a> and <a href="/guides/esp32-pwm.html">ESP32 PWM complete guide</a> before wiring. Check safe output pins with the <a href="/tools/esp32-pinout-tool.html">ESP32 Pinout Tool</a>.</p>
+    <p>More free tools: <a href="/tools/esp32-adc-calculator.html">ADC Calculator</a> · <a href="/tools/led-resistor-calculator.html">LED Resistor Calculator</a> · <a href="/tools.html">All ESP32 tools</a> · <a href="/academy.html">ESP32 Academy</a></p>
+  </section>
+  <script>
+  (function(){
+    function num(k){var el=document.querySelector('[data-pwm="'+k+'"]');var v=el?Number(el.value):NaN;return Number.isFinite(v)?v:NaN;}
+    function calc(){
+      var f=num('freq'),d=num('duty'),b=num('bits'),pin=num('pin');
+      var out=document.querySelector('[data-pwm-output]');var code=document.querySelector('[data-pwm-code]');
+      if(!(f>0&&d>=0&&d<=100&&b>=1&&b<=16)){out.textContent='Enter frequency above 0, duty 0-100%, resolution 1-16 bits.';code.textContent='';return;}
+      var periodMs=1000/f,onMs=periodMs*d/100,max=Math.pow(2,b)-1,val=Math.round(max*d/100);
+      var warn=(f*Math.pow(2,b)>40000000)?' Warning: this frequency/resolution pair is beyond typical LEDC limits — lower one of them.':'';
+      out.textContent='Period: '+periodMs.toFixed(3)+' ms | On-time: '+onMs.toFixed(3)+' ms | ledcWrite value: '+val+' of '+max+'.'+warn;
+      code.textContent='const int pwmPin = '+(Number.isFinite(pin)?pin:2)+';\nvoid setup() {\n  ledcAttach(pwmPin, '+f+', '+b+');\n}\nvoid loop() {\n  ledcWrite(pwmPin, '+val+');  // '+d+'% duty\n}';
+    }
+    document.querySelectorAll('[data-pwm]').forEach(function(el){el.addEventListener('input',calc);});
+    calc();
+  })();
+  </script>
