@@ -741,17 +741,30 @@ def wiring_steps_html(steps: list) -> str:
 
 
 def tutorial_video_section(guide: dict) -> str:
-    """Render an optional YAML-backed tutorial for mission and reference guides."""
-    video = guide.get("tutorial_video") or {}
+    """Render optional YAML-backed videos: Academy lesson main, reference second."""
+    parts = []
+    main = _video_embed_section(guide, guide.get("tutorial_video") or {}, "watch-tutorial", "Watch the tutorial")
+    if main:
+        parts.append(main)
+    ref = guide.get("reference_video") or {}
+    if ref:
+        ref = dict(ref)
+        ref.setdefault("note", "Reference video from our ESP32-ENGINE reference-guides channel (@ESP32-ENGINE) covering the same topic from a different angle. Follow this written guide for the supported board, wiring and code.")
+        parts.append(_video_embed_section(guide, ref, "reference-video", "Reference video"))
+    return "\n".join(parts)
+
+
+def _video_embed_section(guide: dict, video: dict, section_id: str, heading: str) -> str:
     if not video:
         return ""
+    heading = video.get("label") or heading
     video_id = str(video.get("youtube_id", ""))
     if not re.fullmatch(r"[A-Za-z0-9_-]{11}", video_id):
         raise ValueError(f"Invalid tutorial YouTube ID for {guide.get('slug', 'guide')}")
     title = video.get("title") or f"{guide.get('headline', 'ESP32')} video tutorial"
     note = video.get("note", "")
     note_html = f'<p class="mission-section-lead">{esc(note)}</p>' if note else ""
-    thumbnail = guide_thumbnail(guide)
+    thumbnail = guide_thumbnail(guide) if section_id == "watch-tutorial" else {}
     poster_attr = ""
     permissions = "encrypted-media; picture-in-picture; fullscreen"
     if thumbnail:
@@ -773,8 +786,8 @@ def tutorial_video_section(guide: dict) -> str:
         )
         poster_attr = f' srcdoc="{esc(poster_doc)}"'
         permissions = "autoplay; " + permissions
-    return f"""<section class="mission-section guide-tutorial-video" id="watch-tutorial" aria-labelledby="watch-tutorial-heading">
-  <h2 id="watch-tutorial-heading">Watch the tutorial</h2>
+    return f"""<section class="mission-section guide-tutorial-video" id="{section_id}" aria-labelledby="{section_id}-heading">
+  <h2 id="{section_id}-heading">{esc(heading)}</h2>
   {note_html}
   <div class="guide-video-frame" style="position:relative;aspect-ratio:16 / 9;width:100%;overflow:hidden;border-radius:var(--radius-lg);background:var(--surface);outline:1px solid var(--border);outline-offset:-1px;">
     <iframe{poster_attr} src="https://www.youtube-nocookie.com/embed/{video_id}" title="{esc(title)}" loading="lazy" allow="{permissions}" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" width="560" height="315" style="position:absolute;inset:0;width:100%;height:100%;border:0;"></iframe>
@@ -1108,7 +1121,7 @@ def mission_index_card(guide: dict) -> str:
     width = "640" if srcset else "1024"
     height = "360" if srcset else "576"
     alt = guide_image_alt(guide)
-    thumbnail = guide_thumbnail(guide)
+    thumbnail = guide_thumbnail(guide) if section_id == "watch-tutorial" else {}
     if thumbnail:
         image = thumbnail["image"]
         width, height = thumbnail["width"], thumbnail["height"]

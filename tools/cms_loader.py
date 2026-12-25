@@ -22,6 +22,8 @@ DEFAULT_SITE = {
     "css_version": "20260627-brand-v3",
     "site_tagline": "Learn · Build · Explore",
     "youtube_url": "https://www.youtube.com/@ESP32Engine",
+    "youtube_urdu_url": "https://www.youtube.com/@ESP32EngineUrdu",
+    "youtube_reference_url": "https://www.youtube.com/@ESP32-ENGINE",
     "projects_page_size": 50,
     "og_image_width": 1200,
     "og_image_height": 630,

@@ -20,6 +20,8 @@ ORG_NAME = _cfg["org_name"]
 SITE_TAGLINE = _cfg.get("site_tagline", "Learn | Build | Innovate")
 GITHUB_URL = _cfg["github_url"]
 YOUTUBE_URL = _cfg.get("youtube_url", "https://www.youtube.com/@ESP32Engine")
+YOUTUBE_URDU_URL = _cfg.get("youtube_urdu_url", "https://www.youtube.com/@ESP32EngineUrdu")
+YOUTUBE_REFERENCE_URL = _cfg.get("youtube_reference_url", "https://www.youtube.com/@ESP32-ENGINE")
 CONTACT_ISSUES_URL = _cfg["contact_issues_url"]
 GA4_MEASUREMENT_ID = _cfg["ga4_measurement_id"]
 GSC_VERIFICATION = _cfg["gsc_verification"]
@@ -444,7 +446,7 @@ def organization_schema() -> str:
         "name": ORG_NAME,
         "url": SITE_DOMAIN + "/",
         "logo": OG_IMAGE,
-        "sameAs": [GITHUB_URL, YOUTUBE_URL],
+        "sameAs": [GITHUB_URL, YOUTUBE_URL, YOUTUBE_URDU_URL, YOUTUBE_REFERENCE_URL],
         "contactPoint": {
             "@type": "ContactPoint",
             "contactType": "customer support",
@@ -797,7 +799,7 @@ def header_html(active: str = "home", base: str = "", project_count: int | None 
     <button type="button" class="icon-btn theme-toggle" id="theme-toggle" aria-label="Switch to dark mode">{ICON_THEME}</button>
     <button type="button" class="icon-btn" id="search-open" aria-label="Search">{ICON_SEARCH}</button>
     <a class="icon-btn" href="{esc(GITHUB_URL)}" rel="noopener noreferrer" target="_blank" aria-label="GitHub">{ICON_GITHUB}</a>
-    <a class="icon-btn" href="{esc(YOUTUBE_URL)}" rel="noopener noreferrer" target="_blank" aria-label="YouTube">{ICON_YOUTUBE}</a>
+    <a class="icon-btn" href="{esc(YOUTUBE_URL)}" rel="noopener noreferrer" target="_blank" aria-label="YouTube — Academy English (@ESP32Engine)">{ICON_YOUTUBE}</a>
   </div>
 </div></header>
 {nav_spotlight_html(project_count)}
@@ -2199,11 +2201,12 @@ def footer_html(base: str = "") -> str:
       <p>The world's friendliest ESP32 learning platform — built for students, trusted by parents, loved by makers.</p>
       <div class="footer-social">
         <a href="{esc(GITHUB_URL)}" rel="noopener noreferrer" target="_blank" aria-label="GitHub">{ICON_GITHUB}</a>
-        <a href="{esc(YOUTUBE_URL)}" rel="noopener noreferrer" target="_blank" aria-label="YouTube">{ICON_YOUTUBE}</a>
+        <a href="{esc(YOUTUBE_URL)}" rel="noopener noreferrer" target="_blank" aria-label="YouTube — Academy English (@ESP32Engine)">{ICON_YOUTUBE}</a>
       </div>
     </div>
     <div class="footer-col"><p class="footer-col-title">Learn</p><a href="{site_href('academy.html')}">Academy</a><a href="{site_href('learning.html')}">Learn ESP32 Roadmap</a><a href="{site_href('guides.html')}">Guides</a><a href="{site_href('components.html')}">Components</a><a href="{site_href('projects.html')}">Projects</a><a href="{site_href('category/')}">Project Categories</a></div>
     <div class="footer-col"><p class="footer-col-title">Resources</p><a href="{site_href('parents.html')}">For Parents</a><a href="{site_href('teachers.html')}">For Teachers</a><a href="{site_href('downloads.html')}">Learning Resources</a><a href="{site_href('tools.html')}">Tools</a><a href="{site_href('testing-methodology.html')}">Testing Methodology</a><a href="{site_href('news.html')}">News &amp; Updates</a></div>
+    <div class="footer-col"><p class="footer-col-title">YouTube Channels</p><a href="{esc(YOUTUBE_URL)}" rel="noopener noreferrer" target="_blank">Academy English (@ESP32Engine)</a><a href="{esc(YOUTUBE_URDU_URL)}" rel="noopener noreferrer" target="_blank">Academy Urdu (@ESP32EngineUrdu)</a><a href="{esc(YOUTUBE_REFERENCE_URL)}" rel="noopener noreferrer" target="_blank">Reference Guides (@ESP32-ENGINE)</a></div>
     <div class="footer-col"><p class="footer-col-title">Company</p><a href="{site_href('about.html')}">About</a><a href="{site_href('author.html')}">Author</a><a href="{site_href('editorial-policy.html')}">Editorial Policy</a><a href="{site_href('contact.html')}">Contact</a><a href="{site_href('privacy.html')}">Privacy</a><a href="{site_href('terms.html')}">Terms</a><a href="{site_href('disclaimer.html')}">Disclaimer</a></div>
   </div>
   <div class="wrap footer-bottom"><button type="button" class="btn btn-secondary" data-cookie-settings>Analytics choices</button><button type="button" class="btn btn-secondary" data-ad-privacy hidden style="display:none">Privacy and cookie settings (ads)</button><p>© 2026 {SITE_NAME}. All rights reserved.</p></div>
