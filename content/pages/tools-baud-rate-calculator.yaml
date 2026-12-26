@@ -1,0 +1,71 @@
+slug: tools/baud-rate-calculator
+title: ESP32 Baud Rate Calculator — UART Timing & Transfer Time | ESP32 Engine
+nav: tools
+meta_description: 'Free ESP32 baud rate calculator: bits per byte, transfer time for your data, bytes per second and Serial Monitor settings for 9600 to 921600 baud.'
+body_html: |
+  <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/tools.html">Tools</a></li><li aria-current="page">Baud Rate Calculator</li></ol></nav>
+  <section class="premium-page-hero">
+    <div class="premium-page-copy">
+      <p class="section-eyebrow">Free ESP32 Tool</p>
+      <h1>ESP32 Baud Rate Calculator</h1>
+      <p class="section-sub">Serial Monitor gibberish, or a GPS module that needs 9600 while your debug port runs 115200? Calculate real transfer time, bytes per second and bit timing for any baud rate.</p>
+    </div>
+    <div class="premium-page-visual"><img src="/assets/images/heroes/tools-hero.webp" alt="ESP32 maker toolbox with breadboards, sensors and serial modules" width="1024" height="576" loading="eager" decoding="async" style="width:100%;height:100%;min-height:300px;object-fit:cover;display:block;"></div>
+  </section>
+  <section class="tool-workbench">
+    <article class="tool-card tool-live">
+      <span class="premium-icon">UART</span><h2>Calculate transfer time</h2>
+      <label>Baud rate
+        <select data-baud="rate">
+          <option value="9600">9600 (GPS, HC-05 default)</option>
+          <option value="19200">19200</option>
+          <option value="38400">38400</option>
+          <option value="57600">57600</option>
+          <option value="115200" selected>115200 (ESP32 Serial default)</option>
+          <option value="230400">230400</option>
+          <option value="460800">460800</option>
+          <option value="921600">921600</option>
+        </select>
+      </label>
+      <label>Data size (bytes) <input data-baud="bytes" type="number" value="1024" min="1" step="1"></label>
+      <label>Data bits
+        <select data-baud="bits"><option value="8" selected>8</option><option value="7">7</option></select>
+      </label>
+      <label>Parity
+        <select data-baud="parity"><option value="0" selected>None</option><option value="1">Even/Odd (1 bit)</option></select>
+      </label>
+      <label>Stop bits
+        <select data-baud="stop"><option value="1" selected>1</option><option value="2">2</option></select>
+      </label>
+      <output data-baud-output>Result appears here.</output>
+    </article>
+  </section>
+  <section>
+    <h2>Why 115200 baud moves about 11.5 KB per second</h2>
+    <p>Baud is bits per second on the wire, not bytes. Every UART byte also carries a start bit and at least one stop bit, so the standard 8N1 format sends <strong>10 bits per byte</strong>. That means 115200 baud delivers at most 11,520 bytes per second, and sending 1 KB takes about 89 ms — before any software delays. At 9600 baud the same kilobyte needs over a second, which is why slow baud rates make debug prints themselves change your program's timing.</p>
+    <p><strong>Gibberish in the Serial Monitor</strong> almost always means the monitor baud does not match <code>Serial.begin()</code> in the sketch. ESP32 Academy lessons use 115200 everywhere; set the monitor to the same value. GPS modules usually default to 9600, HC-05 Bluetooth to 9600 or 38400 in AT mode, and many SIM800L boards to 115200 — match the module, not your habit. On the ESP32 you also have extra hardware UARTs (Serial1, Serial2) so a module can run its own baud while USB debug stays at 115200; plan those pins with the <a href="/tools/esp32-gpio-planner.html">GPIO Planner</a>.</p>
+    <p>Higher baud is not always better: long wires, noisy environments and cheap USB-serial chips (CH340/CP2102) get unreliable above 460800. For sensor data a few times per second, 115200 is fast, stable and easy to read.</p>
+    <h2>Frequently asked questions</h2>
+    <details><summary>What baud rate should I use for ESP32 Serial Monitor?</summary><p>115200. It is the ESP32 boot-log speed, fast enough that prints rarely block your loop, and every Academy lesson sketch uses it.</p></details>
+    <details><summary>How many bytes per second is 9600 baud?</summary><p>With 8N1 framing, 9600 ÷ 10 = 960 bytes per second maximum. A 100-byte GPS sentence takes about 104 ms to arrive.</p></details>
+    <details><summary>Why does my ESP32 print garbage at reset?</summary><p>The ROM boot log prints at 115200 (some boards 74880 for the very first line). If your monitor is set to 9600, the boot text looks like gibberish even though your sketch is fine.</p></details>
+    <p>More free tools: <a href="/tools/i2c-scanner.html">I2C Scanner</a> · <a href="/tools/esp32-pinout-tool.html">Pinout Tool</a> · <a href="/tools/esp32-gpio-planner.html">GPIO Planner</a> · <a href="/tools.html">All ESP32 tools</a> · <a href="/academy.html">ESP32 Academy</a></p>
+  </section>
+  <script>
+  (function(){
+    function val(k){var el=document.querySelector('[data-baud="'+k+'"]');return el?Number(el.value):NaN;}
+    function calc(){
+      var rate=val('rate'),bytes=val('bytes'),bits=val('bits'),parity=val('parity'),stop=val('stop');
+      var out=document.querySelector('[data-baud-output]');
+      if(!(rate>0&&bytes>0)){out.textContent='Enter baud rate and data size.';return;}
+      var frame=1+bits+parity+stop;
+      var bps=rate/frame;
+      var secs=bytes/bps;
+      var bitUs=1000000/rate;
+      var time=secs>=1?secs.toFixed(2)+' s':(secs*1000).toFixed(1)+' ms';
+      out.textContent=rate+' baud, '+frame+' bits/byte: max '+Math.round(bps).toLocaleString()+' bytes/s ('+(bps/1024).toFixed(1)+' KB/s) | '+bytes.toLocaleString()+' bytes takes '+time+' | 1 bit = '+bitUs.toFixed(2)+' µs. Set Serial Monitor to '+rate+'.';
+    }
+    document.querySelectorAll('[data-baud]').forEach(function(el){el.addEventListener('input',calc);el.addEventListener('change',calc);});
+    calc();
+  })();
+  </script>

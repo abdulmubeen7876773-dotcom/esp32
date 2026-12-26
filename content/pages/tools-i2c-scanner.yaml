@@ -1,0 +1,72 @@
+slug: tools/i2c-scanner
+title: ESP32 I2C Scanner & Address Finder — Sketch Generator | ESP32 Engine
+nav: tools
+meta_description: 'Free ESP32 I2C scanner helper: generate a ready Arduino I2C scanner sketch for GPIO21/22, look up common I2C addresses (OLED 0x3C, BME280 0x76) and fix no-device errors.'
+body_html: |
+  <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/tools.html">Tools</a></li><li aria-current="page">I2C Scanner</li></ol></nav>
+  <section class="premium-page-hero">
+    <div class="premium-page-copy">
+      <p class="section-eyebrow">Free ESP32 Tool</p>
+      <h1>ESP32 I2C Scanner &amp; Address Finder</h1>
+      <p class="section-sub">OLED shows nothing? Sensor not found? Generate a ready-to-upload I2C scanner sketch, find your device's address in the Serial Monitor, and check it against the common-address table below.</p>
+    </div>
+    <div class="premium-page-visual"><img src="/assets/images/heroes/tools-hero.webp" alt="ESP32 maker toolbox with breadboards, sensors and I2C modules" width="1024" height="576" loading="eager" decoding="async" style="width:100%;height:100%;min-height:300px;object-fit:cover;display:block;"></div>
+  </section>
+  <section class="tool-workbench">
+    <article class="tool-card tool-live">
+      <span class="premium-icon">I2C</span><h2>Generate scanner sketch</h2>
+      <label>SDA pin (GPIO) <input data-i2c="sda" type="number" value="21" min="0" max="39"></label>
+      <label>SCL pin (GPIO) <input data-i2c="scl" type="number" value="22" min="0" max="39"></label>
+      <label>Bus speed
+        <select data-i2c="speed">
+          <option value="100000" selected>100 kHz (standard)</option>
+          <option value="400000">400 kHz (fast)</option>
+          <option value="50000">50 kHz (slow / long wires)</option>
+        </select>
+      </label>
+      <output data-i2c-output>Sketch appears here.</output>
+      <button type="button" data-i2c-copy>Copy sketch</button>
+    </article>
+  </section>
+  <section>
+    <h2>Common I2C addresses</h2>
+    <p>Most ESP32 I2C problems are one of three things: wrong address, swapped SDA/SCL, or missing pull-up resistors. Default ESP32 I2C pins are <strong>SDA = GPIO21</strong> and <strong>SCL = GPIO22</strong>, and many modules already include 4.7 kΩ pull-ups to 3.3V — if yours does not, add them, because I2C lines can only pull down, never drive high.</p>
+    <table>
+      <thead><tr><th>Device</th><th>Usual address</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>SSD1306 OLED 128×64</td><td>0x3C</td><td>Some boards 0x3D (jumper)</td></tr>
+        <tr><td>SH1106 OLED</td><td>0x3C</td><td>Different driver than SSD1306</td></tr>
+        <tr><td>BME280 / BMP280</td><td>0x76</td><td>0x77 if SDO pin is high</td></tr>
+        <tr><td>MPU6050 gyro/accel</td><td>0x68</td><td>0x69 if AD0 pin is high</td></tr>
+        <tr><td>DS3231 RTC</td><td>0x68</td><td>Conflicts with MPU6050 at 0x68</td></tr>
+        <tr><td>PCF8574 I2C LCD backpack</td><td>0x27</td><td>Some boards 0x3F</td></tr>
+        <tr><td>ADS1115 ADC</td><td>0x48</td><td>ADDR pin selects 0x48–0x4B</td></tr>
+        <tr><td>TCA9548A multiplexer</td><td>0x70</td><td>For same-address devices</td></tr>
+      </tbody>
+    </table>
+    <p>Two devices with the same address on one bus will clash — change one device's address pin, use the second I2C bus, or add a TCA9548A multiplexer. Plan pin assignments before wiring with the <a href="/tools/esp32-gpio-planner.html">GPIO Planner</a> and check every pin on the <a href="/tools/esp32-pinout-tool.html">Pinout Tool</a>.</p>
+    <h2>Frequently asked questions</h2>
+    <details><summary>Scanner finds no devices — what is wrong?</summary><p>Check in order: 3.3V power and common GND, SDA to GPIO21 and SCL to GPIO22 (not swapped), pull-up resistors to 3.3V, and short wires. Try 50 kHz speed above for long cables. Never pull I2C up to 5V on ESP32 pins.</p></details>
+    <details><summary>Which pins can ESP32 use for I2C?</summary><p>Almost any GPIO pair can be assigned with Wire.begin(SDA, SCL), but GPIO21/22 is the default every library expects. Avoid flash pins GPIO6–11, input-only GPIO34–39 for outputs, and strapping pins where possible.</p></details>
+    <details><summary>How many I2C devices can share one bus?</summary><p>Dozens in principle, as long as addresses differ and total bus capacitance stays low. In practice a handful of modules on short wires works well; long wires need slower speed and stronger pull-ups.</p></details>
+    <p>More free tools: <a href="/tools/esp32-gpio-planner.html">GPIO Planner</a> · <a href="/tools/esp32-pinout-tool.html">Pinout Tool</a> · <a href="/tools/baud-rate-calculator.html">Baud Rate Calculator</a> · <a href="/tools.html">All ESP32 tools</a> · <a href="/academy.html">ESP32 Academy</a></p>
+  </section>
+  <script>
+  (function(){
+    function val(k){var el=document.querySelector('[data-i2c="'+k+'"]');return el?el.value:'';}
+    function sketch(){
+      var sda=Number(val('sda')),scl=Number(val('scl')),speed=val('speed');
+      var out=document.querySelector('[data-i2c-output]');
+      if(!(sda>=0&&sda<=39&&scl>=0&&scl<=39)||sda===scl){out.textContent='Choose two different GPIO pins (0-39). Default: SDA 21, SCL 22.';return '';}
+      var warn='';
+      [sda,scl].forEach(function(p){if(p>=6&&p<=11)warn+=' WARNING: GPIO'+p+' is a flash pin - do not use.';if(p>=34)warn+=' WARNING: GPIO'+p+' is input-only - I2C needs output.';});
+      var code='#include <Wire.h>\n\nvoid setup() {\n  Serial.begin(115200);\n  Wire.begin('+sda+', '+scl+');  // SDA, SCL\n  Wire.setClock('+speed+');\n  Serial.println("Scanning I2C bus...");\n  int found = 0;\n  for (byte addr = 1; addr < 127; addr++) {\n    Wire.beginTransmission(addr);\n    if (Wire.endTransmission() == 0) {\n      Serial.print("Found device at 0x");\n      if (addr < 16) Serial.print("0");\n      Serial.println(addr, HEX);\n      found++;\n    }\n  }\n  Serial.print("Done. Devices found: ");\n  Serial.println(found);\n}\n\nvoid loop() {}';
+      out.textContent=(warn?warn+'\n':'')+code;
+      return code;
+    }
+    document.querySelectorAll('[data-i2c]').forEach(function(el){el.addEventListener('input',sketch);el.addEventListener('change',sketch);});
+    var btn=document.querySelector('[data-i2c-copy]');
+    if(btn)btn.addEventListener('click',function(){var c=sketch();if(c&&navigator.clipboard)navigator.clipboard.writeText(c);btn.textContent='Copied!';setTimeout(function(){btn.textContent='Copy sketch';},1500);});
+    sketch();
+  })();
+  </script>
