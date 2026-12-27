@@ -1,0 +1,281 @@
+slug: ili9341-tft-touch-display
+name: ILI9341 2.8 inch TFT Touch Display
+category: Displays
+difficulty: Intermediate
+summary: Drive a 240x320 colour TFT over SPI with Adafruit ILI9341, plus the separate XPT2046 resistive touch controller
+  on its own chip-select.
+date_modified: '2026-12-27'
+concise_layout: true
+show_time_estimates: false
+show_pinout_image: false
+board_family: Classic ESP32
+image: /assets/visuals/components/photos/ili9341-tft-touch-display-illustration.svg
+image_width: 1408
+image_height: 768
+image_alt: Illustration of ILI9341 2.8 inch TFT Touch Display; not a verified physical pin layout
+hide_empty_downloads: true
+setup:
+  items:
+  - label: Board and software
+    value: 'Classic ESP32-WROOM-32 30-pin DevKit V1 (15 pins per side), Arduino IDE 2.x, esp32 by Espressif Systems
+      core. Select ESP32 Dev Module for a generic WROOM board. Serial Monitor: 115200 baud unless the code says
+      otherwise. Other ESP32 families need their own pin map.'
+  - label: Supported hardware
+    value: Common 2.8 inch SPI TFT module (ILI9341 controller, XPT2046 touch) whose VCC/LED pins are documented
+      for 3.3 V. Some boards have a 5 V regulator and level shifters; check your module before choosing VCC.
+  - label: Prerequisites and parts
+    value: SPI basics, short jumper wires, a stylus or fingertip for touch. Keep SPI wires short to avoid noise
+      at speed.
+  - label: Libraries
+    value: Install Adafruit ILI9341, Adafruit GFX Library, and XPT2046_Touchscreen from Library Manager. SPI is
+      bundled with the core.
+  - label: Expected result
+    value: The screen shows a colour test pattern and title; touching it prints raw touch coordinates to Serial
+      Monitor.
+  - label: Verification status
+    value: Documentation and source review only. Not compiled or tested on hardware. The illustration is not a verified
+      physical pin layout; follow the logical wiring table and the labels/documentation for your actual module.
+related_components:
+- title: ESP32 DevKit power and pins
+  href: /components/esp32-devkit.html
+  description: Check board labels, supply rails and GPIO restrictions.
+- title: SSD1306 OLED Display
+  href: /components/ssd1306-oled.html
+  description: The simpler I2C display to compare against.
+- title: microSD SPI Module
+  href: /components/microsd-card-module.html
+  description: Shares the SPI bus; each device needs its own CS.
+eli12: 'This display is a small colour TV screen: 240 by 320 pixels, each able to show thousands of colours. The
+  ESP32 sends drawing commands over fast SPI wires. Touch is a completely separate chip on the same SPI bus, which
+  is why it needs its own chip-select pin.'
+electrical:
+  supply: VCC and LED (backlight) to 3.3 V on modules documented for 3.3 V operation. If your board is a 5 V-regulator
+    variant, follow its documentation for VCC but keep every signal at 3.3 V logic.
+  signal: 'SPI: SCK GPIO18, MOSI GPIO23, MISO GPIO19. Display CS GPIO5, DC GPIO27, RST GPIO26. Touch CS GPIO14.
+    Never feed 5 V into any ESP32 GPIO or expect the display inputs to need 5 V logic.'
+  protection: Backlight current can be tens of milliamps; if the module LED pin has no series resistor, add one
+    or drive it through a transistor instead of a bare GPIO. Do not power the backlight from a GPIO pin.
+  basis: Adafruit ILI9341 library/guide and the ILI9341 controller datasheet.
+specs:
+- name: Resolution
+  value: 240 x 320 pixels
+  why: Portrait native; rotate in software for landscape.
+- name: Colours
+  value: 65K (RGB565)
+  why: Each pixel is a 16-bit colour value.
+- name: Interface
+  value: SPI, up to tens of MHz
+  why: Fast enough for gauges and menus; full-screen redraws still take time.
+- name: Touch
+  value: Resistive, XPT2046 controller
+  why: Separate SPI device with its own CS; raw values need calibration.
+- name: Supply
+  value: 3.3 V module variants (check yours)
+  why: Some boards regulate 5 V; signals stay 3.3 V either way.
+- name: Extra pins
+  value: DC, RST, backlight LED
+  why: DC distinguishes commands from pixel data.
+pinout:
+- pin: VCC
+  role: Supply
+  connects: ESP32 3.3 V
+  note: Only for modules documented for 3.3 V; check 5 V-regulator variants.
+- pin: GND
+  role: Return
+  connects: ESP32 GND
+  note: Common ground.
+- pin: SCK / CLK
+  role: SPI clock
+  connects: GPIO18
+  note: Shared with touch controller.
+- pin: MOSI / SDI
+  role: SPI data to display
+  connects: GPIO23
+  note: Shared bus.
+- pin: MISO / SDO
+  role: SPI data from display
+  connects: GPIO19
+  note: Needed for touch reads; display readback is rarely used.
+- pin: CS
+  role: Display chip-select
+  connects: GPIO5
+  note: Display only.
+- pin: DC / RS
+  role: Command/data select
+  connects: GPIO27
+  note: Low = command, high = data.
+- pin: RST / RESET
+  role: Display reset
+  connects: GPIO26
+  note: Hardware reset at startup.
+- pin: LED / BL
+  role: Backlight
+  connects: ESP32 3.3 V
+  note: Through the module resistor if fitted; never from a bare GPIO.
+- pin: T_CS
+  role: Touch chip-select
+  connects: GPIO14
+  note: Separate from display CS; this is the pin people forget.
+- pin: T_IRQ
+  role: Touch interrupt
+  connects: Not connected
+  note: Polling is used here; can go to a free GPIO later.
+- pin: SD_CS
+  role: microSD chip-select (if fitted)
+  connects: Not connected
+  note: Leave unused unless you add the card with its own CS handling.
+wiring:
+  open_full_size: true
+  image: /assets/visuals/components/wiring/ili9341-tft-touch-display-wiring.svg
+  illustration_alt: Logical wiring for ILI9341 2.8 inch TFT Touch Display; terminal labels rather than physical
+    pin positions
+  summary: VCC -> ESP32 3.3 V; GND -> ESP32 GND; SCK / CLK -> GPIO18; MOSI / SDI -> GPIO23; MISO / SDO -> GPIO19;
+    CS -> GPIO5; DC / RS -> GPIO27; RST / RESET -> GPIO26; LED / BL -> ESP32 3.3 V; T_CS -> GPIO14; T_IRQ -> Not
+    connected; SD_CS -> Not connected.
+  table_columns:
+  - Component terminal
+  - ESP32 / circuit connection
+  - Purpose and qualification
+  table_rows:
+  - component_pin: VCC
+    esp32_pin: ESP32 3.3 V
+    notes: Only for modules documented for 3.3 V; check 5 V-regulator variants.
+  - component_pin: GND
+    esp32_pin: ESP32 GND
+    notes: Common ground.
+  - component_pin: SCK / CLK
+    esp32_pin: GPIO18
+    notes: Shared with touch controller.
+  - component_pin: MOSI / SDI
+    esp32_pin: GPIO23
+    notes: Shared bus.
+  - component_pin: MISO / SDO
+    esp32_pin: GPIO19
+    notes: Needed for touch reads; display readback is rarely used.
+  - component_pin: CS
+    esp32_pin: GPIO5
+    notes: Display only.
+  - component_pin: DC / RS
+    esp32_pin: GPIO27
+    notes: Low = command, high = data.
+  - component_pin: RST / RESET
+    esp32_pin: GPIO26
+    notes: Hardware reset at startup.
+  - component_pin: LED / BL
+    esp32_pin: ESP32 3.3 V
+    notes: Through the module resistor if fitted; never from a bare GPIO.
+  - component_pin: T_CS
+    esp32_pin: GPIO14
+    notes: Separate from display CS; this is the pin people forget.
+  - component_pin: T_IRQ
+    esp32_pin: Not connected
+    notes: Polling is used here; can go to a free GPIO later.
+  - component_pin: SD_CS
+    esp32_pin: Not connected
+    notes: Leave unused unless you add the card with its own CS handling.
+  steps:
+  - Disconnect power and confirm from the module documentation whether VCC/LED expect 3.3 V or a regulated 5 V input.
+  - Wire the shared SPI lines (18/23/19), display CS/DC/RST (5/27/26), backlight, then touch T_CS to GPIO14. Leave
+    T_IRQ and SD_CS unconnected.
+  - Upload, check the colour pattern, then touch the corners and note the raw values printed; you will need them
+    to calibrate touch to screen coordinates.
+code:
+  title: Colour test pattern plus raw touch coordinates
+  filename: ili9341_tft_touch.ino
+  wiring: VCC -> ESP32 3.3 V; GND -> ESP32 GND; SCK / CLK -> GPIO18; MOSI / SDI -> GPIO23; MISO / SDO -> GPIO19;
+    CS -> GPIO5; DC / RS -> GPIO27; RST / RESET -> GPIO26; LED / BL -> ESP32 3.3 V; T_CS -> GPIO14; T_IRQ -> Not
+    connected; SD_CS -> Not connected.
+  content: "#include <Arduino.h>\n#include <SPI.h>\n#include <Adafruit_GFX.h>\n#include <Adafruit_ILI9341.h>\n#include\
+    \ <XPT2046_Touchscreen.h>\n#define TFT_CS 5\n#define TFT_DC 27\n#define TFT_RST 26\n#define TOUCH_CS 14\nAdafruit_ILI9341\
+    \ tft(TFT_CS, TFT_DC, TFT_RST);\nXPT2046_Touchscreen ts(TOUCH_CS);\nvoid setup() {\n  Serial.begin(115200);\n\
+    \  SPI.begin(18, 19, 23, TFT_CS);\n  tft.begin();\n  tft.setRotation(1);  // landscape 320x240\n  tft.fillScreen(ILI9341_BLACK);\n\
+    \  tft.setTextColor(ILI9341_WHITE);\n  tft.setTextSize(3);\n  tft.setCursor(20, 30);\n  tft.println(\"ESP32\
+    \ Engine\");\n  tft.fillRect(20, 90, 60, 60, ILI9341_RED);\n  tft.fillRect(100, 90, 60, 60, ILI9341_GREEN);\n\
+    \  tft.fillRect(180, 90, 60, 60, ILI9341_BLUE);\n  if (!ts.begin()) Serial.println(\"Touch controller not responding;\
+    \ check T_CS and SPI wiring\");\n  else Serial.println(\"Touch ready: tap the screen\");\n}\nvoid loop() {\n\
+    \  if (ts.touched()) {\n    TS_Point p = ts.getPoint();\n    Serial.printf(\"raw touch x=%d y=%d z=%d (calibrate\
+    \ before mapping to pixels)\\n\", p.x, p.y, p.z);\n    delay(200);\n  }\n}\n"
+  notes: 'Raw touch values are not pixels: map them with the corner values you measured (map() plus rotation). Redrawing
+    the whole screen every loop causes flicker; update only what changed.'
+output: A landscape title with red/green/blue blocks. Each tap prints raw x/y/z; z rises with firmer pressure.
+how_it_works: The ILI9341 keeps its own frame memory, so the ESP32 sends commands (set window, write pixels) rather
+  than refreshing the panel continuously. The DC pin tells the controller whether each SPI byte is a command or
+  pixel data. The XPT2046 touch chip measures resistive layers with an ADC and shares SCK/MOSI/MISO; chip-selects
+  decide which device listens, so display CS and T_CS must never be tied together.
+applications:
+- Colour sensor dashboard
+- Menu interface with touch buttons
+- Weather station with graphs
+- Robot or machine status panel
+troubleshooting:
+- problem: White screen, backlight on
+  cause: DC/RST/CS swapped, wrong library pins, or module needs its documented supply.
+  fix: Recheck CS5/DC27/RST26 against the table and confirm VCC from the module docs.
+- problem: Display works, touch never responds
+  cause: T_CS not wired, or touch shares the display CS by mistake.
+  fix: Wire T_CS to GPIO14 and construct XPT2046_Touchscreen with that pin.
+- problem: Touch coordinates are mirrored or rotated
+  cause: Raw axes do not match the chosen screen rotation.
+  fix: Calibrate with corner taps and swap/invert axes in your mapping code.
+- problem: Random pixels or lockups at speed
+  cause: Long SPI wires or a weak 3.3 V rail with backlight on.
+  fix: Shorten wires, add supply capacitance near the module, and lower SPI speed if needed.
+faqs:
+- question: Why two chip-select pins?
+  answer: Display and touch are separate SPI chips. CS (GPIO5) selects the ILI9341; T_CS (GPIO14) selects the XPT2046.
+    Tying them together corrupts both conversations.
+- question: Can I power it from 5 V?
+  answer: Only if your exact module documents a 5 V input with regulator/level shifting. Signals must remain 3.3
+    V logic; ESP32 GPIO must never see 5 V.
+- question: How do I dim the backlight?
+  answer: If the LED pin is a bare backlight input, drive it through a transistor with ESP32 PWM. Do not PWM it
+    directly from a GPIO unless current is proven tiny.
+- question: Is the microSD slot usable at the same time?
+  answer: Yes, it is a third SPI device, but it needs its own CS pin and careful bus sharing; leave SD_CS unconnected
+    until you add it deliberately.
+quick_facts:
+- label: Pixels
+  value: 240 x 320, 65K colours
+  why: Real colour graphics, unlike monochrome OLED.
+- label: Bus
+  value: SPI 18/19/23
+  why: Plus CS5, DC27, RST26 for the display.
+- label: Touch
+  value: XPT2046 on T_CS GPIO14
+  why: Separate chip, separate CS, needs calibration.
+- label: Backlight
+  value: LED pin to 3.3 V
+  why: Check for an on-module resistor; never a bare GPIO.
+- label: Supply caution
+  value: Check module variant
+  why: 3.3 V and 5 V-regulator boards both exist.
+common_mistakes:
+- text: Forgetting T_CS, then wondering why touch is dead while the display works.
+- text: Assuming every red PCB module wants 5 V on VCC without reading its documentation.
+- text: Powering the backlight from a GPIO pin.
+- text: Treating raw touch values as pixel coordinates without calibration.
+sources:
+- title: Adafruit 2.8/3.2 inch TFT touch breakout guide
+  url: https://learn.adafruit.com/adafruit-2-8-and-3-2-color-tft-touchscreen-breakout-v2
+  note: Reference wiring, backlight and touch notes.
+- title: Adafruit ILI9341 library
+  url: https://github.com/adafruit/Adafruit_ILI9341
+  note: Display API used in the example.
+- title: XPT2046_Touchscreen library
+  url: https://github.com/PaulStoffregen/XPT2046_Touchscreen
+  note: Touch API used in the example.
+related_guides:
+- title: ESP32 OLED Display Tutorial
+  href: /guides/oled-display-esp32.html
+  description: Start with a simpler display before colour TFT.
+- title: ESP32 Pinout Explained
+  href: /guides/esp32-pinout.html
+  description: Confirm SPI and strapping pins on the 30-pin DevKit.
+related_projects:
+- title: ESP32 OLED Weather Clock
+  href: /projects/esp32-oled-weather-clock.html
+  description: A dashboard project that upgrades well to colour TFT.
+- title: ESP32 Rotary Encoder OLED Menu
+  href: /projects/esp32-rotary-encoder-menu.html
+  description: Menu ideas that also suit a touch screen.
+library: Adafruit ILI9341 + Adafruit GFX + XPT2046_Touchscreen

@@ -1,0 +1,208 @@
+slug: bh1750-light-sensor
+name: BH1750 Light Sensor
+category: Sensors
+difficulty: Beginner
+summary: Measure ambient light in lux over I2C - the right tool for auto-brightness, day/night detection and light
+  logging, instead of guessing from a raw analog value.
+date_modified: '2026-12-27'
+concise_layout: true
+show_time_estimates: false
+show_pinout_image: false
+board_family: Classic ESP32
+image: /assets/visuals/components/photos/bh1750-light-sensor-illustration.svg
+image_width: 1408
+image_height: 768
+image_alt: Illustration of BH1750 Light Sensor; not a verified physical pin layout - check your module pin labels
+hide_empty_downloads: true
+setup:
+  items:
+  - label: Board and software
+    value: 'Classic ESP32-WROOM-32 DevKit V1 (30-pin, 3.3 V logic) with the listed GPIOs exposed and unused. Arduino
+      IDE 2.x with the esp32 by Espressif Systems core; select ESP32 Dev Module for a generic WROOM board. Serial
+      Monitor: 115200 baud. Other board families need their own pin map.'
+  - label: Supported hardware
+    value: BH1750 breakout module (GY-302 style, I2C). Address is 0x23 with ADDR low, 0x5C with ADDR high.
+  - label: Prerequisites and parts
+    value: Jumper wires. Keep the sensor window uncovered and facing the light you want to measure.
+  - label: Libraries
+    value: Install "BH1750" by Christopher Laws (claws) from the Library Manager.
+  - label: Expected result
+    value: Light level in lux prints twice per second; covering the sensor drops it toward zero.
+  - label: Verification status
+    value: Documentation and source review only; not compiled or tested on hardware. The illustration identifies
+      the component family, not a verified physical pin layout. Follow the logical wiring diagram and the labels
+      printed on your actual module.
+related_components:
+- title: APDS-9960 Sensor
+  href: /components/apds9960-sensor.html
+  description: Colour, proximity and gesture sensing over I2C.
+- title: VEML6075 UV Sensor
+  href: /components/veml6075-uv-sensor.html
+  description: Ultraviolet index instead of visible lux.
+- title: ESP32 DevKit power and pins
+  href: /components/esp32-devkit.html
+  description: Check board labels, supply rails and GPIO restrictions.
+eli12: The BH1750 is a light meter. Instead of a raw number that means different things on every board, it reports
+  lux, the standard unit of brightness, so "300 lux" means the same thing in your code, your log and a reference
+  table.
+electrical:
+  supply: 3.3 V from the ESP32 (chip range about 2.4-3.6 V - do not power the bare chip from 5 V).
+  signal: I2C SDA on GPIO21 and SCL on GPIO22; pull-ups must pull to 3.3 V on the ESP32 side.
+  protection: Never apply 5 V to an ESP32 GPIO. Powering this module from 3.3 V keeps SDA/SCL at 3.3 V logic.
+  basis: ROHM BH1750FVI datasheet and the claws BH1750 library API.
+specs:
+- name: Measures
+  value: Ambient light in lux
+  why: Calibrated units, unlike a raw LDR divider reading.
+- name: Range
+  value: About 1 to 65535 lux
+  why: From dim rooms to bright daylight; direct sun can saturate it.
+- name: Interface
+  value: I2C at 0x23 (ADDR low) or 0x5C (ADDR high)
+  why: Two sensors can share a bus for indoor/outdoor comparison.
+- name: Resolution
+  value: 1 lux in high-resolution mode
+  why: Enough to see clouds pass and lamps switch.
+- name: Supply
+  value: 3.3 V; chip maximum about 3.6 V
+  why: A 5 V VCC pin is only safe if your module documents a regulator.
+- name: Response
+  value: Measurement takes roughly 120 ms in high-res mode
+  why: Fast enough for brightness control, not for flicker analysis.
+pinout:
+- pin: VCC
+  role: Supply
+  connects: ESP32 3.3 V
+  note: Chip maximum is about 3.6 V - use 3.3 V.
+- pin: GND
+  role: Return
+  connects: ESP32 GND
+  note: Common ground.
+- pin: SDA
+  role: I2C data
+  connects: GPIO21
+  note: Pull-ups to 3.3 V (usually on the module).
+- pin: SCL
+  role: I2C clock
+  connects: GPIO22
+  note: Shares the bus with other I2C devices.
+- pin: ADDR
+  role: Address select
+  connects: Not connected / GND (0x23)
+  note: Tie to 3.3 V for 0x5C if you need a second sensor.
+wiring:
+  open_full_size: true
+  image: /assets/visuals/components/wiring/bh1750-light-sensor-wiring.svg
+  illustration_alt: Logical wiring for BH1750 Light Sensor; terminal labels rather than physical pin positions
+  summary: VCC to ESP32 3.3 V, GND to GND, SDA to GPIO21, SCL to GPIO22. Default I2C address 0x23.
+  table_columns:
+  - Component terminal
+  - ESP32 / circuit connection
+  - Purpose and qualification
+  table_rows:
+  - component_pin: VCC
+    esp32_pin: ESP32 3.3 V
+    notes: Chip maximum is about 3.6 V - use 3.3 V.
+  - component_pin: GND
+    esp32_pin: ESP32 GND
+    notes: Common ground.
+  - component_pin: SDA
+    esp32_pin: GPIO21
+    notes: Pull-ups to 3.3 V (usually on the module).
+  - component_pin: SCL
+    esp32_pin: GPIO22
+    notes: Shares the bus with other I2C devices.
+  - component_pin: ADDR
+    esp32_pin: Not connected / GND (0x23)
+    notes: Tie to 3.3 V for 0x5C if you need a second sensor.
+  steps:
+  - Disconnect power. Confirm the module supply voltage and pin labels printed on your board.
+  - Connect VCC to ESP32 3.3 V, GND to GND (common ground), SDA to GPIO21 and SCL to GPIO22.
+  - Install the library, upload the sketch and open Serial Monitor at 115200 baud. If nothing is found, run an I2C
+    scanner before changing code.
+code:
+  title: Read ambient light in lux
+  filename: bh1750_sensor.ino
+  wiring: VCC to ESP32 3.3 V, GND to GND, SDA to GPIO21, SCL to GPIO22. Default I2C address 0x23.
+  content: "#include <Wire.h>\n#include <BH1750.h>\n\nBH1750 lightMeter;\n\nvoid setup() {\n  Serial.begin(115200);\n\
+    \  Wire.begin(21, 22);\n  if (!lightMeter.begin(BH1750::CONTINUOUS_HIGH_RES_MODE, 0x23)) {\n    Serial.println(\"\
+    BH1750 not found - check wiring and address 0x23/0x5C\");\n    while (true) delay(1000);\n  }\n}\n\nvoid loop()\
+    \ {\n  float lux = lightMeter.readLightLevel();\n  if (lux < 0) {\n    Serial.println(\"BH1750 read error\"\
+    );\n  } else {\n    Serial.printf(\"Light: %.1f lux\\n\", lux);\n  }\n  delay(500);\n}\n"
+  notes: readLightLevel() returns lux as a float, or a negative value on error. CONTINUOUS_HIGH_RES_MODE keeps measuring;
+    one-time modes save power for battery loggers.
+output: 'Lines like "Light: 342.5 lux" twice per second. Typical references: dim room tens of lux, office a few
+  hundred, overcast daylight thousands, direct sun tens of thousands.'
+how_it_works: A photodiode array produces current proportional to visible light; an internal ADC integrates it over
+  a measurement window and the chip reports the result scaled to lux, with spectral response close to the human
+  eye.
+applications:
+- Automatic display or LED brightness
+- Day/night detection for street lights and garden projects
+- Light logging for plants and greenhouses
+troubleshooting:
+- problem: BH1750 not found
+  cause: ADDR pin selects 0x5C, or SDA/SCL swapped.
+  fix: Run an I2C scanner; pass the answering address to begin().
+- problem: Reading stuck at maximum outdoors
+  cause: Direct sunlight exceeds the measurement range.
+  fix: Shade the sensor or accept saturation at midday; log trends instead of peak sun.
+- problem: Lux jumps when the enclosure lid closes
+  cause: The window is shaded or tinted by the enclosure.
+  fix: Mount the sensor with a clear view of the light it should judge.
+faqs:
+- question: BH1750 or an LDR on an analog pin?
+  answer: An LDR is cheaper but uncalibrated and non-linear. The BH1750 gives lux directly, which makes thresholds
+    portable between builds - worth it for anything beyond a rough dark/light switch.
+- question: What lux level counts as "dark"?
+  answer: 'It depends on your use: below about 10 lux is quite dark indoors, a lit room is typically 100-500 lux.
+    Log your real environment first, then set thresholds with hysteresis.'
+- question: Can I use two BH1750 sensors?
+  answer: Yes - one at 0x23 (ADDR low) and one at 0x5C (ADDR high) on the same bus, for example indoor versus outdoor
+    light.
+- question: Why does the reading lag when I cover the sensor?
+  answer: High-resolution mode integrates for roughly 120 ms per measurement. That smoothing is normal and helps
+    brightness control stay stable.
+sources:
+- title: ROHM BH1750FVI
+  url: https://www.rohm.com/products/sensors-mems/light-sensors/ambient-light-sensor-ics/bh1750fvi-product
+  note: 'Manufacturer datasheet: lux range, supply and addresses.'
+- title: BH1750 Arduino library
+  url: https://github.com/claws/BH1750
+  note: begin/readLightLevel API used here.
+related_guides:
+- title: I2C communication guide
+  href: /guides/i2c-communication.html
+  description: Bus wiring, pull-ups and address scanning.
+- title: Sensor hysteresis guide
+  href: /guides/esp32-sensor-hysteresis.html
+  description: Stop day/night switching from flickering at dusk.
+related_projects:
+- title: Smart Street Light
+  href: /projects/esp32-smart-street-light.html
+  description: Switch lighting based on ambient lux.
+- title: IoT Weather Station
+  href: /projects/esp32-iot-weather-station.html
+  description: Log light alongside weather data.
+library: BH1750 by Christopher Laws (claws)
+quick_facts:
+- label: Measures
+  value: Ambient light in lux
+  why: Calibrated units for portable thresholds.
+- label: Range
+  value: About 1-65535 lux
+  why: Dim room to bright daylight.
+- label: Address
+  value: 0x23 or 0x5C
+  why: ADDR pin selects; two can share a bus.
+- label: Pins
+  value: GPIO21 SDA, GPIO22 SCL
+  why: Standard ESP32 I2C defaults.
+- label: Supply
+  value: 3.3 V only
+  why: Chip maximum is about 3.6 V.
+common_mistakes:
+- text: Powering the module from 5 V without a documented regulator.
+- text: Using address 0x23 when ADDR is tied high (0x5C).
+- text: Burying the sensor inside a tinted enclosure and trusting absolute lux.
+- text: Single-threshold day/night switching with no hysteresis, so it flickers at dusk.

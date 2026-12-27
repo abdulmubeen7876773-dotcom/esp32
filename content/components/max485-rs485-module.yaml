@@ -1,0 +1,238 @@
+slug: max485-rs485-module
+name: MAX485 RS485 Module
+category: Communication Modules
+difficulty: Intermediate
+summary: 'RS485 differential serial for long wired links, with a catch: the MAX485 is a 5 V part whose RO output
+  can drive 5 V into your ESP32. Level-shift it, or use a 3.3 V MAX3485 instead.'
+date_modified: '2026-12-27'
+concise_layout: true
+show_time_estimates: false
+show_pinout_image: false
+board_family: Classic ESP32
+image: /assets/visuals/components/photos/max485-rs485-module-illustration.svg
+image_width: 1408
+image_height: 768
+image_alt: Illustration of MAX485 RS485 Module; check your module pin labels
+hide_empty_downloads: true
+setup:
+  items:
+  - label: Board and software
+    value: 'Classic ESP32-WROOM-32 30-pin DevKit V1, Arduino IDE 2.x with esp32 by Espressif Systems core 3.x. Serial
+      Monitor: 115200 baud. Other ESP32 families need their own pin map.'
+  - label: Supported hardware
+    value: 'MAX485 module (RO, DI, DE, RE, A, B, VCC, GND) powered at 5 V, with a level shifter or resistor divider
+      on RO. Simpler alternative: a MAX3485-based 3.3 V module wired the same way.'
+  - label: Prerequisites and parts
+    value: A second RS485 node (another module, USB-RS485 adapter or Modbus device), twisted-pair cable, and a level
+      shifter or two resistors for the RO divider.
+  - label: Libraries
+    value: No third-party library. Serial2 (UART2) is bundled with the core; Modbus libraries can sit on top later.
+  - label: Expected result
+    value: A PING message transmits every 2 seconds and any reply prints on the Serial Monitor.
+  - label: Verification status
+    value: Documentation and source review only; not compiled or tested on hardware. The illustration identifies
+      the module family, not a verified physical pin layout. Follow the logical wiring table and the labels printed
+      on your actual module.
+quick_facts:
+- label: UART pins
+  value: RX2 16, TX2 17
+  why: Serial2 in the example.
+- label: Direction pin
+  value: DE+RE tied to GPIO4
+  why: HIGH transmit, LOW receive.
+- label: Voltage trap
+  value: RO is 5 V on MAX485
+  why: Level-shift or use MAX3485 3.3 V.
+- label: Cable
+  value: Twisted pair A/B plus GND
+  why: 120 ohm termination at both ends.
+- label: Baud
+  value: 9600 to start
+  why: Raise it only on short, clean runs.
+related_components:
+- title: ESP32 DevKit power and pins
+  href: /components/esp32-devkit.html
+  description: Check board labels, supply rails and GPIO restrictions.
+- title: Through-Hole Resistors
+  href: /components/through-hole-resistors.html
+  description: Divider and pull-up resistor selection.
+eli12: 'RS485 sends serial data as the difference between two wires (A and B), so noise that hits both wires cancels
+  out. That lets UART-style data travel hundreds of metres between buildings and machines.
+
+
+  It is half-duplex: one pair of wires takes turns sending and receiving, steered by the DE/RE pins. The trap on
+  this page is voltage: the classic MAX485 runs on 5 V and its RO pin outputs 5 V logic, which an ESP32 GPIO must
+  never see.'
+electrical:
+  supply: MAX485 VCC at 5 V. ESP32 stays on its own 3.3 V; grounds common between nodes for a reference.
+  signal: DI from GPIO17 (TX2, 3.3 V is above the MAX485 2.0 V input threshold). RO into GPIO16 (RX2) ONLY through
+    a level shifter or divider. DE and RE tied together to GPIO4.
+  protection: 'Never connect RO directly to an ESP32 GPIO: it swings to 5 V. Use a BSS138 level shifter, a divider
+    (for example 1k/2k), or switch to a 3.3 V MAX3485 module. Fit 120 ohm termination at the two cable ends only.'
+  basis: Analog Devices MAX485 and MAX3485 datasheets.
+specs:
+- name: Standard
+  value: RS485 half-duplex differential pair
+  why: One twisted pair, A and B, plus ground reference.
+- name: MAX485 supply
+  value: 5 V part (4.75-5.25 V)
+  why: 'RO output swings to 5 V: level-shift before the ESP32.'
+- name: 3.3 V alternative
+  value: MAX3485 (3.0-3.6 V)
+  why: Same wiring, no level shifting needed.
+- name: Distance / speed
+  value: Up to about 1200 m at low baud
+  why: 9600 baud is a safe starting point.
+- name: Termination
+  value: 120 ohm at each cable end
+  why: Matches twisted-pair impedance; not at every node.
+- name: Nodes
+  value: Up to 32 unit loads on one bus
+  why: Enough for a building full of sensors.
+pinout:
+- pin: VCC
+  role: Supply
+  connects: 5 V (MAX485) or 3.3 V (MAX3485)
+  note: Match the chip on your module.
+- pin: GND
+  role: Return
+  connects: ESP32 GND and bus ground
+  note: Common reference between nodes.
+- pin: RO
+  role: Receiver output
+  connects: Level shifter/divider, then GPIO16
+  note: '5 V swing on MAX485: never direct to GPIO.'
+- pin: DI
+  role: Driver input
+  connects: GPIO17 (TX2)
+  note: 3.3 V logic satisfies MAX485 input threshold.
+- pin: DE
+  role: Driver enable
+  connects: GPIO4 (tied to RE)
+  note: HIGH to transmit.
+- pin: RE
+  role: Receiver enable (active LOW)
+  connects: GPIO4 (tied to DE)
+  note: LOW to receive.
+- pin: A / B
+  role: Differential bus
+  connects: Twisted pair to other nodes A/B
+  note: Keep A-to-A, B-to-B; 120 ohm at cable ends.
+wiring:
+  open_full_size: true
+  image: /assets/visuals/components/wiring/max485-rs485-module-wiring.svg
+  illustration_alt: Logical wiring for MAX485 RS485 Module; terminal labels rather than physical pin positions
+  summary: 'RS485 differential serial for long wired links, with a catch: the MAX485 is a 5 V part whose RO output
+    can drive 5 V into your ESP32. Level-shift it, or use a 3.3 V MAX3485 instead.'
+  table_columns:
+  - Component terminal
+  - ESP32 / circuit connection
+  - Purpose and qualification
+  table_rows:
+  - component_pin: VCC
+    esp32_pin: 5 V (MAX485) or 3.3 V (MAX3485)
+    notes: Match the chip on your module.
+  - component_pin: GND
+    esp32_pin: ESP32 GND and bus ground
+    notes: Common reference between nodes.
+  - component_pin: RO
+    esp32_pin: Level shifter/divider, then GPIO16
+    notes: '5 V swing on MAX485: never direct to GPIO.'
+  - component_pin: DI
+    esp32_pin: GPIO17 (TX2)
+    notes: 3.3 V logic satisfies MAX485 input threshold.
+  - component_pin: DE
+    esp32_pin: GPIO4 (tied to RE)
+    notes: HIGH to transmit.
+  - component_pin: RE
+    esp32_pin: GPIO4 (tied to DE)
+    notes: LOW to receive.
+  - component_pin: A / B
+    esp32_pin: Twisted pair to other nodes A/B
+    notes: Keep A-to-A, B-to-B; 120 ohm at cable ends.
+  steps:
+  - 'Decide your voltage strategy first: MAX485 at 5 V with RO level-shifted, or a MAX3485 module at 3.3 V with
+    direct wiring.'
+  - Disconnect power. Connect VCC and GND, DI to GPIO17, DE and RE together to GPIO4.
+  - Connect RO to GPIO16 through a level shifter or 1k/2k divider (direct only on a MAX3485 module).
+  - Wire A/B twisted pair to the second node, fit 120 ohm termination at both cable ends, and join grounds.
+  - Upload the sketch and confirm PING goes out and replies print.
+code:
+  title: Half-duplex ping on UART2 with DE/RE control
+  filename: max485_rs485.ino
+  wiring: VCC -> 5 V (MAX485) or 3.3 V (MAX3485); GND -> ESP32 GND and bus ground; RO -> Level shifter/divider,
+    then GPIO16; DI -> GPIO17 (TX2); DE -> GPIO4 (tied to RE); RE -> GPIO4 (tied to DE); A / B -> Twisted pair to
+    other nodes A/B
+  content: "#include <Arduino.h>\n\n// RO must reach GPIO16 through a level shifter/divider (MAX485 is 5 V),\n//\
+    \ or use a 3.3 V MAX3485 module. DI <- GPIO17, DE+RE <- GPIO4.\nconstexpr int PIN_DE_RE = 4;\nconstexpr int\
+    \ PIN_RX2 = 16;\nconstexpr int PIN_TX2 = 17;\nuint32_t lastSend = 0;\nint counter = 0;\n\nvoid setup() {\n \
+    \ Serial.begin(115200);\n  pinMode(PIN_DE_RE, OUTPUT);\n  digitalWrite(PIN_DE_RE, LOW);          // receive\
+    \ mode\n  Serial2.begin(9600, SERIAL_8N1, PIN_RX2, PIN_TX2);\n  Serial.println(\"RS485 ready at 9600 baud\"\
+    );\n}\n\nvoid loop() {\n  while (Serial2.available()) {\n    Serial.write(Serial2.read());        // print whatever\
+    \ arrives\n  }\n  if (millis() - lastSend >= 2000) {\n    lastSend = millis();\n    digitalWrite(PIN_DE_RE,\
+    \ HIGH);       // transmit mode\n    Serial2.printf(\"PING %d\\n\", counter++);\n    Serial2.flush();      \
+    \               // wait until last bit is out\n    digitalWrite(PIN_DE_RE, LOW);        // back to receive\n\
+    \  }\n}\n"
+  notes: Serial2.flush() before dropping DE is essential, otherwise the last byte is cut off. Both nodes need the
+    same baud and framing. For Modbus RTU, keep this wiring and add a Modbus library that controls DE/RE the same
+    way.
+output: PING N transmits every 2 seconds; a second node echoing or replying shows its text on the monitor. Garbled
+  characters usually mean baud mismatch or A/B swapped.
+how_it_works: The driver forces A and B apart by a couple of volts for one bit state and together/reversed for the
+  other; the receiver reads only the difference, rejecting common-mode noise over long cables. DE enables the driver
+  and RE enables the receiver, so one pair carries both directions in turn. Termination resistors at the cable ends
+  absorb reflections that would otherwise corrupt bits.
+applications:
+- Modbus RTU sensors and meters
+- Long wired links between buildings
+- Industrial controllers and PLC communication
+common_mistakes:
+- text: Wiring 5 V RO straight into an ESP32 GPIO.
+- text: Fitting termination resistors at every node instead of only the cable ends.
+- text: Forgetting flush() and truncating the last byte.
+- text: Running A and B as separate untwisted wires over distance.
+troubleshooting:
+- problem: Nothing received, ever
+  cause: DE/RE stuck HIGH, A/B swapped, or RO level shifting wrong.
+  fix: Confirm GPIO4 returns LOW after sending, swap A/B once, and measure RO swing at GPIO16 stays within 3.3 V.
+- problem: First or last character missing
+  cause: DE dropped before transmission finished.
+  fix: Call Serial2.flush() before setting DE LOW, as in the example.
+- problem: Works on the bench, fails on long cable
+  cause: Missing termination or no ground reference.
+  fix: Fit 120 ohm at both cable ends, use twisted pair and join node grounds.
+faqs:
+- question: MAX485 or MAX3485 for ESP32?
+  answer: 'MAX3485 if you can: it runs at 3.3 V and wires directly. MAX485 modules are cheaper and everywhere, but
+    RO must be level-shifted.'
+- question: Why does DI work without shifting?
+  answer: The MAX485 input threshold is 2.0 V, so a 3.3 V ESP32 output is a valid HIGH. Only the RO output direction
+    is dangerous.
+- question: How many nodes and how far?
+  answer: Up to 32 unit loads and about 1200 m at low baud with proper cable and termination; speed and distance
+    trade against each other.
+- question: Is this Modbus?
+  answer: RS485 is the electrical layer; Modbus RTU is a protocol on top. This page proves the wiring, then a Modbus
+    library adds addressing and CRC.
+sources:
+- title: Analog Devices MAX485 datasheet
+  url: https://www.analog.com/media/en/technical-documentation/data-sheets/MAX1487-MAX491.pdf
+  note: 5 V supply, thresholds and RO output levels.
+- title: Analog Devices MAX3485 datasheet
+  url: https://www.analog.com/media/en/technical-documentation/data-sheets/MAX3483-MAX3488.pdf
+  note: 3.3 V alternative with the same pinout.
+related_guides:
+- title: ESP32 pinout guide
+  href: /guides/esp32-pinout.html
+  description: Check GPIO roles, strapping pins and ADC banks before wiring.
+- title: I2C communication and scanner
+  href: /guides/i2c-communication.html
+  description: Verify wiring, pull-ups and device addresses first.
+related_projects:
+- title: ESP32 IoT Weather Station
+  href: /projects/esp32-iot-weather-station.html
+  description: Battery-friendly environmental logging.
+- title: ESP32 RFID Access Control System
+  href: /projects/esp32-rfid-access-control-system.html
+  description: SPI peripherals and access logic.
+library: None (built-in Serial2 UART)

@@ -1,0 +1,226 @@
+slug: lm2596-buck-converter
+name: LM2596 Buck Converter
+category: Power Components
+difficulty: Beginner
+summary: Step a higher DC voltage (for example 12 V) down to a clean 5 V for the ESP32 VIN pin with an LM2596 module.
+  Set the output voltage with a multimeter before connecting the ESP32.
+date_modified: '2026-12-27'
+concise_layout: true
+show_time_estimates: false
+show_pinout_image: false
+board_family: Classic ESP32
+image: /assets/visuals/components/photos/lm2596-buck-converter-illustration.svg
+image_width: 1408
+image_height: 768
+image_alt: Illustration of LM2596 Buck Converter; not a verified physical pin layout
+hide_empty_downloads: true
+setup:
+  items:
+  - label: Board and software
+    value: 'Classic ESP32-WROOM-32 30-pin DevKit V1 (15 pins per side), Arduino IDE 2.x, esp32 by Espressif Systems
+      core. Select ESP32 Dev Module for a generic WROOM board. Serial Monitor: 115200 baud unless the code says
+      otherwise. Other ESP32 families need their own pin map.'
+  - label: Supported hardware
+    value: LM2596 adjustable buck module, DC source above your target output (e.g. 9-24 V for 5 V out), multimeter,
+      small screwdriver for the trim potentiometer.
+  - label: Prerequisites and parts
+    value: 'Know your source voltage/current and target: 5.0 V into ESP32 VIN is the forgiving choice. Never connect
+      first and adjust later.'
+  - label: Libraries
+    value: No library needed. The optional monitor sketch uses the core ADC.
+  - label: Expected result
+    value: Module output measured at 5.0 V on the multimeter, ESP32 runs from VIN, and the optional sketch reports
+      the rail voltage.
+  - label: Verification status
+    value: Documentation and source review only. Not compiled or tested on hardware. The illustration is not a verified
+      physical pin layout; follow the logical wiring table and the labels/documentation for your actual module.
+related_components:
+- title: ESP32 DevKit power and pins
+  href: /components/esp32-devkit.html
+  description: Check board labels, supply rails and GPIO restrictions.
+- title: Electrolytic Capacitors
+  href: /components/electrolytic-capacitors.html
+  description: Output smoothing and polarity.
+- title: 18650 Cell and Holder
+  href: /components/battery-18650-holder.html
+  description: Why a single cell needs boost, not buck.
+- title: Solenoid Lock 12V
+  href: /components/solenoid-lock-12v.html
+  description: A 12 V load that can share the upstream supply, not the 5 V rail.
+eli12: 'A buck converter is an efficient step-down translator for electricity: it chops the input voltage rapidly
+  and smooths it, so 12 V in becomes 5 V out without wasting the difference as heat like a simple regulator would.
+  The little blue potentiometer decides the output voltage, which is why you set it before the ESP32 ever sees it.'
+electrical:
+  supply: 'Input must exceed output by roughly 1.5-2 V or more (dropout/headroom): for 5 V out, feed at least about
+    7 V. Output set to 5.0 V -> ESP32 VIN, grounds common. Alternatively 3.3 V out -> 3.3 V pin, but VIN/5 V is
+    more forgiving of small errors.'
+  signal: 'Optional monitor: output + -> 100 k ohm -> GPIO34 -> 100 k ohm -> GND halves 5 V to 2.5 V for the ADC.
+    ESP32 GPIO is 3.3 V logic; the raw 5 V rail must never touch a GPIO.'
+  protection: Module "3 A" claims need a heatsink and airflow; plan on roughly 1-1.5 A continuous without one and
+    derate in hot enclosures. Observe input/output polarity, and fuse the input for larger sources.
+  basis: Texas Instruments LM2596 datasheet and module practice.
+specs:
+- name: Type
+  value: Step-down (buck) switching regulator
+  why: Efficient; cannot boost a lower voltage up.
+- name: Input range
+  value: Up to ~40 V (module dependent)
+  why: Stay well inside your module rating; input must exceed output.
+- name: Output
+  value: Adjustable, set by potentiometer
+  why: Measure before connecting loads. Many turns, fine adjustment.
+- name: Current
+  value: Chip rated 3 A; derate without heatsink
+  why: Heat, not the headline number, is the real limit.
+- name: Efficiency
+  value: Typically 75-90%
+  why: Far cooler than a linear regulator dropping 12 V to 5 V.
+- name: Ripple
+  value: Tens of mV typical on cheap modules
+  why: Add capacitance for noise-sensitive loads.
+pinout:
+- pin: IN+
+  role: Input positive
+  connects: DC source + (e.g. 12 V)
+  note: Must exceed output by ~1.5-2 V or more.
+- pin: IN-
+  role: Input negative
+  connects: DC source - / common GND
+  note: Join with ESP32 GND.
+- pin: OUT+
+  role: Regulated output
+  connects: ESP32 VIN (set 5.0 V first)
+  note: Measure with a multimeter before connecting.
+- pin: OUT-
+  role: Output negative
+  connects: ESP32 GND
+  note: Common ground.
+- pin: Divider midpoint (optional)
+  role: Rail monitor
+  connects: GPIO34 via 100 k / 100 k from OUT+
+  note: Halves 5 V to ~2.5 V; never raw 5 V to GPIO.
+wiring:
+  open_full_size: true
+  image: /assets/visuals/components/wiring/lm2596-buck-converter-wiring.svg
+  illustration_alt: Logical wiring for LM2596 Buck Converter; terminal labels rather than physical pin positions
+  summary: IN+ -> DC source + (e.g. 12 V); IN- -> DC source - / common GND; OUT+ -> ESP32 VIN (set 5.0 V first);
+    OUT- -> ESP32 GND; Divider midpoint (optional) -> GPIO34 via 100 k / 100 k from OUT+.
+  table_columns:
+  - Component terminal
+  - ESP32 / circuit connection
+  - Purpose and qualification
+  table_rows:
+  - component_pin: IN+
+    esp32_pin: DC source + (e.g. 12 V)
+    notes: Must exceed output by ~1.5-2 V or more.
+  - component_pin: IN-
+    esp32_pin: DC source - / common GND
+    notes: Join with ESP32 GND.
+  - component_pin: OUT+
+    esp32_pin: ESP32 VIN (set 5.0 V first)
+    notes: Measure with a multimeter before connecting.
+  - component_pin: OUT-
+    esp32_pin: ESP32 GND
+    notes: Common ground.
+  - component_pin: Divider midpoint (optional)
+    esp32_pin: GPIO34 via 100 k / 100 k from OUT+
+    notes: Halves 5 V to ~2.5 V; never raw 5 V to GPIO.
+  steps:
+  - Connect only the input source. Measure OUT+ to OUT- and turn the potentiometer (often many turns) until it reads
+    5.0 V. Some pots turn the "wrong" way; watch the meter, not assumptions.
+  - Power down, wire OUT+ to ESP32 VIN and OUT- to GND, grounds common. Optionally add the 100 k/100 k monitor divider
+    to GPIO34.
+  - Power up and confirm the ESP32 boots and the rail stays near 5 V under Wi-Fi load; re-check module temperature
+    after a few minutes.
+code:
+  title: Monitor the regulated rail on GPIO34 (optional)
+  filename: lm2596_rail_monitor.ino
+  wiring: IN+ -> DC source + (e.g. 12 V); IN- -> DC source - / common GND; OUT+ -> ESP32 VIN (set 5.0 V first);
+    OUT- -> ESP32 GND; Divider midpoint (optional) -> GPIO34 via 100 k / 100 k from OUT+.
+  content: "#include <Arduino.h>\nconst int SENSE_PIN = 34;\nconst float DIVIDER = 2.0f;  // 100k/100k\nvoid setup()\
+    \ {\n  Serial.begin(115200);\n  analogSetPinAttenuation(SENSE_PIN, ADC_11db);\n}\nvoid loop() {\n  uint32_t\
+    \ sum = 0;\n  for (int i = 0; i < 16; i++) { sum += analogReadMilliVolts(SENSE_PIN); delay(2); }\n  float railV\
+    \ = (sum / 16.0f) / 1000.0f * DIVIDER;\n  Serial.printf(\"LM2596 output approx %.2f V (verify with multimeter)\\\
+    n\", railV);\n  delay(2000);\n}\n"
+  notes: The sketch only monitors; it cannot set the voltage. The potentiometer and your multimeter do that, before
+    the ESP32 is connected.
+output: Serial prints about 5.0 V every two seconds, matching the multimeter within ADC/divider tolerance.
+how_it_works: The LM2596 switches current through an inductor at about 150 kHz. The duty cycle of that switching
+  sets the average output voltage, and a feedback pin compares a divided sample of the output against an internal
+  reference, adjusting duty cycle to hold it steady as load and input vary. Because energy is transferred in pulses
+  rather than burned off, efficiency is high, but the output carries some switching ripple and the chip/inductor
+  heat up as current rises, hence derating and heatsinks.
+applications:
+- Powering ESP32 from a 12 V supply or vehicle battery (with suitable protection)
+- Shared 5 V rail for ESP32 plus sensors
+- Bench supply step-down
+- Solar/battery systems with higher-voltage packs
+troubleshooting:
+- problem: Output will not go as low as 5 V
+  cause: Input too close to output, or potentiometer at end of travel / faulty module.
+  fix: Raise input headroom, turn the pot slowly through its range while watching the meter, try another module.
+- problem: ESP32 resets under load
+  cause: Module current-limited/overheating, or input source sagging.
+  fix: Reduce load, add heatsink/airflow, use a stronger input supply and thicker wires.
+- problem: Output voltage drifts with load
+  cause: Cheap module, hot chip, or measuring at the end of thin wires.
+  fix: Measure at the module terminals, improve cooling, add output capacitance.
+- problem: Module died instantly
+  cause: Reverse polarity on input or output short.
+  fix: Check polarity before power, fuse the input, replace the module; these rarely survive reversal.
+faqs:
+- question: Can it make 5 V from a single 18650 cell?
+  answer: No. A buck only steps down, and a cell is already below 5 V. Use a boost or buck-boost for single-cell
+    projects.
+- question: 5 V to VIN or 3.3 V to the 3.3 V pin?
+  answer: '5 V to VIN is the forgiving default: the DevKit regulator cleans it up. Direct 3.3 V works only if set
+    accurately and never adjusted while connected.'
+- question: Why set voltage before connecting the ESP32?
+  answer: Modules often ship set near input voltage or mid-range. Connecting first can put 12 V-class voltage on
+    VIN or worse, the 3.3 V pin.
+- question: How much current can I really draw?
+  answer: Treat 3 A as a heatsinked chip limit, not a module promise. Around 1-1.5 A continuous without a heatsink
+    is a sane plan; check temperature.
+quick_facts:
+- label: Rule one
+  value: Set voltage first, then connect
+  why: Multimeter before ESP32, every time.
+- label: Headroom
+  value: Input > output + ~1.5-2 V
+  why: It cannot boost.
+- label: Target
+  value: 5.0 V into VIN
+  why: Forgiving and regulator-cleaned.
+- label: Current
+  value: Derate without heatsink
+  why: Headline 3 A needs cooling.
+- label: Monitor
+  value: 100k/100k to GPIO34
+  why: Never raw 5 V into a GPIO.
+common_mistakes:
+- text: Connecting the ESP32 before setting the output voltage.
+- text: Feeding 5 V in and expecting 5 V out (no headroom), or expecting boost behaviour.
+- text: Believing the 3 A headline without a heatsink in a closed box.
+- text: Reversing IN+/IN- polarity.
+sources:
+- title: Texas Instruments LM2596 datasheet
+  url: https://www.ti.com/lit/ds/symlink/lm2596.pdf
+  note: Dropout, current and thermal limits.
+- title: Texas Instruments LM2596 product page
+  url: https://www.ti.com/product/LM2596
+  note: Variants and design resources.
+related_guides:
+- title: ESP32 Pinout Explained
+  href: /guides/esp32-pinout.html
+  description: VIN, 3.3 V and GND pins on the DevKit.
+- title: ESP32 Analog Input (ADC)
+  href: /guides/analog-inputs.html
+  description: Reading the rail monitor divider on GPIO34.
+related_projects:
+- title: ESP32 Smart Power Strip Simulator
+  href: /projects/esp32-smart-power-strip.html
+  description: Power-distribution project context.
+- title: ESP32 AC Power Monitor
+  href: /projects/esp32-ac-power-monitor.html
+  description: Measure power while powering the node safely.
+library: None (core ADC for optional monitor)

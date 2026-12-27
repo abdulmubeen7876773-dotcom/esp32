@@ -1,0 +1,202 @@
+slug: ds18b20-temperature-probe
+name: DS18B20 Waterproof Temperature Probe
+category: Sensors
+difficulty: Beginner
+summary: Measure liquid or soil temperature with a sealed stainless probe on a 1-Wire bus. Several probes can share
+  one GPIO, each with its own factory address.
+date_modified: '2026-12-27'
+concise_layout: true
+show_time_estimates: false
+show_pinout_image: false
+board_family: Classic ESP32
+image: /assets/visuals/components/photos/ds18b20-temperature-probe-illustration.svg
+image_width: 1408
+image_height: 768
+image_alt: Illustration of DS18B20 Waterproof Temperature Probe; not a verified physical pin layout - check your
+  module pin labels
+hide_empty_downloads: true
+setup:
+  items:
+  - label: Board and software
+    value: 'Classic ESP32-WROOM-32 DevKit V1 (30-pin, 3.3 V logic) with the listed GPIOs exposed and unused. Arduino
+      IDE 2.x with the esp32 by Espressif Systems core; select ESP32 Dev Module for a generic WROOM board. Serial
+      Monitor: 115200 baud. Other board families need their own pin map.'
+  - label: Supported hardware
+    value: Waterproof DS18B20 probe (3 wires). Wire colours are usually red = VDD, black = GND, yellow or white
+      = DATA, but colours vary by seller - verify before powering.
+  - label: Prerequisites and parts
+    value: 'A 4.7 kOhm pull-up resistor for the data line. Optional: a second probe to try multi-sensor addressing.'
+  - label: Libraries
+    value: Install "OneWire" by Paul Stoffregen and "DallasTemperature" by Miles Burton from the Library Manager.
+  - label: Expected result
+    value: Probe temperature in degrees C prints about once per second; a disconnected probe is reported clearly
+      instead of as a fake value.
+  - label: Verification status
+    value: Documentation and source review only; not compiled or tested on hardware. The illustration identifies
+      the component family, not a verified physical pin layout. Follow the logical wiring diagram and the labels
+      printed on your actual module.
+related_components:
+- title: DHT11 Temperature and Humidity Sensor
+  href: /components/dht11-sensor.html
+  description: Air temperature and humidity for comparison.
+- title: BME280 Sensor
+  href: /components/bme280.html
+  description: Board-level temperature, humidity and pressure over I2C.
+- title: ESP32 DevKit power and pins
+  href: /components/esp32-devkit.html
+  description: Check board labels, supply rails and GPIO restrictions.
+eli12: The DS18B20 is a digital thermometer sealed inside a metal tube on a cable, so it can go into water, soil
+  or a tank while the ESP32 stays dry. It talks over one data wire (1-Wire) and each probe has a unique serial number.
+electrical:
+  supply: 3.3 V from the ESP32 (probe range 3.0-5.5 V; 3.3 V keeps DATA at safe logic level).
+  signal: 1-Wire DATA on GPIO4 with a mandatory 4.7 kOhm pull-up to 3.3 V.
+  protection: Never pull DATA up to 5 V into a GPIO. The sealed tip can go in water; the cable joint and ESP32 end
+    must stay dry.
+  basis: Analog Devices (Maxim) DS18B20 datasheet and the DallasTemperature library API.
+specs:
+- name: Measures
+  value: Temperature only
+  why: No humidity - pair with another sensor if you need both.
+- name: Range
+  value: -55 to +125 C
+  why: The probe cable and sealing usually limit practical use well before the chip limits.
+- name: Accuracy
+  value: +/-0.5 C from -10 to +85 C
+  why: Much better than a DHT11 for liquids and control loops.
+- name: Interface
+  value: 1-Wire on GPIO4, 4.7 kOhm pull-up
+  why: Multiple probes share one pin; each has a unique 64-bit address.
+- name: Resolution
+  value: 9-12 bit, programmable
+  why: 12-bit gives 0.0625 C steps but takes up to 750 ms per conversion.
+- name: Form factor
+  value: Sealed stainless probe on a cable
+  why: Made for water tanks, soil and outdoor air where a bare board would corrode.
+pinout:
+- pin: VDD (often red)
+  role: Supply
+  connects: ESP32 3.3 V
+  note: Verify wire colours for your probe before connecting.
+- pin: DATA (often yellow/white)
+  role: 1-Wire data
+  connects: GPIO4
+  note: Needs a 4.7 kOhm pull-up resistor to 3.3 V.
+- pin: GND (often black)
+  role: Return
+  connects: ESP32 GND
+  note: Common ground with the ESP32.
+wiring:
+  open_full_size: true
+  image: /assets/visuals/components/wiring/ds18b20-temperature-probe-wiring.svg
+  illustration_alt: Logical wiring for DS18B20 Waterproof Temperature Probe; terminal labels rather than physical
+    pin positions
+  summary: VDD to ESP32 3.3 V, GND to GND, DATA to GPIO4 with a 4.7 kOhm pull-up between DATA and 3.3 V.
+  table_columns:
+  - Component terminal
+  - ESP32 / circuit connection
+  - Purpose and qualification
+  table_rows:
+  - component_pin: VDD (often red)
+    esp32_pin: ESP32 3.3 V
+    notes: Verify wire colours for your probe before connecting.
+  - component_pin: DATA (often yellow/white)
+    esp32_pin: GPIO4
+    notes: Needs a 4.7 kOhm pull-up resistor to 3.3 V.
+  - component_pin: GND (often black)
+    esp32_pin: ESP32 GND
+    notes: Common ground with the ESP32.
+  steps:
+  - Disconnect power. Identify VDD, DATA and GND for your probe - do not trust wire colours blindly.
+  - Connect VDD to 3.3 V, GND to GND, DATA to GPIO4, and a 4.7 kOhm resistor between DATA and 3.3 V.
+  - Install OneWire and DallasTemperature, upload, and open Serial Monitor at 115200 baud. Hold the probe tip in
+    warm water and watch the value climb.
+code:
+  title: Read one probe by index with disconnect detection
+  filename: ds18b20_probe.ino
+  wiring: VDD to ESP32 3.3 V, GND to GND, DATA to GPIO4 with a 4.7 kOhm pull-up between DATA and 3.3 V.
+  content: "#include <OneWire.h>\n#include <DallasTemperature.h>\n\n#define ONE_WIRE_PIN 4\n\nOneWire oneWire(ONE_WIRE_PIN);\n\
+    DallasTemperature sensors(&oneWire);\n\nvoid setup() {\n  Serial.begin(115200);\n  sensors.begin();\n  Serial.printf(\"\
+    Found %d probe(s)\\n\", sensors.getDeviceCount());\n}\n\nvoid loop() {\n  sensors.requestTemperatures();  //\
+    \ waits for conversion (up to 750 ms at 12-bit)\n  float tempC = sensors.getTempCByIndex(0);\n  if (tempC ==\
+    \ DEVICE_DISCONNECTED_C) {\n    Serial.println(\"Probe disconnected - check wiring and 4.7 kOhm pull-up\");\n\
+    \  } else {\n    Serial.printf(\"Probe temperature: %.2f C\\n\", tempC);\n  }\n  delay(1000);\n}\n"
+  notes: getTempCByIndex(0) reads the first probe found; with several probes, read by their unique addresses so
+    order never swaps. DEVICE_DISCONNECTED_C is -127, which must never be treated as a real temperature.
+output: 'A startup line with the probe count, then lines like "Probe temperature: 24.56 C" about every 1.75 seconds
+  (conversion plus delay). A disconnected probe prints the warning instead.'
+how_it_works: Inside the probe, a digital thermometer converts temperature and stores it in a scratchpad register.
+  The ESP32 issues 1-Wire commands on the single data line - reset, address the probe, start conversion, then read
+  the result - while the 4.7 kOhm resistor pulls the line back high between pulses.
+applications:
+- Water tank, aquarium or hydroponics temperature
+- Soil temperature for irrigation decisions
+- Fridge/freezer or solar water heater monitoring
+troubleshooting:
+- problem: Probe count is 0
+  cause: Missing 4.7 kOhm pull-up, swapped DATA/VDD, or wrong GPIO.
+  fix: Check the pull-up first - 1-Wire cannot work without it - then wire identity and pin number.
+- problem: Temperature reads -127 C
+  cause: 'That is DEVICE_DISCONNECTED_C: the probe did not answer.'
+  fix: Re-seat connections, shorten the cable run, and confirm the pull-up goes to 3.3 V.
+- problem: Temperature reads exactly 85 C
+  cause: 85 C is the power-on reset value, read before a conversion finished.
+  fix: Call requestTemperatures() before reading and allow the full conversion time.
+faqs:
+- question: Can I connect several probes to one GPIO?
+  answer: Yes - that is the point of 1-Wire. Each probe has a unique factory address; keep one 4.7 kOhm pull-up
+    for the whole bus and read probes by address.
+- question: Is the whole cable waterproof?
+  answer: Only the sealed metal tip is meant to be submerged. Keep the cable joint and the ESP32 end dry, and do
+    not use it in boiling water unless your probe is rated for it.
+- question: Why does each reading take most of a second?
+  answer: At 12-bit resolution the conversion itself takes up to 750 ms. Lower resolutions convert faster with coarser
+    steps.
+- question: Can I power it from 5 V for a long cable?
+  answer: The probe tolerates 5 V, but DATA must still be pulled up to 3.3 V only, never 5 V into the GPIO. For
+    most builds, powering everything from 3.3 V is simpler and safe.
+sources:
+- title: Analog Devices DS18B20 product page
+  url: https://www.analog.com/en/products/ds18b20.html
+  note: 'Datasheet: range, accuracy, 1-Wire timing and pull-up.'
+- title: DallasTemperature library
+  url: https://github.com/milesburton/Arduino-Temperature-Control-Library
+  note: requestTemperatures/getTempCByIndex API used here.
+- title: OneWire library
+  url: https://github.com/PaulStoffregen/OneWire
+  note: 1-Wire bus implementation for ESP32.
+related_guides:
+- title: Environmental sensors overview
+  href: /guides/environmental-sensors.html
+  description: Where a probe fits among climate sensors.
+- title: ESP32 pinout guide
+  href: /guides/esp32-pinout.html
+  description: Pick safe GPIOs for 1-Wire and other buses.
+related_projects:
+- title: DS18B20 Web Dashboard
+  href: /projects/esp32-ds18b20-web-dashboard.html
+  description: Serve probe temperature on a web page.
+- title: Smart Irrigation System
+  href: /projects/esp32-smart-irrigation-system.html
+  description: Combine soil readings with watering control.
+library: OneWire + DallasTemperature
+quick_facts:
+- label: Measures
+  value: Temperature, sealed probe
+  why: Safe for water and soil where bare boards fail.
+- label: Accuracy
+  value: +/-0.5 C typical band
+  why: Good enough for real control decisions.
+- label: Bus
+  value: 1-Wire on GPIO4
+  why: Many probes share one pin and one pull-up.
+- label: Pull-up
+  value: 4.7 kOhm to 3.3 V, mandatory
+  why: Without it the probe is invisible.
+- label: Speed
+  value: Up to 750 ms per 12-bit reading
+  why: Plan your loop timing around conversions.
+common_mistakes:
+- text: Forgetting the 4.7 kOhm pull-up - the probe simply never appears.
+- text: Trusting wire colours without checking; sellers swap them.
+- text: Treating -127 C or 85 C as real temperatures instead of error codes.
+- text: Pulling DATA up to 5 V into the GPIO.

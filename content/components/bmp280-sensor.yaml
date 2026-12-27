@@ -1,0 +1,218 @@
+slug: bmp280-sensor
+name: BMP280 Pressure and Temperature Sensor
+category: Sensors
+difficulty: Beginner
+summary: 'Measure barometric pressure and temperature over I2C and estimate altitude from pressure. Note: the BMP280
+  has no humidity sensor - that is the BME280.'
+date_modified: '2026-12-27'
+concise_layout: true
+show_time_estimates: false
+show_pinout_image: false
+board_family: Classic ESP32
+image: /assets/visuals/components/photos/bmp280-sensor-illustration.svg
+image_width: 1408
+image_height: 768
+image_alt: Illustration of BMP280 Pressure and Temperature Sensor; not a verified physical pin layout - check your
+  module pin labels
+hide_empty_downloads: true
+setup:
+  items:
+  - label: Board and software
+    value: 'Classic ESP32-WROOM-32 DevKit V1 (30-pin, 3.3 V logic) with the listed GPIOs exposed and unused. Arduino
+      IDE 2.x with the esp32 by Espressif Systems core; select ESP32 Dev Module for a generic WROOM board. Serial
+      Monitor: 115200 baud. Other board families need their own pin map.'
+  - label: Supported hardware
+    value: BMP280 breakout module (I2C). Many modules also expose SPI pins; this page uses I2C. Check whether your
+      module address is 0x76 or 0x77.
+  - label: Prerequisites and parts
+    value: 'Jumper wires. Optional: an OLED on the same I2C bus to display pressure.'
+  - label: Libraries
+    value: Install "Adafruit BMP280 Library" plus "Adafruit Unified Sensor" from the Library Manager.
+  - label: Expected result
+    value: Temperature, pressure in hPa and a rough altitude estimate print every 2 seconds.
+  - label: Verification status
+    value: Documentation and source review only; not compiled or tested on hardware. The illustration identifies
+      the component family, not a verified physical pin layout. Follow the logical wiring diagram and the labels
+      printed on your actual module.
+related_components:
+- title: BME280 Sensor
+  href: /components/bme280.html
+  description: Same family plus humidity.
+- title: DHT11 Temperature and Humidity Sensor
+  href: /components/dht11-sensor.html
+  description: Cheap humidity to pair with pressure.
+- title: ESP32 DevKit power and pins
+  href: /components/esp32-devkit.html
+  description: Check board labels, supply rails and GPIO restrictions.
+eli12: The BMP280 is a tiny pressure sensor. Air pressure changes with weather and with height, so the same chip
+  can forecast rough weather trends and estimate how high you are - as long as you calibrate it against a known
+  reference.
+electrical:
+  supply: 3.3 V from the ESP32. The bare chip maximum is 3.6 V; only use a module VIN pin at 5 V if its documentation
+    says it has a regulator and level shifting - this page powers from 3.3 V.
+  signal: I2C SDA on GPIO21 and SCL on GPIO22; pull-ups must pull to 3.3 V on the ESP32 side.
+  protection: Never apply 5 V to an ESP32 GPIO. Powering this module from 3.3 V keeps SDA/SCL at 3.3 V logic.
+  basis: Bosch Sensortec BMP280 datasheet and the Adafruit BMP280 library API.
+specs:
+- name: Measures
+  value: Pressure and temperature (no humidity)
+  why: If you need humidity too, you want the BME280 instead.
+- name: Pressure range
+  value: 300-1100 hPa
+  why: Covers sea level to high altitude weather stations.
+- name: Temperature range
+  value: -40 to +85 C
+  why: Temperature is mainly for compensating the pressure reading; treat it as approximate room temperature.
+- name: Interface
+  value: I2C at 0x76 or 0x77 (SPI also supported by the chip)
+  why: Wrong address is the top reason a working module "is not found".
+- name: Altitude
+  value: Estimated from pressure, needs a sea-level reference
+  why: Without local reference pressure, altitude is only relative.
+- name: Supply
+  value: 3.3 V on this page; chip max 3.6 V
+  why: Do not feed 5 V to a bare module pin unless its regulator is documented.
+pinout:
+- pin: VCC / VIN
+  role: Supply
+  connects: ESP32 3.3 V
+  note: Use 3.3 V unless your module documents a 5 V regulator input.
+- pin: GND
+  role: Return
+  connects: ESP32 GND
+  note: Common ground.
+- pin: SDA
+  role: I2C data
+  connects: GPIO21
+  note: Pull-ups to 3.3 V (usually on the module).
+- pin: SCL
+  role: I2C clock
+  connects: GPIO22
+  note: Shares the bus with other I2C devices.
+- pin: CSB / SDO (if present)
+  role: Mode / address select
+  connects: Not connected (module default)
+  note: On many modules SDO sets 0x76 vs 0x77; follow your module documentation.
+wiring:
+  open_full_size: true
+  image: /assets/visuals/components/wiring/bmp280-sensor-wiring.svg
+  illustration_alt: Logical wiring for BMP280 Pressure and Temperature Sensor; terminal labels rather than physical
+    pin positions
+  summary: VCC to ESP32 3.3 V, GND to GND, SDA to GPIO21, SCL to GPIO22. I2C address 0x76 or 0x77 depending on the
+    module.
+  table_columns:
+  - Component terminal
+  - ESP32 / circuit connection
+  - Purpose and qualification
+  table_rows:
+  - component_pin: VCC / VIN
+    esp32_pin: ESP32 3.3 V
+    notes: Use 3.3 V unless your module documents a 5 V regulator input.
+  - component_pin: GND
+    esp32_pin: ESP32 GND
+    notes: Common ground.
+  - component_pin: SDA
+    esp32_pin: GPIO21
+    notes: Pull-ups to 3.3 V (usually on the module).
+  - component_pin: SCL
+    esp32_pin: GPIO22
+    notes: Shares the bus with other I2C devices.
+  - component_pin: CSB / SDO (if present)
+    esp32_pin: Not connected (module default)
+    notes: On many modules SDO sets 0x76 vs 0x77; follow your module documentation.
+  steps:
+  - Disconnect power. Confirm the module supply voltage and pin labels printed on your board.
+  - Connect VCC to ESP32 3.3 V, GND to GND (common ground), SDA to GPIO21 and SCL to GPIO22.
+  - Install the library, upload the sketch and open Serial Monitor at 115200 baud. If nothing is found, run an I2C
+    scanner before changing code.
+code:
+  title: Read pressure, temperature and estimated altitude
+  filename: bmp280_sensor.ino
+  wiring: VCC to ESP32 3.3 V, GND to GND, SDA to GPIO21, SCL to GPIO22. I2C address 0x76 or 0x77 depending on the
+    module.
+  content: "#include <Wire.h>\n#include <Adafruit_BMP280.h>\n\nAdafruit_BMP280 bmp;\n\nvoid setup() {\n  Serial.begin(115200);\n\
+    \  Wire.begin(21, 22);\n  if (!bmp.begin(0x76)) {  // try 0x77 if your module uses that address\n    Serial.println(\"\
+    BMP280 not found - check wiring and address 0x76/0x77\");\n    while (true) delay(1000);\n  }\n}\n\nvoid loop()\
+    \ {\n  Serial.printf(\"Temperature: %.1f C  Pressure: %.1f hPa  Altitude approx: %.1f m\\n\",\n            \
+    \    bmp.readTemperature(),\n                bmp.readPressure() / 100.0F,\n                bmp.readAltitude(1013.25));\
+    \  // replace with local sea-level pressure\n  delay(2000);\n}\n"
+  notes: readPressure() returns pascals, so divide by 100 for hPa. readAltitude() needs the current sea-level pressure
+    for your area; 1013.25 hPa is only a standard-day placeholder.
+output: 'Lines like "Temperature: 26.4 C  Pressure: 1008.2 hPa  Altitude approx: 42.0 m". Pressure drifts slowly
+  with weather; lifting the sensor a floor changes altitude by roughly 3 m.'
+how_it_works: A microscopic membrane flexes under air pressure, changing an electrical property the chip measures
+  and compensates using its internal temperature sensor and factory calibration coefficients stored on-chip. The
+  library applies that compensation math for you.
+applications:
+- Weather station pressure trends
+- Altitude estimation for drones, hiking loggers and floor detection
+- Indoor climate monitoring alongside a humidity sensor
+troubleshooting:
+- problem: BMP280 not found
+  cause: Wrong I2C address (0x76 vs 0x77) or swapped SDA/SCL.
+  fix: Run an I2C scanner, note the address that answers, and pass it to bmp.begin().
+- problem: Altitude is wildly wrong
+  cause: Sea-level reference pressure is stale or default.
+  fix: Update readAltitude() with today's local sea-level pressure from a weather report.
+- problem: Humidity reads as zero or missing
+  cause: The BMP280 has no humidity element.
+  fix: That is expected - use a BME280 or SHT31 if you need humidity.
+faqs:
+- question: BMP280 or BME280 - what is the difference?
+  answer: The BME280 adds a humidity sensor; the BMP280 measures pressure and temperature only. The boards look
+    nearly identical, so check the chip marking and the I2C behaviour.
+- question: Why is my pressure different from the weather app?
+  answer: Apps usually report sea-level-adjusted pressure, while the sensor reports actual local pressure, which
+    drops about 12 hPa per 100 m of altitude. Compare trends, or adjust before comparing numbers.
+- question: Can it measure altitude accurately?
+  answer: Only relative to a known reference and only while weather pressure is stable. Expect metre-level drift
+    over hours; it is not GPS.
+- question: My module has 6 pins including CSB and SDO. Do I need them?
+  answer: For I2C you normally leave them at the module default. SDO selects the address on many boards; check your
+    module documentation if the scanner shows an unexpected address.
+sources:
+- title: Bosch Sensortec BMP280
+  url: https://www.bosch-sensortec.com/products/environmental-sensors/pressure-sensors/bmp280/
+  note: 'Manufacturer datasheet: ranges, supply and interfaces.'
+- title: Adafruit BMP280 library
+  url: https://github.com/adafruit/Adafruit_BMP280_Library
+  note: begin/readPressure/readAltitude API used here.
+related_guides:
+- title: I2C communication guide
+  href: /guides/i2c-communication.html
+  description: Bus wiring, pull-ups and address scanning.
+- title: ESP32 with BME280 guide
+  href: /guides/esp32-bme280.html
+  description: The humidity-adding sibling, for comparison.
+- title: Environmental sensors overview
+  href: /guides/environmental-sensors.html
+  description: Choose the right climate sensor.
+related_projects:
+- title: IoT Weather Station
+  href: /projects/esp32-iot-weather-station.html
+  description: Publish pressure and temperature readings.
+- title: BME280 Web Dashboard
+  href: /projects/esp32-bme280-web-dashboard.html
+  description: Dashboard pattern that also fits BMP280 data.
+library: Adafruit BMP280 Library (with Adafruit Unified Sensor)
+quick_facts:
+- label: Measures
+  value: Pressure + temperature
+  why: No humidity - that is the BME280.
+- label: Address
+  value: 0x76 or 0x77
+  why: Scan the bus if begin() fails.
+- label: Pins
+  value: GPIO21 SDA, GPIO22 SCL
+  why: Standard ESP32 I2C defaults.
+- label: Altitude
+  value: From pressure + reference
+  why: Needs local sea-level pressure to mean anything.
+- label: Supply
+  value: 3.3 V
+  why: Chip maximum is 3.6 V.
+common_mistakes:
+- text: Expecting humidity from a BMP280.
+- text: Using 0x76 in code when the module answers at 0x77.
+- text: Comparing raw local pressure with sea-level-adjusted app values.
+- text: Feeding 5 V to a module with no documented regulator.

@@ -1,0 +1,237 @@
+slug: sim800l-gsm-module
+name: SIM800L GSM Module
+category: Communication Modules
+difficulty: Intermediate
+summary: 'Talk to a SIM800L GSM/GPRS modem over UART2 with AT commands. It needs a 3.7-4.4 V supply that can deliver
+  2 A peaks: never the ESP32 3.3 V pin.'
+date_modified: '2026-12-27'
+concise_layout: true
+show_time_estimates: false
+show_pinout_image: false
+board_family: Classic ESP32
+image: /assets/visuals/components/photos/sim800l-gsm-module-illustration.svg
+image_width: 1408
+image_height: 768
+image_alt: Illustration of SIM800L GSM Module; not a verified physical pin layout
+hide_empty_downloads: true
+setup:
+  items:
+  - label: Board and software
+    value: 'Classic ESP32-WROOM-32 30-pin DevKit V1 (15 pins per side), Arduino IDE 2.x, esp32 by Espressif Systems
+      core. Select ESP32 Dev Module for a generic WROOM board. Serial Monitor: 115200 baud unless the code says
+      otherwise. Other ESP32 families need their own pin map.'
+  - label: Supported hardware
+    value: 'SIM800L module with antenna, activated micro-SIM with PIN disabled, and a dedicated supply: 4.0 V regulator
+      rated 2 A peak (or suitable Li-ion arrangement per module docs) with large capacitance near the module.'
+  - label: Prerequisites and parts
+    value: 'Check 2G availability first: many countries/carriers have shut down 2G, and this modem cannot use 3G/4G/5G.
+      Confirm a live 2G network and SIM plan before buying or building.'
+  - label: Libraries
+    value: 'No library required for AT commands. Optional: TinyGSM for higher-level SMS/GPRS handling once basic
+      AT responses work.'
+  - label: Expected result
+    value: The modem answers AT with OK, reports signal quality (AT+CSQ) and network registration (AT+CREG?) in
+      Serial Monitor.
+  - label: Verification status
+    value: Documentation and source review only. Not compiled or tested on hardware. The illustration is not a verified
+      physical pin layout; follow the logical wiring table and the labels/documentation for your actual module.
+related_components:
+- title: ESP32 DevKit power and pins
+  href: /components/esp32-devkit.html
+  description: Check board labels, supply rails and GPIO restrictions.
+- title: NEO-6M GPS
+  href: /components/neo-6m-gps.html
+  description: Position source for a tracker build.
+- title: FT232R Serial Adapter
+  href: /components/ft232r-usb-ttl.html
+  description: Debug the modem UART directly from a PC.
+eli12: 'The SIM800L is a tiny mobile phone without a screen: it joins the 2G phone network with a SIM card and obeys
+  text commands called AT commands. Ask it "AT" and it answers "OK". It is thirsty in bursts, pulling up to 2 A
+  when transmitting, which is why its power supply is the whole project.'
+electrical:
+  supply: 'VBAT from a dedicated 3.7-4.4 V supply (about 4.0 V ideal) able to deliver 2 A peaks, with large low-ESR
+    capacitance (e.g. 1000 uF+) at the module. NEVER power it from the ESP32 3.3 V pin: wrong voltage and far too
+    little current. Common GND with ESP32.'
+  signal: 'UART2: module TX -> GPIO16 (ESP32 RX2). GPIO17 (ESP32 TX2) -> 1 k ohm -> module RX, with 2 k ohm from
+    module RX to GND as a divider, because module logic is about 2.8 V and ESP32 TX is 3.3 V. Never feed 5 V into
+    ESP32 GPIO or module pins.'
+  protection: Fit the antenna before powering/transmitting, insert the SIM with power off, and disable the SIM PIN
+    first in a phone. Keep the modem and its supply wiring away from the ESP32 to reduce interference resets.
+  basis: SIMCom SIM800L hardware design documentation and TinyGSM library notes.
+specs:
+- name: Network
+  value: 2G GSM/GPRS only (quad-band)
+  why: Useless where 2G is shut down; check carrier and country first.
+- name: Supply
+  value: 3.7-4.4 V, 2 A peaks
+  why: The single biggest cause of failure is an inadequate supply.
+- name: Logic
+  value: About 2.8 V UART
+  why: Divide ESP32 TX down; module TX can feed ESP32 RX.
+- name: Control
+  value: AT commands over UART, 9600 baud typical
+  why: Auto-baud on many modules; start at 9600.
+- name: Functions
+  value: SMS, voice calls, GPRS data
+  why: Each needs network registration and a suitable SIM plan.
+- name: Antenna
+  value: External antenna required
+  why: Poor antenna = weak signal, retries, bigger current peaks.
+pinout:
+- pin: VBAT / VCC
+  role: Modem supply
+  connects: Dedicated ~4.0 V, 2 A-peak supply + bulk capacitor
+  note: Never ESP32 3.3 V. Common GND mandatory.
+- pin: GND
+  role: Return
+  connects: ESP32 GND + supply GND
+  note: Short, thick ground wiring for current peaks.
+- pin: TXD
+  role: Modem serial out
+  connects: GPIO16 (RX2)
+  note: ~2.8 V logic into ESP32 RX.
+- pin: RXD
+  role: Modem serial in
+  connects: GPIO17 (TX2) via 1 k ohm, plus 2 k ohm RXD-to-GND
+  note: Divider brings 3.3 V down toward 2.2 V for the modem.
+- pin: RST
+  role: Reset (if broken out)
+  connects: Not connected
+  note: Optional GPIO control later; check module docs.
+- pin: NET / antenna
+  role: Network + RF
+  connects: Antenna fitted; SIM inserted (power off)
+  note: NET LED blink pattern shows registration state.
+wiring:
+  open_full_size: true
+  image: /assets/visuals/components/wiring/sim800l-gsm-module-wiring.svg
+  illustration_alt: Logical wiring for SIM800L GSM Module; terminal labels rather than physical pin positions
+  summary: VBAT / VCC -> Dedicated ~4.0 V, 2 A-peak supply + bulk capacitor; GND -> ESP32 GND + supply GND; TXD
+    -> GPIO16 (RX2); RXD -> GPIO17 (TX2) via 1 k ohm, plus 2 k ohm RXD-to-GND; RST -> Not connected; NET / antenna
+    -> Antenna fitted; SIM inserted (power off).
+  table_columns:
+  - Component terminal
+  - ESP32 / circuit connection
+  - Purpose and qualification
+  table_rows:
+  - component_pin: VBAT / VCC
+    esp32_pin: Dedicated ~4.0 V, 2 A-peak supply + bulk capacitor
+    notes: Never ESP32 3.3 V. Common GND mandatory.
+  - component_pin: GND
+    esp32_pin: ESP32 GND + supply GND
+    notes: Short, thick ground wiring for current peaks.
+  - component_pin: TXD
+    esp32_pin: GPIO16 (RX2)
+    notes: ~2.8 V logic into ESP32 RX.
+  - component_pin: RXD
+    esp32_pin: GPIO17 (TX2) via 1 k ohm, plus 2 k ohm RXD-to-GND
+    notes: Divider brings 3.3 V down toward 2.2 V for the modem.
+  - component_pin: RST
+    esp32_pin: Not connected
+    notes: Optional GPIO control later; check module docs.
+  - component_pin: NET / antenna
+    esp32_pin: Antenna fitted; SIM inserted (power off)
+    notes: NET LED blink pattern shows registration state.
+  steps:
+  - 'Before wiring: confirm live 2G service and a working SIM (PIN disabled, tested in a phone if possible).'
+  - Wire the dedicated ~4.0 V/2 A supply with bulk capacitance and common GND, antenna fitted, SIM inserted. Then
+    UART2 with the TX divider.
+  - Upload, open Serial Monitor at 115200, and watch for OK, signal quality and registration. Give registration
+    up to a minute after power-up.
+code:
+  title: AT handshake, signal quality and registration check
+  filename: sim800l_at_check.ino
+  wiring: VBAT / VCC -> Dedicated ~4.0 V, 2 A-peak supply + bulk capacitor; GND -> ESP32 GND + supply GND; TXD ->
+    GPIO16 (RX2); RXD -> GPIO17 (TX2) via 1 k ohm, plus 2 k ohm RXD-to-GND; RST -> Not connected; NET / antenna
+    -> Antenna fitted; SIM inserted (power off).
+  content: "#include <Arduino.h>\nHardwareSerial modem(2);\nvoid sendAT(const char* cmd, uint32_t waitMs) {\n  Serial.printf(\"\
+    >> %s\\n\", cmd);\n  modem.println(cmd);\n  uint32_t start = millis();\n  while (millis() - start < waitMs)\
+    \ {\n    while (modem.available()) Serial.write(modem.read());\n  }\n  Serial.println();\n}\nvoid setup() {\n\
+    \  Serial.begin(115200);\n  modem.begin(9600, SERIAL_8N1, 16, 17);  // RX2=GPIO16, TX2=GPIO17\n  delay(3000);\
+    \  // modem boot + network search time\n  sendAT(\"AT\", 1000);        // expect OK\n  sendAT(\"AT+CSQ\", 1000);\
+    \    // signal quality: first number 0-31, 99 = unknown\n  sendAT(\"AT+CREG?\", 1000);  // registration: ,1\
+    \ = home network, ,5 = roaming\n}\nvoid loop() {\n  // Bridge Serial Monitor <-> modem for manual AT experiments\n\
+    \  while (Serial.available()) modem.write(Serial.read());\n  while (modem.available()) Serial.write(modem.read());\n\
+    }\n"
+  notes: No SMS is sent by this sketch, so it costs nothing. Once AT/CSQ/CREG look healthy, TinyGSM can handle SMS/GPRS,
+    but it cannot fix a weak supply or a dead 2G network.
+output: OK after AT, a +CSQ line (roughly 10-31 is usable signal), and +CREG showing registered (,1 or ,5). The
+  NET LED typically slows to a blink every ~3 s when registered.
+how_it_works: The modem contains a full GSM radio and protocol stack. The ESP32 sends AT command lines over UART;
+  the modem handles SIM authentication, network registration, SMS and GPRS packet data. Transmit bursts during registration
+  and sending draw amp-level peaks from VBAT, so supply impedance directly decides whether it stays registered or
+  resets mid-command. Signal quality (CSQ) and registration state (CREG) are the two diagnostics that separate power
+  problems from network problems.
+applications:
+- SMS alert node where Wi-Fi is unavailable
+- Remote gate/relay control by SMS
+- GPRS data logger (where 2G still lives)
+- GPS tracker with cellular reporting
+troubleshooting:
+- problem: No OK response at all
+  cause: Baud rate, TX/RX swapped, modem unpowered or still booting.
+  fix: Wait after power-up, module TX -> GPIO16, divider on RXD, try 9600 then other common bauds.
+- problem: OK, then modem resets during registration/SMS
+  cause: Supply cannot deliver 2 A peaks; voltage sags.
+  fix: Dedicated ~4.0 V/2 A supply, bulk capacitance at VBAT, short thick wires.
+- problem: CSQ is 0 or 99, never registers
+  cause: No antenna, no 2G coverage, SIM PIN locked, or 2G shut down locally.
+  fix: Fit antenna, disable SIM PIN, test SIM, and verify 2G still exists with your carrier.
+- problem: Garbled responses
+  cause: Logic levels or baud mismatch, interference from supply wiring.
+  fix: Check the RXD divider, common GND, baud rate, and separate modem wiring from ESP32.
+faqs:
+- question: Will it work in my country?
+  answer: Only if a carrier still runs 2G GSM there and your SIM/plan allows it. Many networks have shut 2G down;
+    verify before building around this module. Consider LTE-M/NB-IoT modules for new designs.
+- question: Can I power it from a Li-ion cell?
+  answer: A single Li-ion cell voltage range suits VBAT, and many builds do this, but the cell, protection and wiring
+    must deliver 2 A peaks without sagging. Follow module documentation.
+- question: Why not the ESP32 3.3 V pin?
+  answer: Wrong voltage (needs 3.7-4.4 V) and nowhere near 2 A peak capability. It will brown out and reset.
+- question: Do I need TinyGSM?
+  answer: Not for AT checks and simple SMS. TinyGSM helps for GPRS data and structured handling once power and registration
+    are proven.
+quick_facts:
+- label: Supply
+  value: ~4.0 V, 2 A peaks, bulk cap
+  why: Never the ESP32 3.3 V pin.
+- label: Network
+  value: 2G only
+  why: Verify 2G still exists locally.
+- label: UART2
+  value: TX->GPIO16, GPIO17 via divider->RXD
+  why: Module logic is ~2.8 V.
+- label: Diagnostics
+  value: AT, AT+CSQ, AT+CREG?
+  why: Separates power vs network faults.
+- label: Antenna + SIM
+  value: Fitted, PIN disabled
+  why: Before judging registration.
+common_mistakes:
+- text: Powering VBAT from the ESP32 3.3 V pin or a weak USB rail.
+- text: Building the whole project before checking whether 2G still exists locally.
+- text: Feeding 3.3 V TX straight into RXD without a divider/level care.
+- text: Testing without the antenna fitted and blaming the code.
+sources:
+- title: TinyGSM library
+  url: https://github.com/vshymanskyy/TinyGSM
+  note: Optional higher-level modem handling and power notes.
+- title: Adafruit FONA 800/808 guide
+  url: https://learn.adafruit.com/adafruit-fona-800-808-800l-808-v2
+  note: SIM800-family power, SIM and antenna practice.
+related_guides:
+- title: ESP32 Wi-Fi Troubleshooting
+  href: /guides/esp32-wifi-troubleshooting.html
+  description: Compare connectivity options before going cellular.
+- title: ESP32 Pinout Explained
+  href: /guides/esp32-pinout.html
+  description: UART2 pins GPIO16/17 on the DevKit.
+related_projects:
+- title: ESP32 GPS Tracker
+  href: /projects/esp32-gps-tracker.html
+  description: Pair positioning with cellular reporting.
+- title: ESP32 Motion Security Alert
+  href: /projects/esp32-motion-security-alert.html
+  description: Alerting project that suits SMS where 2G lives.
+library: None for AT commands; optional TinyGSM

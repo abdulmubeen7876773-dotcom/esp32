@@ -1,0 +1,207 @@
+slug: capacitive-soil-moisture-sensor
+name: Capacitive Soil Moisture Sensor
+category: Sensors
+difficulty: Beginner
+summary: Estimate soil moisture from an analog voltage without exposed metal corroding in the soil. Raw readings
+  mean nothing until you calibrate dry and wet points for your soil.
+date_modified: '2026-12-27'
+concise_layout: true
+show_time_estimates: false
+show_pinout_image: false
+board_family: Classic ESP32
+image: /assets/visuals/components/photos/capacitive-soil-moisture-sensor-illustration.svg
+image_width: 1408
+image_height: 768
+image_alt: Illustration of Capacitive Soil Moisture Sensor; not a verified physical pin layout - check your module
+  pin labels
+hide_empty_downloads: true
+setup:
+  items:
+  - label: Board and software
+    value: 'Classic ESP32-WROOM-32 DevKit V1 (30-pin, 3.3 V logic) with the listed GPIOs exposed and unused. Arduino
+      IDE 2.x with the esp32 by Espressif Systems core; select ESP32 Dev Module for a generic WROOM board. Serial
+      Monitor: 115200 baud. Other board families need their own pin map.'
+  - label: Supported hardware
+    value: Capacitive soil moisture module (v1.2 style) with analog output. Power from 3.3 V so the analog output
+      can never exceed the ESP32 ADC range.
+  - label: Prerequisites and parts
+    value: A plant pot with your actual soil, a cup of water for wet calibration, and jumper wires. Keep the electronics
+      end of the probe dry.
+  - label: Libraries
+    value: No library needed - the sketch uses analogRead() on an ADC1 pin.
+  - label: Expected result
+    value: Raw ADC counts, millivolts and a calibrated 0-100% estimate print every 2 seconds.
+  - label: Verification status
+    value: Documentation and source review only; not compiled or tested on hardware. The illustration identifies
+      the component family, not a verified physical pin layout. Follow the logical wiring diagram and the labels
+      printed on your actual module.
+related_components:
+- title: Rain Sensor Module
+  href: /components/rain-sensor-module.html
+  description: Detect rain to pause irrigation.
+- title: DHT11 Temperature and Humidity Sensor
+  href: /components/dht11-sensor.html
+  description: Air climate alongside soil moisture.
+- title: ESP32 DevKit power and pins
+  href: /components/esp32-devkit.html
+  description: Check board labels, supply rails and GPIO restrictions.
+eli12: 'This probe senses how much water is in the soil by capacitance - water changes the electrical field around
+  the sealed probe. Because the sensing area is coated, it does not rust away like cheap resistive probes, but its
+  numbers are relative: you must teach it what "dry" and "wet" look like in your pot.'
+electrical:
+  supply: 3.3 V from the ESP32. Powering from 5 V can push the analog output above 3.3 V into the GPIO - do not
+    do it.
+  signal: Analog output to GPIO34 (ADC1, input-only). ADC1 keeps working while Wi-Fi is on; ADC2 pins do not.
+  protection: Never feed more than 3.3 V into GPIO34. Bury only the coated probe area; keep the connector and electronics
+    above the soil line and dry.
+  basis: DFRobot capacitive sensor documentation and Espressif Arduino-ESP32 ADC documentation.
+specs:
+- name: Measures
+  value: Relative soil moisture (analog voltage)
+  why: A percentage only exists after your dry/wet calibration.
+- name: Output
+  value: Analog, roughly 0-3.0 V at 3.3 V supply (module-dependent)
+  why: Wetter soil generally gives a lower voltage on common modules - confirm with your calibration.
+- name: ESP32 pin
+  value: GPIO34 (ADC1, input-only)
+  why: ADC1 avoids the Wi-Fi conflict that affects ADC2 pins.
+- name: Corrosion
+  value: Coated capacitive probe, no exposed electrodes
+  why: Lasts far longer in soil than resistive probes.
+- name: Calibration
+  value: Dry-air/soil and saturated-soil raw values required
+  why: Soil type, pot size and insertion depth all shift the numbers.
+- name: Supply
+  value: 3.3 V
+  why: Guarantees the output stays within ADC range.
+pinout:
+- pin: VCC
+  role: Supply
+  connects: ESP32 3.3 V
+  note: Not 5 V - output must stay at or below 3.3 V.
+- pin: GND
+  role: Return
+  connects: ESP32 GND
+  note: Common ground.
+- pin: AOUT / AO
+  role: Analog output
+  connects: GPIO34
+  note: ADC1 input-only pin; no pull-up needed or possible.
+wiring:
+  open_full_size: true
+  image: /assets/visuals/components/wiring/capacitive-soil-moisture-sensor-wiring.svg
+  illustration_alt: Logical wiring for Capacitive Soil Moisture Sensor; terminal labels rather than physical pin
+    positions
+  summary: VCC to ESP32 3.3 V, GND to GND, AOUT to GPIO34 (ADC1). Calibrate raw values in dry and wet soil before
+    trusting percentages.
+  table_columns:
+  - Component terminal
+  - ESP32 / circuit connection
+  - Purpose and qualification
+  table_rows:
+  - component_pin: VCC
+    esp32_pin: ESP32 3.3 V
+    notes: Not 5 V - output must stay at or below 3.3 V.
+  - component_pin: GND
+    esp32_pin: ESP32 GND
+    notes: Common ground.
+  - component_pin: AOUT / AO
+    esp32_pin: GPIO34
+    notes: ADC1 input-only pin; no pull-up needed or possible.
+  steps:
+  - Disconnect power. Connect VCC to 3.3 V, GND to GND and AOUT to GPIO34.
+  - Upload the sketch and note the raw value with the probe in dry soil (or air), then in thoroughly watered soil.
+    Put those two numbers into DRY_RAW and WET_RAW.
+  - Insert the probe to a consistent depth, keeping the electronics end above the soil, and open Serial Monitor
+    at 115200 baud. Water the plant and watch the percentage rise.
+code:
+  title: Calibrated soil moisture percentage from raw ADC
+  filename: capacitive_soil_moisture.ino
+  wiring: VCC to ESP32 3.3 V, GND to GND, AOUT to GPIO34 (ADC1). Calibrate raw values in dry and wet soil before
+    trusting percentages.
+  content: "#define SOIL_PIN 34  // ADC1, input-only\n\n// Replace with YOUR measured raw values:\nconst int DRY_RAW\
+    \ = 2800;  // probe in dry soil\nconst int WET_RAW = 1200;  // probe in saturated soil\n\nvoid setup() {\n \
+    \ Serial.begin(115200);\n  analogReadResolution(12);  // 0-4095\n}\n\nvoid loop() {\n  long sum = 0;\n  for\
+    \ (int i = 0; i < 16; i++) sum += analogRead(SOIL_PIN);\n  int raw = sum / 16;\n  int percent = map(raw, DRY_RAW,\
+    \ WET_RAW, 0, 100);\n  percent = constrain(percent, 0, 100);\n  Serial.printf(\"Raw: %d  Moisture approx: %d\
+    \ %%\\n\", raw, percent);\n  delay(2000);\n}\n"
+  notes: The DRY_RAW and WET_RAW placeholders must be replaced with values measured in your soil and pot; until
+    then the percentage is fiction. Averaging 16 samples tames ADC noise. analogReadMilliVolts(SOIL_PIN) is available
+    if you prefer millivolts.
+output: 'Lines like "Raw: 2130  Moisture approx: 42 %" every 2 seconds. Raw falls as soil gets wetter on common
+  modules; the percentage only means something between your two calibration points.'
+how_it_works: The coated probe forms a capacitor whose value changes with the dielectric constant of surrounding
+  soil, which rises sharply with water content. On-board circuitry converts that to a DC voltage the ESP32 ADC samples.
+applications:
+- Plant watering reminders and automatic irrigation
+- Greenhouse and garden soil logging
+- Leak or flood detection in trays and pots (relative change)
+troubleshooting:
+- problem: Percentage is stuck at 0 or 100
+  cause: Calibration values do not bracket your real raw readings.
+  fix: Print raw values in dry and saturated soil and update DRY_RAW/WET_RAW.
+- problem: Readings drift over days
+  cause: Probe depth changed, soil settled, or water reached the electronics.
+  fix: Fix insertion depth, keep the top of the probe dry, and recalibrate after repotting.
+- problem: Raw value jumps around
+  cause: ADC noise or a loose analog connection.
+  fix: Average more samples, shorten the analog wire, and check the connector.
+faqs:
+- question: Why not the cheaper resistive soil probe?
+  answer: Its exposed electrodes corrode quickly in wet soil and readings drift as they dissolve. The capacitive
+    probe is coated, so it survives - but still needs calibration.
+- question: What percentage means "water now"?
+  answer: There is no universal number. Log your plant from freshly watered to visibly dry, note the percentage
+    where it needs water, and set your threshold there with some margin.
+- question: Can I leave it powered all the time?
+  answer: Yes at 3.3 V, but for battery builds, powering the probe only during measurement saves energy and reduces
+    long-term drift.
+- question: Why GPIO34 specifically?
+  answer: It is an ADC1 pin, so readings keep working while Wi-Fi is active, and it is input-only, which suits a
+    pure analog output. ADC2 pins conflict with Wi-Fi on the classic ESP32.
+sources:
+- title: DFRobot Capacitive Soil Moisture Sensor wiki
+  url: https://wiki.dfrobot.com/Capacitive_Soil_Moisture_Sensor_SKU_SEN0193
+  note: Module behaviour and analog output notes.
+- title: Espressif Arduino-ESP32 ADC API
+  url: https://docs.espressif.com/projects/arduino-esp32/en/latest/api/adc.html
+  note: analogRead, resolution and ADC1/ADC2 notes.
+related_guides:
+- title: Reading analog sensors
+  href: /guides/reading-analog-sensors.html
+  description: ADC basics, noise and calibration.
+- title: Analog inputs guide
+  href: /guides/analog-inputs.html
+  description: Choosing ADC pins on the ESP32.
+- title: Sensor hysteresis guide
+  href: /guides/esp32-sensor-hysteresis.html
+  description: Watering thresholds that do not chatter.
+related_projects:
+- title: Soil Moisture Monitor
+  href: /projects/esp32-soil-moisture-monitor.html
+  description: Track soil moisture over time.
+- title: Smart Irrigation System
+  href: /projects/esp32-smart-irrigation-system.html
+  description: Water automatically based on moisture.
+library: None - built-in analogRead()
+quick_facts:
+- label: Measures
+  value: Relative soil moisture
+  why: Percentage exists only after calibration.
+- label: Output
+  value: Analog to GPIO34 (ADC1)
+  why: Works alongside Wi-Fi, unlike ADC2.
+- label: Supply
+  value: 3.3 V
+  why: Keeps output within ADC range.
+- label: Probe
+  value: Coated, capacitive
+  why: No exposed electrodes to corrode.
+- label: Calibration
+  value: Dry and wet raw values
+  why: Measure in your soil, your pot, your depth.
+common_mistakes:
+- text: Powering from 5 V so AOUT can exceed 3.3 V into the GPIO.
+- text: Trusting the example calibration numbers for your soil.
+- text: Burying the electronics end or letting water reach the connector.
+- text: Using an ADC2 pin and blaming the sensor when Wi-Fi breaks readings.

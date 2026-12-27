@@ -1,0 +1,224 @@
+slug: ds3231-rtc-module
+name: DS3231 RTC Module
+category: Communication Modules
+difficulty: Beginner
+summary: 'Precision real-time clock on I2C address 0x68 with battery backup. Mind the ZS-042 charging circuit: a
+  CR2032 must not be charged.'
+date_modified: '2026-12-27'
+concise_layout: true
+show_time_estimates: false
+show_pinout_image: false
+board_family: Classic ESP32
+image: /assets/visuals/components/photos/ds3231-rtc-module-illustration.svg
+image_width: 1408
+image_height: 768
+image_alt: Illustration of DS3231 RTC Module; check your module pin labels
+hide_empty_downloads: true
+setup:
+  items:
+  - label: Board and software
+    value: 'Classic ESP32-WROOM-32 30-pin DevKit V1, Arduino IDE 2.x with esp32 by Espressif Systems core 3.x. Serial
+      Monitor: 115200 baud. Other ESP32 families need their own pin map.'
+  - label: Supported hardware
+    value: DS3231 module such as ZS-042 (with AT24C32 EEPROM at 0x57 on many boards) or Adafruit DS3231 breakout.
+      Power at 3.3 V so I2C pull-ups stay at ESP32-safe levels.
+  - label: Prerequisites and parts
+    value: A CR2032 cell for backup (with the charging-circuit warning below) and the RTClib library.
+  - label: Libraries
+    value: Install RTClib by Adafruit from the Library Manager. Wire is bundled with the core.
+  - label: Expected result
+    value: Current date/time and chip temperature print every second; time survives ESP32 power loss on battery
+      backup.
+  - label: Verification status
+    value: Documentation and source review only; not compiled or tested on hardware. The illustration identifies
+      the module family, not a verified physical pin layout. Follow the logical wiring table and the labels printed
+      on your actual module.
+quick_facts:
+- label: Interface
+  value: I2C address 0x68
+  why: SDA 21, SCL 22.
+- label: Supply
+  value: 3.3 V
+  why: Avoids 5 V pull-ups on I2C lines.
+- label: Battery
+  value: CR2032 with charging circuit disabled
+  why: 'ZS-042 warning: see protection notes.'
+- label: Library
+  value: RTClib by Adafruit
+  why: RTC_DS3231 class.
+- label: Accuracy
+  value: About 1 minute per year
+  why: Far better than millis() drift.
+related_components:
+- title: SSD1306 OLED Display
+  href: /components/ssd1306-oled.html
+  description: I2C display that shares the bus.
+- title: BME280 Sensor
+  href: /components/bme280.html
+  description: I2C environmental sensor for logging projects.
+eli12: 'The ESP32 forgets the time whenever it loses power or resets. The DS3231 is a tiny clock with its own temperature-compensated
+  crystal and a coin-cell backup, so it keeps counting for years and the ESP32 just asks it for the time over I2C.
+
+
+  Its accuracy (a couple of minutes per year) is far better than counting millis() or a cheap DS1307.'
+electrical:
+  supply: VCC to ESP32 3.3 V. Many modules accept 5 V, but their I2C pull-ups then pull SDA/SCL to 5 V, which endangers
+    ESP32 GPIOs; use 3.3 V.
+  signal: SDA GPIO21, SCL GPIO22 at 3.3 V logic. 32K and SQW outputs unused in this example.
+  protection: ZS-042 boards include a charging diode/resistor for LIR2032 rechargeable cells. With a normal CR2032
+    fitted, remove that resistor/diode or do not power the board while the cell is in, otherwise the CR2032 is slowly
+    charged and can leak or burst.
+  basis: Analog Devices DS3231 datasheet and Adafruit RTClib documentation.
+specs:
+- name: I2C address
+  value: 0x68 fixed
+  why: EEPROM on ZS-042 boards answers at 0x57.
+- name: Accuracy
+  value: Plus/minus 2 ppm, about 1 minute per year
+  why: Temperature-compensated crystal inside the chip.
+- name: Supply
+  value: 2.3-5.5 V chip range; use 3.3 V here
+  why: Keeps module pull-ups at 3.3 V for the ESP32.
+- name: Battery backup
+  value: CR2032 or LIR2032 coin cell
+  why: Years of timekeeping on one cell.
+- name: Extras
+  value: Two alarms, square-wave output, temperature sensor
+  why: Useful for wake-up scheduling.
+- name: Battery current
+  value: About 1 uA timekeeping
+  why: A CR2032 lasts for years if not being charged.
+pinout:
+- pin: VCC
+  role: Supply
+  connects: ESP32 3.3 V
+  note: Use 3.3 V even if the module tolerates 5 V.
+- pin: GND
+  role: Return
+  connects: ESP32 GND
+  note: Common ground.
+- pin: SDA
+  role: I2C data
+  connects: GPIO21
+  note: 3.3 V logic.
+- pin: SCL
+  role: I2C clock
+  connects: GPIO22
+  note: 3.3 V logic.
+- pin: 32K
+  role: 32.768 kHz output
+  connects: Not connected
+  note: Leave unused unless you need a clock signal.
+- pin: SQW
+  role: Square wave / alarm interrupt
+  connects: Not connected
+  note: 'Optional: route to a GPIO for alarm wake-ups.'
+wiring:
+  open_full_size: true
+  image: /assets/visuals/components/wiring/ds3231-rtc-module-wiring.svg
+  illustration_alt: Logical wiring for DS3231 RTC Module; terminal labels rather than physical pin positions
+  summary: 'Precision real-time clock on I2C address 0x68 with battery backup. Mind the ZS-042 charging circuit:
+    a CR2032 must not be charged.'
+  table_columns:
+  - Component terminal
+  - ESP32 / circuit connection
+  - Purpose and qualification
+  table_rows:
+  - component_pin: VCC
+    esp32_pin: ESP32 3.3 V
+    notes: Use 3.3 V even if the module tolerates 5 V.
+  - component_pin: GND
+    esp32_pin: ESP32 GND
+    notes: Common ground.
+  - component_pin: SDA
+    esp32_pin: GPIO21
+    notes: 3.3 V logic.
+  - component_pin: SCL
+    esp32_pin: GPIO22
+    notes: 3.3 V logic.
+  - component_pin: 32K
+    esp32_pin: Not connected
+    notes: Leave unused unless you need a clock signal.
+  - component_pin: SQW
+    esp32_pin: Not connected
+    notes: 'Optional: route to a GPIO for alarm wake-ups.'
+  steps:
+  - 'Check your board: if it is a ZS-042 with a charging resistor/diode and you will fit a CR2032, remove that resistor
+    first (or use a genuine LIR2032 and accept its lower capacity).'
+  - Disconnect power. Connect VCC to 3.3 V, GND to GND, SDA to GPIO21 and SCL to GPIO22.
+  - Fit the coin cell with the positive side as marked on the holder.
+  - Upload the sketch once to set the time from compile time, then comment out the adjust line for normal use.
+code:
+  title: Read time and temperature with RTClib
+  filename: ds3231_rtc.ino
+  wiring: VCC -> ESP32 3.3 V; GND -> ESP32 GND; SDA -> GPIO21; SCL -> GPIO22; 32K -> Not connected; SQW -> Not connected
+  content: "#include <Arduino.h>\n#include <Wire.h>\n#include <RTClib.h>\n\nRTC_DS3231 rtc;\n\nvoid setup() {\n\
+    \  Serial.begin(115200);\n  Wire.begin(21, 22);\n  if (!rtc.begin()) {\n    Serial.println(\"DS3231 not found\
+    \ at 0x68 - check wiring\");\n    while (true) delay(1000);\n  }\n  if (rtc.lostPower()) {\n    Serial.println(\"\
+    RTC lost power, setting time from compile time\");\n    rtc.adjust(DateTime(F(__DATE__), F(__TIME__)));\n  }\n\
+    \  Serial.println(\"DS3231 ready\");\n}\n\nvoid loop() {\n  DateTime now = rtc.now();\n  Serial.printf(\"%04d-%02d-%02d\
+    \ %02d:%02d:%02d  chip %.1f C\\n\",\n                now.year(), now.month(), now.day(),\n                now.hour(),\
+    \ now.minute(), now.second(),\n                rtc.getTemperature());\n  delay(1000);\n}\n"
+  notes: lostPower() is true after the battery is first fitted or fully drained, so the clock self-sets from compile
+    time once. For exact time, set from NTP or GPS instead and call rtc.adjust() with that. Temperature is the chip
+    temperature, useful for compensation checks, not a room thermometer.
+output: 'One line per second with date, time and chip temperature. Unplug the ESP32, wait, and reconnect: the time
+  has kept advancing on battery backup.'
+how_it_works: A 32.768 kHz crystal inside the DS3231 package is temperature-compensated by measuring chip temperature
+  and adjusting load capacitance, giving about 2 ppm accuracy. Registers hold seconds through years, two alarms
+  and a temperature readout, all accessed over I2C at 0x68. On main power loss the chip switches to the coin cell
+  and keeps counting at about 1 uA.
+applications:
+- Data loggers with real timestamps
+- Alarm clocks and scheduled relays
+- Offline clocks that cannot reach NTP
+common_mistakes:
+- text: Powering the module at 5 V and pulling ESP32 I2C lines to 5 V.
+- text: Leaving the ZS-042 charging circuit active with a CR2032 fitted.
+- text: Calling rtc.adjust() on every boot and resetting the clock to compile time.
+- text: Expecting the chip temperature to read room temperature accurately.
+troubleshooting:
+- problem: DS3231 not found at 0x68
+  cause: SDA/SCL swapped, no 3.3 V on VCC, or a DS1307 module fitted instead.
+  fix: Run an I2C scanner; expect 0x68 (and 0x57 for the ZS-042 EEPROM).
+- problem: Time resets after every power loss
+  cause: Dead/missing coin cell or reversed cell.
+  fix: Replace the CR2032, check holder polarity and contact tension.
+- problem: Coin cell swelling or leaking
+  cause: ZS-042 charging circuit charging a non-rechargeable CR2032.
+  fix: Remove the cell, disable the charging resistor/diode, and fit a fresh CR2032.
+faqs:
+- question: CR2032 or LIR2032?
+  answer: CR2032 lasts years but must never be charged, so disable the ZS-042 charging circuit. LIR2032 is rechargeable
+    and suits the circuit as-is, but holds far less charge.
+- question: Why power it at 3.3 V if it accepts 5 V?
+  answer: Module pull-up resistors tie SDA/SCL to VCC. At 5 V they would pull ESP32 GPIOs above their safe limit.
+- question: What is the 0x57 device in the scanner?
+  answer: An AT24C32 EEPROM fitted on many ZS-042 boards. It is harmless and can store settings.
+- question: Can the RTC wake the ESP32 from deep sleep?
+  answer: Yes. Configure an alarm and connect SQW/INT to an RTC-capable GPIO such as GPIO33 as an ext0 wake source.
+sources:
+- title: Analog Devices DS3231 datasheet
+  url: https://www.analog.com/media/en/technical-documentation/data-sheets/DS3231.pdf
+  note: Accuracy, registers and battery switchover.
+- title: RTClib library
+  url: https://github.com/adafruit/RTClib
+  note: RTC_DS3231 API used in the example.
+- title: Adafruit DS3231 breakout guide
+  url: https://learn.adafruit.com/adafruit-ds3231-precision-rtc-breakout
+  note: Wiring and battery guidance.
+related_guides:
+- title: I2C communication and scanner
+  href: /guides/i2c-communication.html
+  description: Verify wiring, pull-ups and device addresses first.
+- title: ESP32 deep sleep
+  href: /guides/esp32-deep-sleep.html
+  description: Cut battery drain in always-on projects.
+related_projects:
+- title: ESP32 OLED Weather Clock
+  href: /projects/esp32-oled-weather-clock.html
+  description: Show time and weather on an OLED.
+- title: ESP32 IoT Weather Station
+  href: /projects/esp32-iot-weather-station.html
+  description: Battery-friendly environmental logging.
+library: RTClib by Adafruit

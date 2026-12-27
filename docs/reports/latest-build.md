@@ -1,6 +1,6 @@
 # Latest Build Report
 
-Generated: 2026-12-26T18:58:35Z
+Generated: 2026-12-27T15:53:40Z
 
 ## Build Status
 
@@ -9,17 +9,17 @@ PASS
 ## Generated Pages
 
 - Guides: 50
-- Components: 44
+- Components: 94
 - Projects: 51
 - Static pages: 43
 
 ## Search Index
 
-172
+223
 
 ## Sitemap
 
-194
+244
 
 ## Feed
 
@@ -27,11 +27,11 @@ PASS
 
 ## Build Time
 
-66.11s
+58.81s
 
 ## Build Duration
 
-66.11s
+58.81s
 
 ## Warnings (0)
 

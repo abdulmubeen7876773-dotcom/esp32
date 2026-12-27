@@ -1,0 +1,209 @@
+slug: rain-sensor-module
+name: Rain Sensor Module
+category: Sensors
+difficulty: Beginner
+summary: 'Detect rain or surface water with a resistive plate and comparator board: analog output for "how wet",
+  digital output for a simple wet/dry switch. It detects presence of water, not rainfall in millimetres.'
+date_modified: '2026-12-27'
+concise_layout: true
+show_time_estimates: false
+show_pinout_image: false
+board_family: Classic ESP32
+image: /assets/visuals/components/photos/rain-sensor-module-illustration.svg
+image_width: 1408
+image_height: 768
+image_alt: Illustration of Rain Sensor Module; not a verified physical pin layout - check your module pin labels
+hide_empty_downloads: true
+setup:
+  items:
+  - label: Board and software
+    value: 'Classic ESP32-WROOM-32 DevKit V1 (30-pin, 3.3 V logic) with the listed GPIOs exposed and unused. Arduino
+      IDE 2.x with the esp32 by Espressif Systems core; select ESP32 Dev Module for a generic WROOM board. Serial
+      Monitor: 115200 baud. Other board families need their own pin map.'
+  - label: Supported hardware
+    value: Rain sensor plate plus LM393 comparator module with AO and DO outputs. Power from 3.3 V so AO and DO
+      stay at safe logic levels.
+  - label: Prerequisites and parts
+    value: Jumper wires and a few drops of water for testing. Mount the plate at a slight angle so water runs off;
+      keep the comparator board itself dry.
+  - label: Libraries
+    value: No library needed - the sketch uses analogRead() and digitalRead().
+  - label: Expected result
+    value: Raw analog value, approximate wetness percentage and the digital wet/dry state print every second.
+  - label: Verification status
+    value: Documentation and source review only; not compiled or tested on hardware. The illustration identifies
+      the component family, not a verified physical pin layout. Follow the logical wiring diagram and the labels
+      printed on your actual module.
+related_components:
+- title: Capacitive Soil Moisture Sensor
+  href: /components/capacitive-soil-moisture-sensor.html
+  description: Soil moisture to pair with rain detection.
+- title: DHT11 Temperature and Humidity Sensor
+  href: /components/dht11-sensor.html
+  description: Air humidity alongside rain state.
+- title: ESP32 DevKit power and pins
+  href: /components/esp32-devkit.html
+  description: Check board labels, supply rails and GPIO restrictions.
+eli12: Raindrops bridging the tracks on the sensing plate lower its resistance. The module turns that into an analog
+  voltage (more water, lower resistance) and a digital signal that flips when wetness passes a threshold you set
+  with the blue potentiometer.
+electrical:
+  supply: 3.3 V from the ESP32. Many modules accept 5 V, but then AO/DO can rise toward 5 V - never into an ESP32
+    GPIO. Power from 3.3 V.
+  signal: AO to GPIO34 (ADC1 analog), DO to GPIO27 (digital). Threshold set by the module potentiometer.
+  protection: Never apply 5 V logic to GPIO34 or GPIO27. The sensing plate gets wet by design; the comparator board
+    and ESP32 must stay dry.
+  basis: LM393 comparator behaviour and Espressif Arduino-ESP32 ADC documentation; module behaviour varies by seller.
+specs:
+- name: Measures
+  value: Presence and rough amount of water on the plate
+  why: Not a rain gauge - no millimetres per hour.
+- name: Analog output
+  value: AO voltage falls as the plate gets wetter (typical modules)
+  why: Calibrate dry and wet raw values for your module.
+- name: Digital output
+  value: DO flips at a potentiometer-set threshold
+  why: Handy for interrupts and simple wet/dry logic.
+- name: ESP32 pins
+  value: GPIO34 (ADC1) for AO, GPIO27 for DO
+  why: ADC1 keeps working while Wi-Fi is on.
+- name: Supply
+  value: 3.3 V on this page
+  why: Keeps both outputs at safe 3.3 V logic.
+- name: Durability
+  value: Exposed tracks corrode over time outdoors
+  why: Expect to clean or replace the plate; power only when measuring to slow corrosion.
+pinout:
+- pin: VCC
+  role: Supply
+  connects: ESP32 3.3 V
+  note: Not 5 V - outputs must stay at or below 3.3 V.
+- pin: GND
+  role: Return
+  connects: ESP32 GND
+  note: Common ground.
+- pin: AO
+  role: Analog output
+  connects: GPIO34
+  note: ADC1 input-only pin.
+- pin: DO
+  role: Digital output
+  connects: GPIO27
+  note: Threshold set by the blue potentiometer; polarity varies by module - verify dry vs wet.
+wiring:
+  open_full_size: true
+  image: /assets/visuals/components/wiring/rain-sensor-module-wiring.svg
+  illustration_alt: Logical wiring for Rain Sensor Module; terminal labels rather than physical pin positions
+  summary: VCC to ESP32 3.3 V, GND to GND, AO to GPIO34, DO to GPIO27. Sensing plate outdoors at a slight angle;
+    comparator board kept dry.
+  table_columns:
+  - Component terminal
+  - ESP32 / circuit connection
+  - Purpose and qualification
+  table_rows:
+  - component_pin: VCC
+    esp32_pin: ESP32 3.3 V
+    notes: Not 5 V - outputs must stay at or below 3.3 V.
+  - component_pin: GND
+    esp32_pin: ESP32 GND
+    notes: Common ground.
+  - component_pin: AO
+    esp32_pin: GPIO34
+    notes: ADC1 input-only pin.
+  - component_pin: DO
+    esp32_pin: GPIO27
+    notes: Threshold set by the blue potentiometer; polarity varies by module - verify dry vs wet.
+  steps:
+  - Disconnect power. Connect VCC to 3.3 V, GND to GND, AO to GPIO34 and DO to GPIO27.
+  - Upload the sketch, open Serial Monitor at 115200 baud, and note the raw value with a dry plate, then with water
+    drops on it. Update DRY_RAW and WET_RAW.
+  - Adjust the blue potentiometer until DO flips state with a few drops, and confirm which DO level means wet on
+    your module.
+code:
+  title: Analog wetness plus digital rain state
+  filename: rain_sensor_module.ino
+  wiring: VCC to ESP32 3.3 V, GND to GND, AO to GPIO34, DO to GPIO27. Sensing plate outdoors at a slight angle;
+    comparator board kept dry.
+  content: "#define RAIN_AO_PIN 34  // ADC1, input-only\n#define RAIN_DO_PIN 27\n\n// Replace with YOUR measured\
+    \ raw values:\nconst int DRY_RAW = 4095;  // dry plate\nconst int WET_RAW = 800;   // plate covered in water\n\
+    \nvoid setup() {\n  Serial.begin(115200);\n  pinMode(RAIN_DO_PIN, INPUT);\n  analogReadResolution(12);  // 0-4095\n\
+    }\n\nvoid loop() {\n  long sum = 0;\n  for (int i = 0; i < 16; i++) sum += analogRead(RAIN_AO_PIN);\n  int raw\
+    \ = sum / 16;\n  int wetness = constrain(map(raw, DRY_RAW, WET_RAW, 0, 100), 0, 100);\n  int digital = digitalRead(RAIN_DO_PIN);\n\
+    \  Serial.printf(\"Raw: %d  Wetness approx: %d %%  DO: %d\\n\", raw, wetness, digital);\n  delay(1000);\n}\n"
+  notes: Calibration values are placeholders until measured on your module. DO polarity (whether LOW or HIGH means
+    wet) varies between modules - record yours during testing instead of assuming.
+output: 'Lines like "Raw: 2600  Wetness approx: 45 %  DO: 0" every second. A dry plate sits near the top of the
+  raw range; drops pull it down and eventually flip DO.'
+how_it_works: 'Interleaved tracks on the plate form a variable resistor: dry, the resistance is very high; water
+  bridging the tracks lowers it. The module converts that to an analog voltage, and an LM393 comparator compares
+  it against the potentiometer threshold to produce DO.'
+applications:
+- Pause irrigation or close a window when rain starts
+- Water leak detection under sinks and tanks
+- Rain logging alongside a weather station
+troubleshooting:
+- problem: DO never changes state
+  cause: Potentiometer threshold set beyond the wet reading, or DO polarity misunderstood.
+  fix: Watch AO raw while adding drops, then turn the potentiometer until DO flips.
+- problem: Wetness percentage looks wrong
+  cause: Placeholder calibration does not match your module.
+  fix: Measure dry and fully wet raw values and update DRY_RAW/WET_RAW.
+- problem: Plate reads wet long after rain
+  cause: Water film and dirt remain on the tracks; corrosion builds up.
+  fix: Mount at an angle, clean the plate, and add drying time/hysteresis in code.
+faqs:
+- question: Can it measure how much rain fell?
+  answer: No. It reports how wet the plate is right now, not accumulated rainfall. For millimetres you need a tipping-bucket
+    or weighing rain gauge.
+- question: AO or DO - which should I use?
+  answer: AO for trends, logging and your own thresholds in code; DO for a simple hardware-set wet/dry signal, for
+    example waking the ESP32 or triggering an interrupt. Many builds use AO only.
+- question: Will it survive outdoors?
+  answer: The plate is designed to get wet but its tracks corrode over months. Powering the module only during measurements,
+    mounting at an angle and cleaning occasionally extends its life.
+- question: Why power it from 3.3 V when the listing says 5 V?
+  answer: At 5 V the AO and DO outputs can rise toward 5 V, which must never reach ESP32 GPIOs. At 3.3 V the module
+    still works and both outputs stay safe.
+sources:
+- title: Texas Instruments LM393 comparator
+  url: https://www.ti.com/product/LM393
+  note: Comparator used on common rain modules for the DO threshold.
+- title: Espressif Arduino-ESP32 ADC API
+  url: https://docs.espressif.com/projects/arduino-esp32/en/latest/api/adc.html
+  note: analogRead, resolution and ADC1/ADC2 notes.
+related_guides:
+- title: Reading analog sensors
+  href: /guides/reading-analog-sensors.html
+  description: ADC basics, noise and calibration.
+- title: Digital inputs and floating pins
+  href: /guides/digital-inputs-floating-pins.html
+  description: Reliable digital input behaviour.
+related_projects:
+- title: Water Leak Detector
+  href: /projects/esp32-water-leak-detector.html
+  description: Alert when water appears where it should not.
+- title: Smart Irrigation System
+  href: /projects/esp32-smart-irrigation-system.html
+  description: Skip watering when it is raining.
+library: None - built-in analogRead() and digitalRead()
+quick_facts:
+- label: Measures
+  value: Water on the plate, roughly
+  why: Presence and wetness - not rainfall totals.
+- label: Outputs
+  value: AO analog + DO digital
+  why: AO to GPIO34, DO to GPIO27.
+- label: Threshold
+  value: Blue potentiometer sets DO
+  why: Verify polarity on your module.
+- label: Supply
+  value: 3.3 V
+  why: Keeps AO/DO at safe logic levels.
+- label: Calibration
+  value: Dry and wet raw values
+  why: Placeholders until you measure yours.
+common_mistakes:
+- text: Powering from 5 V so AO/DO can put 5 V on GPIOs.
+- text: Expecting rainfall in millimetres from a wetness plate.
+- text: Letting the comparator board get wet along with the plate.
+- text: Assuming DO polarity instead of testing it.

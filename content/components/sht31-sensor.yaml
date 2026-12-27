@@ -1,0 +1,220 @@
+slug: sht31-sensor
+name: SHT31 Temperature and Humidity Sensor
+category: Sensors
+difficulty: Beginner
+summary: Accurate temperature and humidity over I2C - a clear step up from a DHT11 for climate logging and control,
+  with a built-in heater to clear condensation.
+date_modified: '2026-12-27'
+concise_layout: true
+show_time_estimates: false
+show_pinout_image: false
+board_family: Classic ESP32
+image: /assets/visuals/components/photos/sht31-sensor-illustration.svg
+image_width: 1408
+image_height: 768
+image_alt: Illustration of SHT31 Temperature and Humidity Sensor; not a verified physical pin layout - check your
+  module pin labels
+hide_empty_downloads: true
+setup:
+  items:
+  - label: Board and software
+    value: 'Classic ESP32-WROOM-32 DevKit V1 (30-pin, 3.3 V logic) with the listed GPIOs exposed and unused. Arduino
+      IDE 2.x with the esp32 by Espressif Systems core; select ESP32 Dev Module for a generic WROOM board. Serial
+      Monitor: 115200 baud. Other board families need their own pin map.'
+  - label: Supported hardware
+    value: SHT31 breakout module (I2C). Address is 0x44 by default, or 0x45 if the ADDR pin is tied high - check
+      your module.
+  - label: Prerequisites and parts
+    value: Jumper wires. Keep the sensor in free air, away from regulators and direct sun.
+  - label: Libraries
+    value: Install "Adafruit SHT31 Library" from the Library Manager.
+  - label: Expected result
+    value: Temperature in degrees C and humidity in %RH print every 2 seconds with decimal resolution.
+  - label: Verification status
+    value: Documentation and source review only; not compiled or tested on hardware. The illustration identifies
+      the component family, not a verified physical pin layout. Follow the logical wiring diagram and the labels
+      printed on your actual module.
+related_components:
+- title: DHT11 Temperature and Humidity Sensor
+  href: /components/dht11-sensor.html
+  description: The cheap single-wire alternative.
+- title: BME280 Sensor
+  href: /components/bme280.html
+  description: Adds pressure to temperature and humidity.
+- title: ESP32 DevKit power and pins
+  href: /components/esp32-devkit.html
+  description: Check board labels, supply rails and GPIO restrictions.
+eli12: 'The SHT31 is a precision climate sensor: it reports temperature and humidity with much smaller error than
+  cheap single-wire sensors, over the same two I2C wires your OLED uses. It even has a tiny heater to dry itself
+  out if condensation forms.'
+electrical:
+  supply: 3.3 V from the ESP32 (chip range 2.4-5.5 V; 3.3 V keeps I2C at safe logic level).
+  signal: I2C SDA on GPIO21 and SCL on GPIO22; pull-ups must pull to 3.3 V on the ESP32 side.
+  protection: Never apply 5 V to an ESP32 GPIO. Powering this module from 3.3 V keeps SDA/SCL at 3.3 V logic.
+  basis: Sensirion SHT31 datasheet and the Adafruit SHT31 library API.
+specs:
+- name: Measures
+  value: Temperature and relative humidity
+  why: Both values from one calibrated I2C part.
+- name: Temperature accuracy
+  value: About +/-0.3 C typical
+  why: Suitable for real control decisions, unlike whole-degree sensors.
+- name: Humidity accuracy
+  value: About +/-2 %RH typical
+  why: Good enough for greenhouse, storage and comfort monitoring.
+- name: Range
+  value: -40 to +125 C, 0-100 %RH
+  why: Module and cable usually limit practical use first.
+- name: Interface
+  value: I2C at 0x44 (or 0x45 via ADDR pin)
+  why: Two SHT31s can share one bus at different addresses.
+- name: Heater
+  value: Built-in, library-controlled
+  why: Clears condensation; readings during heating are not valid air values.
+pinout:
+- pin: VIN / VCC
+  role: Supply
+  connects: ESP32 3.3 V
+  note: Power from 3.3 V so I2C stays at 3.3 V logic.
+- pin: GND
+  role: Return
+  connects: ESP32 GND
+  note: Common ground.
+- pin: SDA
+  role: I2C data
+  connects: GPIO21
+  note: Pull-ups to 3.3 V (usually on the module).
+- pin: SCL
+  role: I2C clock
+  connects: GPIO22
+  note: Shares the bus with other I2C devices.
+- pin: ADDR (if present)
+  role: Address select
+  connects: Not connected (0x44) or 3.3 V (0x45)
+  note: Follow your module documentation.
+- pin: ALERT / RST (if present)
+  role: Alert / reset
+  connects: Not connected
+  note: Not needed for basic polling.
+wiring:
+  open_full_size: true
+  image: /assets/visuals/components/wiring/sht31-sensor-wiring.svg
+  illustration_alt: Logical wiring for SHT31 Temperature and Humidity Sensor; terminal labels rather than physical
+    pin positions
+  summary: VIN to ESP32 3.3 V, GND to GND, SDA to GPIO21, SCL to GPIO22. Default I2C address 0x44.
+  table_columns:
+  - Component terminal
+  - ESP32 / circuit connection
+  - Purpose and qualification
+  table_rows:
+  - component_pin: VIN / VCC
+    esp32_pin: ESP32 3.3 V
+    notes: Power from 3.3 V so I2C stays at 3.3 V logic.
+  - component_pin: GND
+    esp32_pin: ESP32 GND
+    notes: Common ground.
+  - component_pin: SDA
+    esp32_pin: GPIO21
+    notes: Pull-ups to 3.3 V (usually on the module).
+  - component_pin: SCL
+    esp32_pin: GPIO22
+    notes: Shares the bus with other I2C devices.
+  - component_pin: ADDR (if present)
+    esp32_pin: Not connected (0x44) or 3.3 V (0x45)
+    notes: Follow your module documentation.
+  - component_pin: ALERT / RST (if present)
+    esp32_pin: Not connected
+    notes: Not needed for basic polling.
+  steps:
+  - Disconnect power. Confirm the module supply voltage and pin labels printed on your board.
+  - Connect VCC to ESP32 3.3 V, GND to GND (common ground), SDA to GPIO21 and SCL to GPIO22.
+  - Install the library, upload the sketch and open Serial Monitor at 115200 baud. If nothing is found, run an I2C
+    scanner before changing code.
+code:
+  title: Read temperature and humidity over I2C
+  filename: sht31_sensor.ino
+  wiring: VIN to ESP32 3.3 V, GND to GND, SDA to GPIO21, SCL to GPIO22. Default I2C address 0x44.
+  content: "#include <Wire.h>\n#include <Adafruit_SHT31.h>\n\nAdafruit_SHT31 sht31 = Adafruit_SHT31();\n\nvoid setup()\
+    \ {\n  Serial.begin(115200);\n  Wire.begin(21, 22);\n  if (!sht31.begin(0x44)) {  // 0x45 if ADDR is tied high\n\
+    \    Serial.println(\"SHT31 not found - check wiring and address 0x44/0x45\");\n    while (true) delay(1000);\n\
+    \  }\n}\n\nvoid loop() {\n  float temperature = sht31.readTemperature();\n  float humidity = sht31.readHumidity();\n\
+    \  if (isnan(temperature) || isnan(humidity)) {\n    Serial.println(\"SHT31 read failed\");\n  } else {\n  \
+    \  Serial.printf(\"Temperature: %.2f C  Humidity: %.2f %%RH\\n\", temperature, humidity);\n  }\n  delay(2000);\n\
+    }\n"
+  notes: readTemperature() returns Celsius. The library also offers heater(true/false) for condensation recovery
+    - turn the heater off and let the sensor settle before trusting readings again.
+output: 'Lines like "Temperature: 26.31 C  Humidity: 57.84 %RH" every 2 seconds, moving smoothly in small steps
+  as conditions change.'
+how_it_works: A capacitive polymer element changes capacitance with absorbed moisture, and a band-gap sensor measures
+  temperature; on-chip calibration converts both to digital values sent over I2C. The optional heater warms the
+  sensing element to evaporate condensation.
+applications:
+- Greenhouse and grow-room climate control
+- Storage, archive and instrument-case humidity monitoring
+- Accurate room climate logging with an OLED or web dashboard
+troubleshooting:
+- problem: SHT31 not found
+  cause: Wrong address (0x44 vs 0x45) or swapped SDA/SCL.
+  fix: Run an I2C scanner and pass the answering address to sht31.begin().
+- problem: Humidity stuck near 100 %RH
+  cause: Condensation on the sensing element.
+  fix: Enable the heater briefly via the library, then let it cool and re-read; improve ventilation.
+- problem: Temperature reads high in an enclosure
+  cause: Self-heating from nearby regulator, display or the heater left on.
+  fix: Ventilate the enclosure, move the sensor, and make sure the heater is off during normal reads.
+faqs:
+- question: SHT31 vs DHT11 - is the upgrade worth it?
+  answer: 'If you only need rough room values, no. If you control a fan, humidifier or greenhouse, yes: roughly
+    +/-0.3 C and +/-2 %RH instead of +/-2 C and +/-5 %RH, with decimal readings every second.'
+- question: Can two SHT31 sensors share one ESP32?
+  answer: Yes. Set one to 0x44 and the other to 0x45 with its ADDR pin, then create two library objects - or use
+    an I2C multiplexer for more.
+- question: What is the heater for?
+  answer: It warms the sensor to clear condensation after very humid conditions. Readings taken while it is on describe
+    the heated sensor, not your room, so heat briefly, switch off, wait, then measure.
+- question: Why do readings drift after I touch the module?
+  answer: Your fingers warm the board and add moisture. Handle by the edges and give it a minute in free air to
+    settle.
+sources:
+- title: Sensirion SHT31-DIS
+  url: https://sensirion.com/products/catalog/SHT31-DIS
+  note: 'Manufacturer datasheet: accuracy, heater and addresses.'
+- title: Adafruit SHT31 library
+  url: https://github.com/adafruit/Adafruit_SHT31
+  note: begin/readTemperature/readHumidity API used here.
+related_guides:
+- title: I2C communication guide
+  href: /guides/i2c-communication.html
+  description: Bus wiring, pull-ups and address scanning.
+- title: Environmental sensors overview
+  href: /guides/environmental-sensors.html
+  description: Compare climate sensors before choosing.
+related_projects:
+- title: IoT Weather Station
+  href: /projects/esp32-iot-weather-station.html
+  description: Publish accurate climate readings.
+- title: Air Quality Monitor
+  href: /projects/esp32-air-quality-monitor.html
+  description: Pair climate data with air-quality sensing.
+library: Adafruit SHT31 Library
+quick_facts:
+- label: Measures
+  value: Temperature + humidity
+  why: Calibrated digital values over I2C.
+- label: Accuracy
+  value: +/-0.3 C, +/-2 %RH typical
+  why: A real step up from single-wire sensors.
+- label: Address
+  value: 0x44 or 0x45
+  why: Two sensors can share one bus.
+- label: Pins
+  value: GPIO21 SDA, GPIO22 SCL
+  why: Standard ESP32 I2C defaults.
+- label: Heater
+  value: Built-in
+  why: Clears condensation; pause readings while heating.
+common_mistakes:
+- text: Using 0x44 when the module ADDR pin selects 0x45.
+- text: Leaving the heater on and trusting the warmed readings.
+- text: Sealing the sensor in an unventilated box with the ESP32 regulator.
+- text: Powering from 5 V so I2C pull-ups rise toward 5 V on the GPIOs.

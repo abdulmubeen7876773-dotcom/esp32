@@ -1,0 +1,205 @@
+slug: tm1637-display
+name: 'TM1637 4-Digit Display with ESP32: Numbers and Clock Colon'
+category: Displays
+difficulty: Beginner
+summary: Show numbers, times and simple values on a TM1637 4-digit 7-segment display using just CLK on GPIO25 and
+  DIO on GPIO26 at 3.3 V, with the TM1637Display library.
+date_modified: '2026-12-27'
+concise_layout: true
+show_time_estimates: false
+board_family: Classic ESP32
+image: /assets/visuals/components/photos/tm1637-display-illustration.svg
+image_width: 1408
+image_height: 768
+image_alt: Illustration of TM1637 4-Digit Display; not a verified physical pin layout
+hide_empty_downloads: true
+setup:
+  items:
+  - label: Board and software
+    value: '30-pin ESP32-WROOM-32 DevKit V1 (15 pins per side, antenna at top, USB at bottom), 3.3 V logic. Arduino
+      IDE 2.x with esp32 by Espressif Systems 3.x; select ESP32 Dev Module for a generic WROOM board. Serial Monitor:
+      115200 baud unless the sketch says otherwise.'
+  - label: Supported hardware
+    value: 'TM1637 4-digit module (commonly 0.36 or 0.56 inch digits, with a colon between digits 2 and 3 on clock
+      versions). Four pins: CLK, DIO, VCC, GND. Pin order varies by maker, so read the silkscreen.'
+  - label: Prerequisites and parts
+    value: 'No bus lesson needed: TM1637 uses its own two-wire protocol, not I2C. You need four jumper wires and
+      the display module.'
+  - label: Libraries
+    value: Install 'TM1637' by Avishay Orpaz (TM1637Display) from Library Manager.
+  - label: Expected result
+    value: The display counts up from 0 with the colon lit, then shows a clock-style 12:34, proving digits, colon
+      and brightness control.
+  - label: Verification status
+    value: Documentation and source review only; not compiled or tested on hardware in this draft. The illustration
+      identifies the component family, not a verified physical pin layout. Follow the logical wiring table and the
+      labels printed on your actual module.
+related_components:
+- title: MAX7219 LED matrix
+  href: /components/max7219-led-matrix.html
+  description: Larger LED graphics when 4 digits are not enough.
+- title: SSD1306 OLED display
+  href: /components/ssd1306-oled.html
+  description: Text and graphics alternative on I2C.
+eli12: The TM1637 chip on the back of the display does the hard work of lighting seven-segment digits. The ESP32
+  just sends it numbers over two wires, CLK and DIO, using a simple protocol that looks a bit like I2C but is not
+  I2C and has no address.
+quick_facts:
+- label: Digits
+  value: 4 x 7-segment, colon on clock versions
+  why: Numbers and a few letters (A, b, C, d, E, F, H, L, P, U).
+- label: Interface
+  value: 2-wire TM1637 protocol (not I2C)
+  why: CLK GPIO25, DIO GPIO26; no address, one module per pair.
+- label: Supply
+  value: 3.3 V
+  why: Keeps DIO pull-up at 3.3 V; slightly dimmer than 5 V.
+- label: Brightness
+  value: 8 levels via setBrightness()
+  why: Lower brightness also lowers current draw.
+- label: Best use
+  value: Clocks, counters, temperature readouts
+  why: Readable across a room, trivial to drive.
+electrical:
+  supply: VCC to ESP32 3.3 V. The module works at 3.3 V (slightly dimmer than 5 V) and its DIO pull-ups then stay
+    at 3.3 V.
+  signal: CLK to GPIO25, DIO to GPIO26. DIO is bidirectional open-drain with pull-ups to VCC on the module.
+  protection: If you power the module from 5 V, DIO can be pulled up to 5 V and must not connect directly to an
+    ESP32 GPIO. Use 3.3 V supply, as here, or level-shift DIO.
+  basis: TM1637 datasheet interface and module pull-up arrangement.
+specs:
+- name: Driver
+  value: Titan Micro TM1637
+  why: Drives up to 6 digits; modules here use 4.
+- name: Display
+  value: 4-digit 7-segment LED
+  why: Colon dots on clock-style modules.
+- name: Interface
+  value: CLK + DIO two-wire serial
+  why: Similar timing to I2C but no address or ACK addressing.
+- name: Supply
+  value: 3.3 V used here (chip supports up to 5.5 V)
+  why: Module pull-ups follow VCC.
+- name: Brightness
+  value: 8 PWM levels
+  why: Set in software; default library level is moderate.
+- name: Characters
+  value: 0-9 plus limited letters
+  why: Custom segment patterns are possible via setSegments().
+pinout:
+- pin: VCC
+  role: Module supply
+  connects: ESP32 3.3 V
+  note: Keeps DIO pull-up at 3.3 V.
+- pin: GND
+  role: Common ground
+  connects: ESP32 GND
+  note: Required for signalling.
+- pin: CLK
+  role: TM1637 clock
+  connects: GPIO25
+  note: Driven by the ESP32.
+- pin: DIO
+  role: TM1637 bidirectional data
+  connects: GPIO26
+  note: Open-drain with module pull-up to VCC.
+show_pinout_image: false
+wiring:
+  open_full_size: true
+  image: /assets/visuals/components/wiring/tm1637-display-wiring.svg
+  illustration_alt: Logical wiring for TM1637 4-Digit Display; terminal labels rather than physical pin positions
+  summary: VCC to 3.3 V, GND to GND, CLK to GPIO25, DIO to GPIO26. This is not I2C and uses no bus address.
+  table_columns:
+  - Component terminal
+  - ESP32 / circuit connection
+  - Purpose and qualification
+  table_rows:
+  - component_pin: VCC
+    esp32_pin: ESP32 3.3 V
+    notes: Keeps DIO pull-up at 3.3 V.
+  - component_pin: GND
+    esp32_pin: ESP32 GND
+    notes: Required for signalling.
+  - component_pin: CLK
+    esp32_pin: GPIO25
+    notes: Driven by the ESP32.
+  - component_pin: DIO
+    esp32_pin: GPIO26
+    notes: Open-drain with module pull-up to VCC.
+  steps:
+  - 'Disconnect power and read the module silkscreen: pin order differs between makers.'
+  - Connect VCC to 3.3 V, GND to GND, CLK to GPIO25 and DIO to GPIO26.
+  - Install the TM1637Display library and upload the sketch.
+  - Check the count and colon; adjust setBrightness() to taste.
+code:
+  title: Counter with colon, then clock-style time
+  filename: tm1637_display.ino
+  wiring: VCC to 3.3 V, GND to GND, CLK to GPIO25, DIO to GPIO26. This is not I2C and uses no bus address.
+  content: "#include <TM1637Display.h>\n\n#define CLK_PIN 25\n#define DIO_PIN 26\nTM1637Display display(CLK_PIN,\
+    \ DIO_PIN);\n\nvoid setup() {\n  display.setBrightness(4);   // 0 (dim) to 7 (bright)\n}\n\nvoid loop() {\n\
+    \  // Count 0..59 with the colon lit (0b01000000 = colon segment)\n  for (int i = 0; i < 60; i++) {\n    display.showNumberDecEx(i,\
+    \ 0b01000000, true);\n    delay(200);\n  }\n  // Clock-style 12:34\n  display.showNumberDecEx(1234, 0b01000000,\
+    \ true);\n  delay(2000);\n  display.clear();\n  delay(500);\n}\n"
+  notes: showNumberDecEx(value, dots, leadingZero) controls the colon via the dots bitmask. For temperatures or
+    custom glyphs, build segment bytes and use setSegments(). Each display needs its own CLK/DIO pair; modules cannot
+    share a bus like I2C.
+output: Digits count 00 to 59 with the colon lit, then 12:34 shows for two seconds, the display clears, and the
+  cycle repeats. Brightness level 4 is comfortable indoors at 3.3 V.
+common_mistakes:
+- text: Display completely dark — Check silkscreen order, 3.3 V supply, and setBrightness(4) before showing numbers.
+- text: Random segments or wrong digits — Confirm CLK=GPIO25, DIO=GPIO26 and keep wires short.
+- text: Colon never lights — Pass 0b01000000 as the dots argument; some modules have a decimal point instead.
+- text: Works at 5 V but worried about the ESP32 — Power the module from 3.3 V as shown, or level-shift DIO if 5
+    V brightness is essential.
+how_it_works: 'The library bit-bangs the TM1637 two-wire protocol: start condition, command bytes for data, address
+  and display control, then segment bytes for each digit. The TM1637 chip multiplexes the LEDs itself, so the ESP32
+  only sends updates.'
+applications:
+- Clocks and countdown timers
+- Temperature, humidity and score readouts
+- Bench counters and simple numeric dashboards
+troubleshooting:
+- problem: Display completely dark
+  cause: VCC/GND swapped, wrong pin order, or brightness 0 with display off.
+  fix: Check silkscreen order, 3.3 V supply, and setBrightness(4) before showing numbers.
+- problem: Random segments or wrong digits
+  cause: CLK and DIO swapped, or wires too long/noisy.
+  fix: Confirm CLK=GPIO25, DIO=GPIO26 and keep wires short.
+- problem: Colon never lights
+  cause: Module is the non-clock version without colon LEDs, or dots bit not set.
+  fix: Pass 0b01000000 as the dots argument; some modules have a decimal point instead.
+- problem: Works at 5 V but worried about the ESP32
+  cause: DIO pull-up rises to VCC.
+  fix: Power the module from 3.3 V as shown, or level-shift DIO if 5 V brightness is essential.
+faqs:
+- question: Is TM1637 an I2C device?
+  answer: No. Its two-wire protocol resembles I2C timing but has no device address, so it cannot share GPIO21/22
+    with I2C sensors and each module needs its own CLK/DIO pair.
+- question: Can I power it from 5 V for more brightness?
+  answer: The chip allows it, but the module's DIO pull-up then pulls toward 5 V, which must not reach an ESP32
+    GPIO directly. Either stay at 3.3 V (usually bright enough) or level-shift DIO.
+- question: Can it show letters or a minus sign?
+  answer: Limited letters are possible with segment patterns (A, b, C, d, E, F, H, L, P, U and similar) via setSegments(),
+    plus a minus sign. It is designed for numbers first.
+- question: How do I show a decimal point or temperature?
+  answer: Use setSegments() with the decimal-point bit (0x80) OR-ed into a digit's segment byte, or format values
+    as scaled integers, for example 235 with a point after the second digit for 23.5.
+sources:
+- title: TM1637Display library (GitHub)
+  url: https://github.com/avishorp/TM1637
+  note: showNumberDecEx, brightness and segment API.
+- title: TM1637 datasheet (Titan Micro)
+  url: https://www.makerguides.com/wp-content/uploads/2019/02/TM1637-Datasheet.pdf
+  note: Two-wire protocol, supply range and segment mapping.
+related_guides:
+- title: Millis vs delay timing
+  href: /guides/esp32-millis-vs-delay.html
+  description: Update the display without blocking the loop.
+- title: Digital inputs and floating pins
+  href: /guides/digital-inputs-floating-pins.html
+  description: Why open-drain DIO needs its pull-up.
+related_projects:
+- title: ESP32 OLED Weather Clock
+  href: /projects/esp32-oled-weather-clock.html
+  description: Clock logic that pairs well with a TM1637 readout.
+library: TM1637Display (Avishay Orpaz)

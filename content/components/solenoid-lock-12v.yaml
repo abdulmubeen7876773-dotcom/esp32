@@ -1,0 +1,242 @@
+slug: solenoid-lock-12v
+name: 12V Solenoid Lock with MOSFET Driver
+category: Actuators
+difficulty: Intermediate
+summary: Switch a 12 V solenoid lock from GPIO26 through a logic-level IRLZ44N MOSFET, with flyback diode, gate
+  resistor and pull-down. The lock supply stays separate from the ESP32.
+date_modified: '2026-12-27'
+concise_layout: true
+show_time_estimates: false
+show_pinout_image: false
+board_family: Classic ESP32
+image: /assets/visuals/components/photos/solenoid-lock-12v-illustration.svg
+image_width: 1408
+image_height: 768
+image_alt: Illustration of 12V Solenoid Lock with MOSFET Driver; not a verified physical pin layout
+hide_empty_downloads: true
+setup:
+  items:
+  - label: Board and software
+    value: 'Classic ESP32-WROOM-32 30-pin DevKit V1 (15 pins per side), Arduino IDE 2.x, esp32 by Espressif Systems
+      core. Select ESP32 Dev Module for a generic WROOM board. Serial Monitor: 115200 baud unless the code says
+      otherwise. Other ESP32 families need their own pin map.'
+  - label: Supported hardware
+    value: 12 V solenoid lock with known current and duty rating, IRLZ44N (logic-level) MOSFET, 1N4007 diode, 220
+      ohm and 10 k ohm resistors, separate 12 V supply, fuse appropriate to the lock current.
+  - label: Prerequisites and parts
+    value: 'Know your lock: measure/confirm its current and whether it is rated for continuous energising or short
+      pulses only. Bench-test unloaded before fitting to a door.'
+  - label: Libraries
+    value: No library needed; digitalWrite only.
+  - label: Expected result
+    value: The lock clicks in for half a second every five seconds on the bench, and the ESP32 never resets.
+  - label: Verification status
+    value: Documentation and source review only. Not compiled or tested on hardware. The illustration is not a verified
+      physical pin layout; follow the logical wiring table and the labels/documentation for your actual module.
+related_components:
+- title: ESP32 DevKit power and pins
+  href: /components/esp32-devkit.html
+  description: Check board labels, supply rails and GPIO restrictions.
+- title: IRLB8721 MOSFET
+  href: /components/irlb8721-mosfet.html
+  description: Another logic-level MOSFET for load switching.
+- title: 1-Channel Relay Module
+  href: /components/relay-module.html
+  description: Relay alternative and its limits.
+- title: Reed Switch
+  href: /components/reed-switch.html
+  description: Sense whether the door is actually closed.
+eli12: A solenoid lock is an electromagnet that pulls a bolt. It needs far more current than an ESP32 pin can give,
+  so the ESP32 only whispers to a MOSFET transistor, and the MOSFET does the heavy lifting on a separate 12 V supply.
+  When the coil switches off it kicks back like a spring, and a diode catches that kick.
+electrical:
+  supply: Lock coil from a separate 12 V supply sized above the lock current, fused. ESP32 powered separately (USB/5
+    V). The two grounds MUST be common or the MOSFET gate has no reference.
+  signal: GPIO26 -> 220 ohm -> IRLZ44N gate; 10 k ohm gate-to-source pull-down keeps it off during boot/reset. Source
+    to common GND, drain to lock negative, lock positive to +12 V. ESP32 GPIO is 3.3 V logic; 12 V must never reach
+    any GPIO.
+  protection: 'Flyback diode 1N4007 directly across the coil: cathode (stripe) to +12 V side, anode to drain side.
+    Without it, the turn-off spike destroys the MOSFET and can reset or damage the ESP32.'
+  basis: IRLZ44N datasheet (logic-level gate ratings) and standard low-side inductive-load practice.
+specs:
+- name: Coil supply
+  value: 12 V separate supply
+  why: Sized for lock current; fused; common GND with ESP32.
+- name: Switch
+  value: IRLZ44N logic-level MOSFET, low-side
+  why: Fully on at 3.3 V gate drive for typical lock currents; check Rds(on) heating.
+- name: Gate network
+  value: 220 ohm series + 10 k ohm pull-down
+  why: Limits gate current spikes; holds lock off while ESP32 boots.
+- name: Flyback protection
+  value: 1N4007 across the coil
+  why: Cathode/stripe to +12 V. Non-negotiable for inductive loads.
+- name: Duty
+  value: Many locks are pulse/intermittent rated
+  why: Continuous energising overheats coils not rated for it.
+- name: Fail mode
+  value: Fail-safe vs fail-secure varies by product
+  why: Fail-safe unlocks on power loss; fail-secure stays locked. Confirm which you bought.
+pinout:
+- pin: Lock + terminal
+  role: Coil supply
+  connects: +12 V separate supply (fused)
+  note: Never from ESP32 pins or 3.3 V/5 V rails.
+- pin: Lock - terminal
+  role: Coil return
+  connects: IRLZ44N drain
+  note: MOSFET switches the low side.
+- pin: 1N4007 cathode (stripe)
+  role: Flyback diode
+  connects: +12 V side of coil
+  note: Across the coil, stripe to positive.
+- pin: 1N4007 anode
+  role: Flyback diode
+  connects: Drain side of coil
+  note: Catches the turn-off voltage spike.
+- pin: IRLZ44N gate
+  role: Control input
+  connects: GPIO26 via 220 ohm
+  note: Plus 10 k ohm from gate to GND (source).
+- pin: IRLZ44N source
+  role: Return
+  connects: Common GND (ESP32 GND + 12 V supply GND)
+  note: Grounds must be joined.
+- pin: GPIO26
+  role: ESP32 output
+  connects: 220 ohm to gate
+  note: 3.3 V logic only; 12 V never touches the ESP32.
+wiring:
+  open_full_size: true
+  image: /assets/visuals/components/wiring/solenoid-lock-12v-wiring.svg
+  illustration_alt: Logical wiring for 12V Solenoid Lock with MOSFET Driver; terminal labels rather than physical
+    pin positions
+  summary: Lock + terminal -> +12 V separate supply (fused); Lock - terminal -> IRLZ44N drain; 1N4007 cathode (stripe)
+    -> +12 V side of coil; 1N4007 anode -> Drain side of coil; IRLZ44N gate -> GPIO26 via 220 ohm; IRLZ44N source
+    -> Common GND (ESP32 GND + 12 V supply GND); GPIO26 -> 220 ohm to gate.
+  table_columns:
+  - Component terminal
+  - ESP32 / circuit connection
+  - Purpose and qualification
+  table_rows:
+  - component_pin: Lock + terminal
+    esp32_pin: +12 V separate supply (fused)
+    notes: Never from ESP32 pins or 3.3 V/5 V rails.
+  - component_pin: Lock - terminal
+    esp32_pin: IRLZ44N drain
+    notes: MOSFET switches the low side.
+  - component_pin: 1N4007 cathode (stripe)
+    esp32_pin: +12 V side of coil
+    notes: Across the coil, stripe to positive.
+  - component_pin: 1N4007 anode
+    esp32_pin: Drain side of coil
+    notes: Catches the turn-off voltage spike.
+  - component_pin: IRLZ44N gate
+    esp32_pin: GPIO26 via 220 ohm
+    notes: Plus 10 k ohm from gate to GND (source).
+  - component_pin: IRLZ44N source
+    esp32_pin: Common GND (ESP32 GND + 12 V supply GND)
+    notes: Grounds must be joined.
+  - component_pin: GPIO26
+    esp32_pin: 220 ohm to gate
+    notes: 3.3 V logic only; 12 V never touches the ESP32.
+  steps:
+  - Disconnect all power. Confirm lock current/duty and fail-safe vs fail-secure behaviour from its documentation.
+  - 'Wire the 12 V loop first: +12 V (fused) -> lock +, lock - -> drain, source -> common GND, diode across the
+    coil with stripe to +12 V.'
+  - Add gate wiring (GPIO26 -> 220 ohm -> gate, 10 k ohm gate to GND), join grounds, then power ESP32 and 12 V and
+    bench-test the click before mounting.
+code:
+  title: Bounded unlock pulse on the bench
+  filename: solenoid_lock_12v.ino
+  wiring: Lock + terminal -> +12 V separate supply (fused); Lock - terminal -> IRLZ44N drain; 1N4007 cathode (stripe)
+    -> +12 V side of coil; 1N4007 anode -> Drain side of coil; IRLZ44N gate -> GPIO26 via 220 ohm; IRLZ44N source
+    -> Common GND (ESP32 GND + 12 V supply GND); GPIO26 -> 220 ohm to gate.
+  content: "#include <Arduino.h>\nconst int LOCK_PIN = 26;\nvoid setup() {\n  Serial.begin(115200);\n  digitalWrite(LOCK_PIN,\
+    \ LOW);   // set level before enabling output\n  pinMode(LOCK_PIN, OUTPUT);\n  Serial.println(\"Lock driver\
+    \ ready (off)\");\n}\nvoid loop() {\n  Serial.println(\"Energising lock for 500 ms\");\n  digitalWrite(LOCK_PIN,\
+    \ HIGH);\n  delay(500);                    // bounded pulse; respect the lock duty rating\n  digitalWrite(LOCK_PIN,\
+    \ LOW);\n  delay(4500);\n}\n"
+  notes: This bench pulse suits intermittent-duty locks. If your lock must stay energised to remain locked/unlocked,
+    confirm it is continuous-duty rated and monitor coil temperature; never hold a pulse-rated coil on.
+output: A solid click as the bolt pulls in for half a second, then releases, repeating every five seconds. No ESP32
+  resets, no hot MOSFET.
+how_it_works: 'Energising the coil creates a magnetic field that pulls the plunger/bolt against a spring. The MOSFET
+  acts as an electrically controlled switch in series with the coil: gate high connects drain to source and current
+  flows; gate low stops it. Inductor current cannot stop instantly, so at turn-off the coil voltage spikes until
+  the flyback diode conducts and lets the current decay safely in a loop through the diode and coil.'
+applications:
+- RFID or keypad door lock
+- Cabinet/drawer latch
+- Access-control demo
+- Vending or locker release
+troubleshooting:
+- problem: ESP32 resets when the lock fires
+  cause: 12 V supply sagging, grounds not common, or flyback spike reaching the ESP32.
+  fix: Separate supplies with common GND, diode across coil, capacitance on 12 V rail, keep coil wires away from
+    ESP32.
+- problem: MOSFET gets hot
+  cause: Not fully on (wrong MOSFET type), lock current too high, or coil held on beyond duty.
+  fix: Use a logic-level part like IRLZ44N, check current vs rating, add heatsink, respect duty.
+- problem: Lock energises at boot
+  cause: Gate floating while ESP32 resets.
+  fix: Fit the 10 k ohm gate pull-down and set the pin LOW before pinMode OUTPUT.
+- problem: Weak pull / buzzing
+  cause: 12 V supply underrated or voltage drop in thin wires.
+  fix: Measure voltage at the coil while energised; upsize supply and wiring.
+faqs:
+- question: 'Fail-safe or fail-secure: which do I have?'
+  answer: Fail-safe unlocks when power is lost (common for fire exits); fail-secure stays locked without power.
+    Product labelling varies, so test yours unpowered before relying on it.
+- question: Can a relay module drive it instead?
+  answer: Yes, if contacts are rated for the DC inductive load, but the flyback diode across the coil is still required
+    and MOSFET switching is quieter and faster.
+- question: Why not power the lock from the ESP32 5 V pin?
+  answer: The lock is a 12 V, high-current inductive load. It needs its own supply; only the grounds and the 3.3
+    V gate signal connect to the ESP32 side.
+- question: How long can I keep it energised?
+  answer: Only as long as its duty rating allows. Many small solenoid locks overheat if held on continuously; check
+    the datasheet and temperature.
+quick_facts:
+- label: Supply
+  value: Separate fused 12 V
+  why: Common GND with ESP32 is mandatory.
+- label: Driver
+  value: IRLZ44N low-side MOSFET
+  why: GPIO26 via 220 ohm, 10 k pull-down.
+- label: Protection
+  value: 1N4007 across coil
+  why: Stripe/cathode to +12 V.
+- label: Duty
+  value: Pulse vs continuous matters
+  why: Overheating is the silent failure.
+- label: Power-loss behaviour
+  value: Fail-safe vs fail-secure
+  why: Test before trusting a door to it.
+common_mistakes:
+- text: Omitting the flyback diode because "it worked on the bench once".
+- text: Forgetting the common ground between 12 V supply and ESP32.
+- text: Using a non-logic-level MOSFET that barely turns on at 3.3 V and cooks.
+- text: Holding a pulse-rated coil energised continuously.
+sources:
+- title: Vishay IRLZ44N datasheet
+  url: https://www.vishay.com/docs/91328/irlz44n.pdf
+  note: Logic-level gate drive and current ratings.
+- title: Adafruit transistors and MOSFETs guide
+  url: https://learn.adafruit.com/transistors-101
+  note: Low-side switching and inductive-load basics.
+related_guides:
+- title: ESP32 Button Controls LED Tutorial
+  href: /guides/button-led-control.html
+  description: Digital output basics before driving loads.
+- title: ESP32 Pull-Up vs Pull-Down Resistors
+  href: /guides/pull-up-vs-pull-down-resistors.html
+  description: Why the gate pull-down keeps the lock off at boot.
+related_projects:
+- title: ESP32 Smart Door Lock
+  href: /projects/esp32-smart-door-lock.html
+  description: Put the driver into a complete lock project.
+- title: ESP32 RFID Access Control
+  href: /projects/esp32-rfid-access-control-system.html
+  description: Authorise unlocks with RFID tags.
+library: None (digitalWrite)

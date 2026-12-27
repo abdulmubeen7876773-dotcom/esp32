@@ -1,0 +1,221 @@
+slug: vl53l0x-distance-sensor
+name: VL53L0X Laser Distance Sensor
+category: Sensors
+difficulty: Beginner
+summary: Measure distance with a time-of-flight laser over I2C - millimetre readings up to about 2 m in good conditions,
+  in a beam far narrower than an ultrasonic sensor.
+date_modified: '2026-12-27'
+concise_layout: true
+show_time_estimates: false
+show_pinout_image: false
+board_family: Classic ESP32
+image: /assets/visuals/components/photos/vl53l0x-distance-sensor-illustration.svg
+image_width: 1408
+image_height: 768
+image_alt: Illustration of VL53L0X Laser Distance Sensor; not a verified physical pin layout - check your module
+  pin labels
+hide_empty_downloads: true
+setup:
+  items:
+  - label: Board and software
+    value: 'Classic ESP32-WROOM-32 DevKit V1 (30-pin, 3.3 V logic) with the listed GPIOs exposed and unused. Arduino
+      IDE 2.x with the esp32 by Espressif Systems core; select ESP32 Dev Module for a generic WROOM board. Serial
+      Monitor: 115200 baud. Other board families need their own pin map.'
+  - label: Supported hardware
+    value: VL53L0X breakout module (I2C, address 0x29). Some breakouts include a regulator and level shifting; this
+      page powers from 3.3 V, which is safe for all of them.
+  - label: Prerequisites and parts
+    value: Jumper wires. A flat, light-coloured target for first tests; keep the sensor window clean and uncovered.
+  - label: Libraries
+    value: Install "Adafruit VL53L0X" from the Library Manager.
+  - label: Expected result
+    value: Distance in millimetres prints about twice per second, with out-of-range readings reported as such.
+  - label: Verification status
+    value: Documentation and source review only; not compiled or tested on hardware. The illustration identifies
+      the component family, not a verified physical pin layout. Follow the logical wiring diagram and the labels
+      printed on your actual module.
+related_components:
+- title: HC-SR04 Ultrasonic Sensor
+  href: /components/hc-sr04.html
+  description: Wider-beam, longer-range alternative.
+- title: APDS-9960 Sensor
+  href: /components/apds9960-sensor.html
+  description: Proximity and gesture sensing over I2C.
+- title: ESP32 DevKit power and pins
+  href: /components/esp32-devkit.html
+  description: Check board labels, supply rails and GPIO restrictions.
+eli12: The VL53L0X fires tiny invisible laser pulses and times how long they take to bounce back, like a miniature
+  lidar. Because the beam is narrow, it measures the object in front of it rather than everything in a wide cone.
+electrical:
+  supply: 3.3 V from the ESP32 (chip range about 2.6-3.5 V; only use 5 V on a breakout whose documentation confirms
+    a regulator and level shifting).
+  signal: I2C SDA on GPIO21 and SCL on GPIO22; pull-ups must pull to 3.3 V on the ESP32 side.
+  protection: Never apply 5 V to an ESP32 GPIO. Powering this module from 3.3 V keeps SDA/SCL at 3.3 V logic.
+  basis: STMicroelectronics VL53L0X datasheet and the Adafruit VL53L0X library API.
+specs:
+- name: Measures
+  value: Distance by laser time-of-flight
+  why: 'Narrow beam: good for levels, presence and positioning.'
+- name: Range
+  value: Up to about 2 m in ideal conditions
+  why: Dark, small or angled targets and bright sunlight shorten real range.
+- name: Interface
+  value: I2C at 0x29
+  why: Address can be changed in software to run several sensors with XSHUT control.
+- name: Output
+  value: Millimetres, with a status flag
+  why: Always check RangeStatus; out-of-range is not a distance.
+- name: Supply
+  value: 3.3 V on this page
+  why: Safe for bare modules and regulated breakouts alike.
+- name: Light source
+  value: 940 nm infrared laser, eye-safe Class 1
+  why: Invisible in normal use; strong ambient IR still adds noise.
+pinout:
+- pin: VIN / VCC
+  role: Supply
+  connects: ESP32 3.3 V
+  note: Use 5 V only if your breakout documents a regulator.
+- pin: GND
+  role: Return
+  connects: ESP32 GND
+  note: Common ground.
+- pin: SDA
+  role: I2C data
+  connects: GPIO21
+  note: Pull-ups to 3.3 V.
+- pin: SCL
+  role: I2C clock
+  connects: GPIO22
+  note: Shares the bus with other I2C devices.
+- pin: XSHUT (if present)
+  role: Shutdown / reset
+  connects: Not connected for one sensor
+  note: Drive low to hold a sensor off while re-addressing another.
+- pin: GPIO1 / INT (if present)
+  role: Interrupt output
+  connects: Not connected
+  note: This sketch polls instead of using interrupts.
+wiring:
+  open_full_size: true
+  image: /assets/visuals/components/wiring/vl53l0x-distance-sensor-wiring.svg
+  illustration_alt: Logical wiring for VL53L0X Laser Distance Sensor; terminal labels rather than physical pin positions
+  summary: VIN to ESP32 3.3 V, GND to GND, SDA to GPIO21, SCL to GPIO22. I2C address 0x29; XSHUT and interrupt unused
+    for a single sensor.
+  table_columns:
+  - Component terminal
+  - ESP32 / circuit connection
+  - Purpose and qualification
+  table_rows:
+  - component_pin: VIN / VCC
+    esp32_pin: ESP32 3.3 V
+    notes: Use 5 V only if your breakout documents a regulator.
+  - component_pin: GND
+    esp32_pin: ESP32 GND
+    notes: Common ground.
+  - component_pin: SDA
+    esp32_pin: GPIO21
+    notes: Pull-ups to 3.3 V.
+  - component_pin: SCL
+    esp32_pin: GPIO22
+    notes: Shares the bus with other I2C devices.
+  - component_pin: XSHUT (if present)
+    esp32_pin: Not connected for one sensor
+    notes: Drive low to hold a sensor off while re-addressing another.
+  - component_pin: GPIO1 / INT (if present)
+    esp32_pin: Not connected
+    notes: This sketch polls instead of using interrupts.
+  steps:
+  - Disconnect power. Confirm the module supply voltage and pin labels printed on your board.
+  - Connect VCC to ESP32 3.3 V, GND to GND (common ground), SDA to GPIO21 and SCL to GPIO22.
+  - Install the library, upload the sketch and open Serial Monitor at 115200 baud. If nothing is found, run an I2C
+    scanner before changing code.
+code:
+  title: Range in millimetres with status check
+  filename: vl53l0x_sensor.ino
+  wiring: VIN to ESP32 3.3 V, GND to GND, SDA to GPIO21, SCL to GPIO22. I2C address 0x29; XSHUT and interrupt unused
+    for a single sensor.
+  content: "#include <Wire.h>\n#include <Adafruit_VL53L0X.h>\n\nAdafruit_VL53L0X lox = Adafruit_VL53L0X();\n\nvoid\
+    \ setup() {\n  Serial.begin(115200);\n  Wire.begin(21, 22);\n  if (!lox.begin()) {\n    Serial.println(\"VL53L0X\
+    \ not found - check wiring (I2C 0x29)\");\n    while (true) delay(1000);\n  }\n}\n\nvoid loop() {\n  VL53L0X_RangingMeasurementData_t\
+    \ measure;\n  lox.rangingTest(&measure, false);\n  if (measure.RangeStatus != 4) {  // 4 = out of range / phase\
+    \ failure\n    Serial.printf(\"Distance: %d mm\\n\", measure.RangeMilliMeter);\n  } else {\n    Serial.println(\"\
+    Out of range\");\n  }\n  delay(500);\n}\n"
+  notes: RangeStatus 4 means no valid target; printing RangeMilliMeter anyway is the classic beginner bug. For several
+    sensors, hold all but one in XSHUT reset and assign new addresses one at a time.
+output: 'Lines like "Distance: 342 mm" twice per second as you move a hand or book in front of the sensor; "Out
+  of range" when nothing valid is within reach.'
+how_it_works: The sensor emits short 940 nm laser pulses and measures the round-trip time of reflected photons (time
+  of flight), converting it to distance. A cover glass, dirt or a tilted glossy target scatters the return and degrades
+  accuracy.
+applications:
+- Tank and bin level sensing
+- Parking and doorway presence detection
+- Robot obstacle sensing with a narrow beam
+troubleshooting:
+- problem: Sensor not found at 0x29
+  cause: Swapped SDA/SCL, no power, or XSHUT held low.
+  fix: Run an I2C scanner, confirm 3.3 V at the module, and leave XSHUT unconnected or high.
+- problem: Distances jump or read too short
+  cause: Dirty window, cover glass reflections, or a dark/angled target.
+  fix: Clean the window, test against a flat light surface square-on, and average several readings.
+- problem: Out of range beyond about a metre outdoors
+  cause: Sunlight floods the infrared receiver.
+  fix: Shade the sensor, shorten expectations outdoors, or choose ultrasonic for long outdoor range.
+faqs:
+- question: VL53L0X or HC-SR04 ultrasonic?
+  answer: The laser gives a narrow beam and millimetre output over I2C, best up to about 2 m indoors. Ultrasonic
+    reaches further and tolerates sunlight and soft targets better, but measures a wide cone and needs trigger/echo
+    pins.
+- question: Can I run several VL53L0X sensors?
+  answer: Yes, but they all start at 0x29. Wire each XSHUT to a GPIO, release them one at a time, and assign each
+    a new I2C address in setup.
+- question: Why does a black object read shorter range?
+  answer: Dark surfaces reflect fewer photons back, so the sensor runs out of signal sooner. Test with your real
+    target material before fixing thresholds.
+- question: Is the laser safe?
+  answer: The VL53L0X is a Class 1 eye-safe device in normal operation. Still, do not stare into any laser source
+    at close range or defeat its housing.
+sources:
+- title: STMicroelectronics VL53L0X
+  url: https://www.st.com/en/imaging-and-photonics-solutions/vl53l0x.html
+  note: 'Manufacturer datasheet: range, supply and XSHUT behaviour.'
+- title: Adafruit VL53L0X library
+  url: https://github.com/adafruit/Adafruit_VL53L0X
+  note: begin/rangingTest API used here.
+related_guides:
+- title: I2C communication guide
+  href: /guides/i2c-communication.html
+  description: Bus wiring, pull-ups and address scanning.
+- title: Moving average guide
+  href: /guides/esp32-moving-average.html
+  description: Smooth jittery distance readings.
+related_projects:
+- title: Distance Monitoring System
+  href: /projects/esp32-distance-monitoring-system.html
+  description: Report distance readings from your ESP32.
+- title: Smart Parking Sensor
+  href: /projects/esp32-smart-parking-sensor.html
+  description: Detect a vehicle in a bay.
+library: Adafruit VL53L0X
+quick_facts:
+- label: Measures
+  value: Distance in millimetres
+  why: Laser time-of-flight, narrow beam.
+- label: Range
+  value: Up to about 2 m ideal
+  why: Sunlight and dark targets shorten it.
+- label: Address
+  value: 0x29, changeable
+  why: XSHUT sequencing enables multi-sensor rigs.
+- label: Pins
+  value: GPIO21 SDA, GPIO22 SCL
+  why: Standard ESP32 I2C defaults.
+- label: Status
+  value: RangeStatus 4 = no target
+  why: Never print the distance without checking.
+common_mistakes:
+- text: Printing RangeMilliMeter when RangeStatus is 4.
+- text: Powering a bare module from 5 V.
+- text: Expecting 2 m range in bright sunlight on a black target.
+- text: Mounting behind ordinary glass or plastic without checking reflections.

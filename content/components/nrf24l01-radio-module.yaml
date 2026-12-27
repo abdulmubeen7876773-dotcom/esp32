@@ -1,0 +1,243 @@
+slug: nrf24l01-radio-module
+name: NRF24L01+ Radio Module
+category: Communication Modules
+difficulty: Intermediate
+summary: 'Send short 2.4 GHz packets between microcontrollers over SPI with the RF24 library. The module is 3.3
+  V only: 5 V destroys it.'
+date_modified: '2026-12-27'
+concise_layout: true
+show_time_estimates: false
+show_pinout_image: false
+board_family: Classic ESP32
+image: /assets/visuals/components/photos/nrf24l01-radio-module-illustration.svg
+image_width: 1408
+image_height: 768
+image_alt: Illustration of NRF24L01+ Radio Module; not a verified physical pin layout
+hide_empty_downloads: true
+setup:
+  items:
+  - label: Board and software
+    value: 'Classic ESP32-WROOM-32 30-pin DevKit V1 (15 pins per side), Arduino IDE 2.x, esp32 by Espressif Systems
+      core. Select ESP32 Dev Module for a generic WROOM board. Serial Monitor: 115200 baud unless the code says
+      otherwise. Other ESP32 families need their own pin map.'
+  - label: Supported hardware
+    value: NRF24L01+ module (plain or PA+LNA version), a second module + controller to receive, 10-100 uF capacitor
+      for the module supply pins. PA+LNA versions need a stronger, clean 3.3 V supply than the DevKit pin may provide.
+  - label: Prerequisites and parts
+    value: 'SPI basics. Plan addresses/channels: both ends must share pipe address, channel and data rate.'
+  - label: Libraries
+    value: Install RF24 by TMRh20 from Library Manager. SPI is bundled with the core.
+  - label: Expected result
+    value: Serial confirms the chip is connected and reports each packet sent; a matching receiver prints the payload.
+  - label: Verification status
+    value: Documentation and source review only. Not compiled or tested on hardware. The illustration is not a verified
+      physical pin layout; follow the logical wiring table and the labels/documentation for your actual module.
+related_components:
+- title: ESP32 DevKit power and pins
+  href: /components/esp32-devkit.html
+  description: Check board labels, supply rails and GPIO restrictions.
+- title: MFRC522 RFID Reader
+  href: /components/mfrc522-rfid-reader.html
+  description: Another SPI device; separate CS per device.
+- title: microSD SPI Module
+  href: /components/microsd-card-module.html
+  description: Shares SPI with its own chip-select.
+eli12: The NRF24L01+ is a tiny 2.4 GHz radio, like a walkie-talkie for microcontrollers. It sends small packets
+  (up to 32 bytes) to another identical radio, with automatic acknowledgements and retries handled in hardware.
+  It is not Wi-Fi and cannot talk to your router or phone.
+electrical:
+  supply: VCC to 3.3 V ONLY. 5 V kills this module, often silently. Fit a 10-100 uF capacitor directly across VCC/GND
+    at the module; supply dips are the number one cause of flaky behaviour. PA+LNA versions may need a separate
+    3.3 V regulator.
+  signal: 'SPI: SCK GPIO18, MOSI GPIO23, MISO GPIO19, CSN GPIO5, CE GPIO26, IRQ optional GPIO27 (polled here). All
+    signals 3.3 V logic; never 5 V into ESP32 GPIO or the module.'
+  protection: Keep the antenna area clear of metal and ground planes. Start at low PA level on the bench; high power
+    with a poor supply causes resets and failed packets.
+  basis: Nordic nRF24L01+ product specification and RF24 library documentation.
+specs:
+- name: Band
+  value: 2.4 GHz ISM, 126 channels
+  why: Pick a channel away from busy Wi-Fi where possible.
+- name: Payload
+  value: Up to 32 bytes per packet
+  why: Design compact structs; fragment larger data yourself.
+- name: Data rates
+  value: 250 kbps / 1 Mbps / 2 Mbps
+  why: Lower rate usually means better range and sensitivity.
+- name: Supply
+  value: 1.9-3.6 V, use clean 3.3 V
+  why: 5 V destroys it. Capacitor at the pins is essential.
+- name: Features
+  value: Auto-ACK, auto-retry, 6 receive pipes
+  why: Hardware handles acknowledgement timing.
+- name: Range
+  value: Tens of metres plain; more with PA+LNA
+  why: Walls, antennas and supply quality dominate real results.
+pinout:
+- pin: VCC
+  role: Supply
+  connects: ESP32 3.3 V (clean, with 10-100 uF cap to GND)
+  note: 3.3 V ONLY; 5 V destroys the module.
+- pin: GND
+  role: Return
+  connects: ESP32 GND
+  note: Common ground; capacitor directly across VCC/GND.
+- pin: SCK
+  role: SPI clock
+  connects: GPIO18
+  note: Shared SPI.
+- pin: MOSI
+  role: SPI data in
+  connects: GPIO23
+  note: Shared SPI.
+- pin: MISO
+  role: SPI data out
+  connects: GPIO19
+  note: Shared SPI.
+- pin: CSN
+  role: SPI chip-select
+  connects: GPIO5
+  note: Radio select.
+- pin: CE
+  role: Chip enable (TX/RX control)
+  connects: GPIO26
+  note: Library toggles this to transmit/receive.
+- pin: IRQ
+  role: Interrupt (optional)
+  connects: GPIO27 or not connected
+  note: Example polls; IRQ suits interrupt-driven designs.
+wiring:
+  open_full_size: true
+  image: /assets/visuals/components/wiring/nrf24l01-radio-module-wiring.svg
+  illustration_alt: Logical wiring for NRF24L01+ Radio Module; terminal labels rather than physical pin positions
+  summary: VCC -> ESP32 3.3 V (clean, with 10-100 uF cap to GND); GND -> ESP32 GND; SCK -> GPIO18; MOSI -> GPIO23;
+    MISO -> GPIO19; CSN -> GPIO5; CE -> GPIO26; IRQ -> GPIO27 or not connected.
+  table_columns:
+  - Component terminal
+  - ESP32 / circuit connection
+  - Purpose and qualification
+  table_rows:
+  - component_pin: VCC
+    esp32_pin: ESP32 3.3 V (clean, with 10-100 uF cap to GND)
+    notes: 3.3 V ONLY; 5 V destroys the module.
+  - component_pin: GND
+    esp32_pin: ESP32 GND
+    notes: Common ground; capacitor directly across VCC/GND.
+  - component_pin: SCK
+    esp32_pin: GPIO18
+    notes: Shared SPI.
+  - component_pin: MOSI
+    esp32_pin: GPIO23
+    notes: Shared SPI.
+  - component_pin: MISO
+    esp32_pin: GPIO19
+    notes: Shared SPI.
+  - component_pin: CSN
+    esp32_pin: GPIO5
+    notes: Radio select.
+  - component_pin: CE
+    esp32_pin: GPIO26
+    notes: Library toggles this to transmit/receive.
+  - component_pin: IRQ
+    esp32_pin: GPIO27 or not connected
+    notes: Example polls; IRQ suits interrupt-driven designs.
+  steps:
+  - Disconnect power. Solder or firmly fit a 10-100 uF capacitor across the module VCC/GND pins, observing polarity.
+  - Wire 3.3 V/GND and SPI (18/23/19), CSN GPIO5, CE GPIO26. Leave IRQ unconnected or wire it to GPIO27 for later
+    use.
+  - Upload the transmitter, confirm "chip connected", then run a matching receiver (same address/channel/rate) and
+    watch packets arrive.
+code:
+  title: Transmit a counter packet every second
+  filename: nrf24l01_transmitter.ino
+  wiring: VCC -> ESP32 3.3 V (clean, with 10-100 uF cap to GND); GND -> ESP32 GND; SCK -> GPIO18; MOSI -> GPIO23;
+    MISO -> GPIO19; CSN -> GPIO5; CE -> GPIO26; IRQ -> GPIO27 or not connected.
+  content: "#include <Arduino.h>\n#include <SPI.h>\n#include <RF24.h>\nRF24 radio(26, 5);  // CE=GPIO26, CSN=GPIO5\n\
+    const uint8_t ADDRESS[6] = \"ESP32\";  // must match the receiver pipe\nuint32_t counter = 0;\nvoid setup()\
+    \ {\n  Serial.begin(115200);\n  SPI.begin(18, 19, 23, 5);\n  if (!radio.begin()) {\n    Serial.println(\"Radio\
+    \ begin failed; check 3.3 V, capacitor and SPI wiring\");\n    return;\n  }\n  radio.setPALevel(RF24_PA_LOW);\
+    \      // bench-friendly; raise only with a solid supply\n  radio.setDataRate(RF24_250KBPS);    // best sensitivity\n\
+    \  radio.setChannel(76);\n  radio.openWritingPipe(ADDRESS);\n  radio.stopListening();\n  Serial.printf(\"Chip\
+    \ connected: %s\\n\", radio.isChipConnected() ? \"yes\" : \"NO - check wiring\");\n}\nvoid loop() {\n  counter++;\n\
+    \  bool ok = radio.write(&counter, sizeof(counter));\n  Serial.printf(\"Sent %lu : %s\\n\", (unsigned long)counter,\
+    \ ok ? \"ACK received\" : \"no ACK (receiver off or out of range)\");\n  delay(1000);\n}\n"
+  notes: write() returning true means the receiver acknowledged, not merely that the packet left. A matching receiver
+    uses openReadingPipe(1, ADDRESS), startListening(), and available()/read() with the same channel and data rate.
+output: One line per second. With a matching receiver powered, each line ends "ACK received"; without one, "no ACK"
+  while the radio itself is still healthy.
+how_it_works: 'The radio modulates packets onto a 2.4 GHz channel using GFSK. Enhanced ShockBurst adds addressing,
+  CRC, automatic acknowledgement and retransmission in hardware: the transmitter sends, the receiver ACKs, and failures
+  retry a set number of times. CE switches the chip between standby and active TX/RX, while CSN frames SPI register
+  access. Because the transmitter draws current bursts, a weak 3.3 V rail droops mid-packet, which is why the local
+  capacitor matters so much.'
+applications:
+- Wireless sensor nodes without Wi-Fi
+- Remote control link
+- Robot telemetry
+- Multi-node data collection
+troubleshooting:
+- problem: isChipConnected says no
+  cause: SPI wiring wrong, no power, or module killed by 5 V.
+  fix: Recheck 18/23/19, CSN5, CE26, 3.3 V at the pins; replace module if it ever saw 5 V.
+- problem: Sends but never ACKs
+  cause: Receiver address/channel/data-rate mismatch, or receiver not listening.
+  fix: Match ADDRESS, setChannel and setDataRate on both ends exactly.
+- problem: Works on bench, fails at distance
+  cause: PA level, antenna placement, interference, supply droop.
+  fix: Lower data rate to 250 kbps, clear the antenna, strengthen 3.3 V, try a quieter channel.
+- problem: Random failures after minutes
+  cause: Supply capacitor missing or PA+LNA starving the DevKit regulator.
+  fix: Fit 10-100 uF at the module; give PA+LNA its own 3.3 V regulator.
+faqs:
+- question: Can it connect to Wi-Fi or Bluetooth?
+  answer: No. It is a proprietary 2.4 GHz packet radio that only talks to other nRF24L01+ radios with matching settings.
+- question: Why did mine die instantly?
+  answer: Almost always 5 V on VCC. This module is 3.3 V only, with no tolerance for 5 V.
+- question: What does CE do versus CSN?
+  answer: CSN frames SPI commands; CE activates transmit/receive mode. Both must be wired, to GPIO5 and GPIO26 here.
+- question: How far will it reach?
+  answer: 'Plain modules: tens of metres line-of-sight in good conditions. PA+LNA with proper antennas and supply
+    goes further; walls and interference cut it sharply.'
+quick_facts:
+- label: Supply
+  value: 3.3 V ONLY + local capacitor
+  why: 5 V destroys it; droops break packets.
+- label: Pins
+  value: SPI + CE26 + CSN5
+  why: IRQ27 optional.
+- label: Packet
+  value: Max 32 bytes
+  why: With hardware ACK/retry.
+- label: Matching
+  value: Address + channel + rate
+  why: All three must agree on both ends.
+- label: Not Wi-Fi
+  value: Talks only to its own kind
+  why: No router or phone connection.
+common_mistakes:
+- text: Powering VCC from 5 V, even briefly.
+- text: Skipping the supply capacitor and chasing "random" packet loss.
+- text: Mismatched address/channel/data rate between transmitter and receiver.
+- text: Cranking PA level on a weak DevKit 3.3 V rail.
+sources:
+- title: RF24 library documentation
+  url: https://nrf24.github.io/RF24/
+  note: API, wiring and examples for Arduino.
+- title: RF24 library source
+  url: https://github.com/nRF24/RF24
+  note: Library used in the example.
+related_guides:
+- title: ESP32 ESP-NOW
+  href: /guides/esp32-esp-now.html
+  description: Built-in alternative radio link to compare.
+- title: ESP32 BLE Fundamentals
+  href: /guides/esp32-ble-fundamentals.html
+  description: When BLE fits better than a packet radio.
+related_projects:
+- title: ESP32 BLE Beacon
+  href: /projects/esp32-ble-beacon.html
+  description: Wireless node project patterns.
+- title: ESP32 Wi-Fi Robot Controller
+  href: /projects/esp32-wifi-robot-controller.html
+  description: Remote-control link ideas.
+library: RF24 by TMRh20

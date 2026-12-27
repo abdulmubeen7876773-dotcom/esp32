@@ -1,0 +1,193 @@
+slug: ldr-photoresistor
+name: LDR Photoresistor
+category: Input Devices
+difficulty: Beginner
+summary: A light-dependent resistor in a 10k divider into ADC1 GPIO34 for relative light level - cheap day/night
+  and brightness sensing, not calibrated lux.
+date_modified: '2026-12-27'
+concise_layout: true
+show_time_estimates: false
+show_pinout_image: false
+board_family: Classic ESP32
+image: /assets/visuals/components/photos/ldr-photoresistor-illustration.svg
+image_width: 1408
+image_height: 768
+image_alt: Branded illustration of LDR Photoresistor; not a verified physical pin layout - check your module pin
+  labels
+hide_empty_downloads: true
+setup:
+  items:
+  - label: Board and software
+    value: 'Classic ESP32-WROOM-32 30-pin DevKit V1 (15 pins per side, antenna at top, USB at bottom) with the listed
+      GPIOs exposed and unused. Arduino IDE 2.x with esp32 by Espressif Systems core; select ESP32 Dev Module for
+      a generic WROOM board. Serial Monitor: 115200 baud.'
+  - label: Supported hardware
+    value: 'Reference: common GL5528-style LDR (about 10-20 kΩ in room light, megohms in darkness) in series with
+      a 10 kΩ fixed resistor between 3.3 V and GND; midpoint to GPIO34. Either orientation works; this page puts
+      the LDR on top so counts rise with light.'
+  - label: Prerequisites and parts
+    value: ESP32 DevKit V1, LDR, 10 kΩ resistor, breadboard and jumper wires.
+  - label: Libraries
+    value: No external library needed.
+  - label: Expected result
+    value: Counts rise as light increases and fall when you shade the LDR; percent value tracks relative brightness.
+  - label: Verification status
+    value: Documentation and source review only; not compiled or tested on hardware for this page. The illustration
+      is a branded drawing, not a verified physical pin layout. Follow the logical wiring table and the documentation
+      for your actual module, and check its printed pin labels before powering.
+related_components:
+- title: ESP32 DevKit power and pins
+  href: /components/esp32-devkit.html
+  description: Check board labels, supply rails and GPIO restrictions.
+- title: Through-hole resistors
+  href: /components/through-hole-resistors.html
+  description: The 10 kΩ divider partner.
+- title: APDS-9960 sensor
+  href: /components/apds9960-sensor.html
+  description: Digital light and colour sensing.
+eli12: 'An LDR is a resistor that changes with light: bright light makes its resistance drop, darkness makes it
+  soar. Pair it with a fixed 10k resistor and the midpoint voltage moves with brightness, which the ESP32 ADC reads
+  as a simple light level.'
+quick_facts:
+- label: Circuit
+  value: LDR + 10k divider
+  why: Midpoint to GPIO34.
+- label: Direction
+  value: Brighter = higher counts
+  why: With LDR on top as wired here.
+- label: Best for
+  value: Day/night, relative brightness
+  why: Use TSL2591 for estimated lux.
+- label: Thresholds
+  value: Calibrate in place
+  why: Room, season and shading change the numbers.
+electrical:
+  supply: Divider across 3.3 V and GND; current well under 1 mA.
+  signal: Midpoint to GPIO34 (ADC1). LDR on top, 10 kΩ to GND, so brighter means higher voltage and counts.
+  protection: No 5 V needed or allowed at the ADC. The fixed resistor prevents any short-circuit current.
+  basis: GL5528 LDR characteristics and standard divider design.
+specs:
+- name: Dark resistance
+  value: About 1 MΩ or more
+  why: Counts near zero in darkness with this divider.
+- name: Light resistance
+  value: About 10-20 kΩ in room light (GL5528)
+  why: Mid-scale counts indoors; bright sun pushes higher.
+- name: Divider resistor
+  value: 10 kΩ fixed
+  why: Matches LDR mid-range for best sensitivity around room light.
+- name: Response time
+  value: Tens of milliseconds, slower in dark
+  why: Fine for day/night, too slow for fast light pulses.
+- name: Output meaning
+  value: Relative light only
+  why: Not lux; response is nonlinear and part-dependent.
+- name: ADC pin
+  value: GPIO34 (ADC1)
+  why: WiFi-safe analog input.
+pinout:
+- pin: LDR lead 1
+  role: Divider top
+  connects: ESP32 3.3 V
+  note: LDR has no polarity.
+- pin: LDR lead 2 + resistor
+  role: Divider midpoint
+  connects: GPIO34 (ADC1)
+  note: Junction of LDR and 10 kΩ resistor.
+- pin: Resistor other end
+  role: Divider bottom
+  connects: ESP32 GND
+  note: 10 kΩ fixed resistor to ground.
+wiring:
+  open_full_size: true
+  image: /assets/visuals/components/wiring/ldr-photoresistor-wiring.svg
+  illustration_alt: Logical wiring for LDR Photoresistor; terminal labels rather than physical pin positions
+  summary: LDR lead 1 to ESP32 3.3 V; LDR lead 2 + resistor to GPIO34 (ADC1); Resistor other end to ESP32 GND.
+  table_columns:
+  - Component terminal
+  - ESP32 / circuit connection
+  - Purpose and qualification
+  table_rows:
+  - component_pin: LDR lead 1
+    esp32_pin: ESP32 3.3 V
+    notes: LDR has no polarity.
+  - component_pin: LDR lead 2 + resistor
+    esp32_pin: GPIO34 (ADC1)
+    notes: Junction of LDR and 10 kΩ resistor.
+  - component_pin: Resistor other end
+    esp32_pin: ESP32 GND
+    notes: 10 kΩ fixed resistor to ground.
+  steps:
+  - Disconnect power. Confirm your actual module pin labels and supply requirements before wiring; check your module
+    pin labels against the table.
+  - Connect each terminal exactly as listed for the 30-pin ESP32 DevKit V1 (Classic ESP32, 3.3 V logic; never connect
+    5 V to a GPIO).
+  - Double-check power and ground, then power up, upload the sketch and open Serial Monitor at 115200 baud to verify
+    the expected result.
+code:
+  title: Relative light level from an LDR divider
+  filename: ldr_photoresistor.ino
+  wiring: LDR lead 1 to ESP32 3.3 V; LDR lead 2 + resistor to GPIO34 (ADC1); Resistor other end to ESP32 GND.
+  content: "const int LDR_PIN = 34;  // ADC1; LDR to 3.3V, 10k to GND\n\nvoid setup() {\n  Serial.begin(115200);\n\
+    \  analogReadResolution(12);\n  analogSetPinAttenuation(LDR_PIN, ADC_11db);\n}\n\nvoid loop() {\n  long sum\
+    \ = 0;\n  for (int i = 0; i < 16; i++) sum += analogRead(LDR_PIN);\n  int counts = sum / 16;\n  int percent\
+    \ = map(counts, 0, 4095, 0, 100);\n  Serial.printf(\"Counts=%d  RelativeLight=%d%%\\n\", counts, percent);\n\
+    \  delay(500);\n}\n"
+  notes: Percent is relative to ADC full scale, not a physical unit. For a night-light, record counts at your desired
+    switch point and add hysteresis around it.
+output: Low counts in a dark room, mid-range in office light, high counts near a window or torch. Covering the LDR
+  with a finger drops counts immediately.
+how_it_works: Photons free charge carriers in the cadmium-sulfide element, lowering its resistance as light increases.
+  The fixed resistor converts that resistance change into a midpoint voltage the ADC can measure.
+applications:
+- Night-light and dusk detection
+- Display auto-brightness (relative)
+- Plant light presence logging
+- Laser-tripwire style beam detection
+common_mistakes:
+- text: Wiring the divider to 5 V and feeding up to 5 V to the ADC.
+- text: Quoting relative counts as lux.
+- text: Forgetting the fixed resistor, leaving a floating or shorted input.
+- text: Setting thresholds without measuring in the actual location.
+troubleshooting:
+- problem: Counts always near 0
+  cause: Divider midpoint not connected, or LDR/resistor swapped to wrong rails.
+  fix: Check midpoint goes to GPIO34 and ends reach 3.3 V and GND.
+- problem: Counts saturate in normal light
+  cause: Fixed resistor too large for your LDR/light level.
+  fix: Try 1 kΩ-4.7 kΩ to shift sensitivity toward brighter conditions.
+- problem: Reading drifts slowly after light change
+  cause: LDR light-history effect and slow dark response.
+  fix: Allow settling time; avoid precision claims.
+faqs:
+- question: Can I convert counts to lux?
+  answer: Not reliably. LDR response is nonlinear, spectrally uneven and varies per part. Use a TSL2591 for estimated
+    lux.
+- question: Which fixed resistor value is best?
+  answer: About equal to the LDR resistance at your light level of interest; 10 kΩ suits room light for GL5528 types.
+- question: Does LDR polarity matter?
+  answer: No, it is a resistor; orientation only matters for which divider position it occupies.
+- question: Why not use ADC2 pins?
+  answer: ADC2 conflicts with WiFi on classic ESP32; GPIO34 on ADC1 avoids that.
+sources:
+- title: Adafruit photocells guide
+  url: https://learn.adafruit.com/photocells
+  note: LDR divider wiring and behaviour.
+- title: GL5528 LDR datasheet summary
+  url: https://www.kth.se/social/files/54ef3d5ff27654753f437c56/GL5528.pdf
+  note: Dark/light resistance characteristics.
+related_guides:
+- title: Reading analog sensors
+  href: /guides/reading-analog-sensors.html
+  description: ADC pins, attenuation, averaging and voltage conversion on ESP32.
+- title: Sensor hysteresis
+  href: /guides/esp32-sensor-hysteresis.html
+  description: Stop threshold outputs chattering near the trip point.
+related_projects:
+- title: ESP32 UV Index Monitor
+  href: /projects/esp32-uv-index-monitor.html
+  description: Calibrated light sensing project for comparison.
+- title: ESP32 Smart Irrigation System
+  href: /projects/esp32-smart-irrigation-system.html
+  description: Threshold automation patterns.
+library: None (ESP32 core analogRead)

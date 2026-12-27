@@ -1,0 +1,232 @@
+slug: pn532-nfc-module
+name: 'PN532 NFC Module with ESP32: Read Card UIDs over I2C'
+category: Communication Modules
+difficulty: Intermediate
+summary: Set a PN532 NFC module to I2C mode, wire it to GPIO21/GPIO22 at 3.3 V, and read the UID of ISO14443A cards,
+  fobs and phone tags with the Adafruit PN532 library.
+date_modified: '2026-12-27'
+concise_layout: true
+show_time_estimates: false
+board_family: Classic ESP32
+image: /assets/visuals/components/photos/pn532-nfc-module-illustration.svg
+image_width: 1408
+image_height: 768
+image_alt: Illustration of PN532 NFC Module; not a verified physical pin layout
+hide_empty_downloads: true
+setup:
+  items:
+  - label: Board and software
+    value: '30-pin ESP32-WROOM-32 DevKit V1 (15 pins per side, antenna at top, USB at bottom), 3.3 V logic. Arduino
+      IDE 2.x with esp32 by Espressif Systems 3.x; select ESP32 Dev Module for a generic WROOM board. Serial Monitor:
+      115200 baud unless the sketch says otherwise.'
+  - label: Supported hardware
+    value: 'PN532 module (red Elecrow-style board or Adafruit breakout/shield). The interface is selected by DIP
+      switches or solder jumpers: for I2C on the common red module, switch 1 ON and switch 2 OFF. Always confirm
+      against your board''s silkscreen, because settings differ between makers.'
+  - label: Prerequisites and parts
+    value: Complete the I2C communication lesson and run an I2C scanner first; the PN532 should appear at address
+      0x24 in I2C mode.
+  - label: Libraries
+    value: Install 'Adafruit PN532' from Library Manager (it pulls in Adafruit BusIO). Use its I2C constructor as
+      in the sketch.
+  - label: Expected result
+    value: 'The sketch prints the firmware version at boot, then prints each presented card''s UID in hex, e.g.
+      ''UID: 04 A3 1F 2B''.'
+  - label: Verification status
+    value: Documentation and source review only; not compiled or tested on hardware in this draft. The illustration
+      identifies the component family, not a verified physical pin layout. Follow the logical wiring table and the
+      labels printed on your actual module.
+related_components:
+- title: MFRC522 RFID reader
+  href: /components/mfrc522-rfid-reader.html
+  description: Cheaper SPI reader for Mifare cards.
+- title: 13.56 MHz RFID key fob
+  href: /components/13-56mhz-rfid-key-fob.html
+  description: Compatible fobs for this reader.
+eli12: The PN532 is a radio that talks to contactless cards at 13.56 MHz. It can speak I2C, SPI or serial depending
+  on two little switches; this page uses I2C so it shares the two-wire bus with other sensors. Every card carries
+  a factory UID, which is the easiest thing to read first.
+quick_facts:
+- label: Interface
+  value: I2C (DIP-switch selected), address 0x24
+  why: Shares GPIO21/22 with other I2C devices.
+- label: Radio
+  value: 13.56 MHz NFC / ISO14443A
+  why: Reads Mifare-type cards, fobs and many phone tags.
+- label: ESP32 pins
+  value: SDA GPIO21, SCL GPIO22
+  why: IRQ/RST optional and unused in this sketch.
+- label: Supply
+  value: 3.3 V
+  why: Avoids 5 V pull-ups on the I2C lines.
+- label: First check
+  value: I2C scanner shows 0x24
+  why: No 0x24 usually means the DIP switches are not in I2C mode.
+electrical:
+  supply: VCC to ESP32 3.3 V. Some modules accept 5 V, but 3.3 V keeps I2C pull-ups at 3.3 V and is always safe
+    for the ESP32.
+  signal: SDA to GPIO21, SCL to GPIO22 (I2C address 0x24). IRQ and RST/reset pins are optional and unused here.
+  protection: If you power a module from 5 V, its I2C pull-ups may pull SDA/SCL to 5 V, which must never reach ESP32
+    GPIOs. Power from 3.3 V or use a level shifter.
+  basis: NXP PN532 datasheet; Adafruit PN532 library I2C mode.
+specs:
+- name: Controller
+  value: NXP PN532 NFC controller
+  why: Supports reader/writer and card-emulation modes; this page reads UIDs.
+- name: Interface here
+  value: I2C, address 0x24
+  why: Selected by DIP switches/jumpers on the module.
+- name: Card types
+  value: ISO14443A (Mifare Classic/Ultralight, NTAG, fobs)
+  why: UID length 4 or 7 bytes depending on card.
+- name: Supply
+  value: 3.3 V recommended with ESP32
+  why: Check your module's regulator and pull-up rails.
+- name: Antenna
+  value: On-board PCB antenna
+  why: Read range is a few centimetres; metal behind the board detunes it.
+- name: Optional pins
+  value: IRQ (interrupt) and RSTO/reset
+  why: Polling in this sketch needs neither.
+pinout:
+- pin: VCC
+  role: Module supply
+  connects: ESP32 3.3 V
+  note: Keeps I2C pull-ups at 3.3 V.
+- pin: GND
+  role: Common ground
+  connects: ESP32 GND
+  note: Required for I2C signalling.
+- pin: SDA
+  role: I2C data
+  connects: GPIO21
+  note: Address 0x24 in I2C mode.
+- pin: SCL
+  role: I2C clock
+  connects: GPIO22
+  note: Standard 100 kHz bus is fine.
+- pin: IRQ
+  role: Interrupt output (optional)
+  connects: Not connected
+  note: Sketch polls instead.
+- pin: RST / RSTO
+  role: Reset (optional)
+  connects: Not connected
+  note: Module resets itself at power-up.
+show_pinout_image: false
+wiring:
+  open_full_size: true
+  image: /assets/visuals/components/wiring/pn532-nfc-module-wiring.svg
+  illustration_alt: Logical wiring for PN532 NFC Module; terminal labels rather than physical pin positions
+  summary: VCC to 3.3 V, GND to GND, SDA to GPIO21, SCL to GPIO22, DIP switches set for I2C mode. IRQ and RST unused.
+  table_columns:
+  - Component terminal
+  - ESP32 / circuit connection
+  - Purpose and qualification
+  table_rows:
+  - component_pin: VCC
+    esp32_pin: ESP32 3.3 V
+    notes: Keeps I2C pull-ups at 3.3 V.
+  - component_pin: GND
+    esp32_pin: ESP32 GND
+    notes: Required for I2C signalling.
+  - component_pin: SDA
+    esp32_pin: GPIO21
+    notes: Address 0x24 in I2C mode.
+  - component_pin: SCL
+    esp32_pin: GPIO22
+    notes: Standard 100 kHz bus is fine.
+  - component_pin: IRQ
+    esp32_pin: Not connected
+    notes: Sketch polls instead.
+  - component_pin: RST / RSTO
+    esp32_pin: Not connected
+    notes: Module resets itself at power-up.
+  steps:
+  - 'Disconnect power. Set the module''s DIP switches/jumpers to I2C mode per its silkscreen (common red module:
+    1 ON, 2 OFF).'
+  - Connect VCC to 3.3 V, GND to GND, SDA to GPIO21 and SCL to GPIO22.
+  - Run an I2C scanner sketch and confirm address 0x24 answers.
+  - Install the Adafruit PN532 library, upload this sketch, and present a card or fob to the antenna.
+code:
+  title: Read ISO14443A card UIDs over I2C
+  filename: pn532_nfc_uid.ino
+  wiring: VCC to 3.3 V, GND to GND, SDA to GPIO21, SCL to GPIO22, DIP switches set for I2C mode. IRQ and RST unused.
+  content: "#include <Wire.h>\n#include <Adafruit_PN532.h>\n\n// I2C mode: IRQ and reset pins not connected (-1)\n\
+    Adafruit_PN532 nfc(-1, -1, &Wire);\n\nvoid setup() {\n  Serial.begin(115200);\n  Wire.begin(21, 22);\n  nfc.begin();\n\
+    \  uint32_t version = nfc.getFirmwareVersion();\n  if (!version) {\n    Serial.println(\"PN532 not found: check\
+    \ DIP switches (I2C mode), wiring and 3.3 V\");\n    while (true) delay(1000);\n  }\n  Serial.print(\"PN532\
+    \ firmware 0x\");\n  Serial.println(version, HEX);\n  nfc.SAMConfig();   // configure as a reader\n  Serial.println(\"\
+    Present a card or fob...\");\n}\n\nvoid loop() {\n  uint8_t uid[7];\n  uint8_t uidLength;\n  if (nfc.readPassiveTargetID(PN532_MIFARE_ISO14443A,\
+    \ uid, &uidLength, 500)) {\n    Serial.print(\"UID:\");\n    for (uint8_t i = 0; i < uidLength; i++) {\n   \
+    \   Serial.print(\" \");\n      if (uid[i] < 0x10) Serial.print(\"0\");\n      Serial.print(uid[i], HEX);\n\
+    \    }\n    Serial.println();\n    delay(1000);   // avoid repeated reads of the same card\n  }\n}\n"
+  notes: readPassiveTargetID with a 500 ms timeout keeps the loop responsive. UIDs identify a card but can be cloned
+    on cheap cards, so do not treat a UID alone as strong security for anything valuable.
+output: Boot prints the PN532 firmware version. Each card presented prints its UID bytes in hex. Nothing printing
+  when a card is shown usually means the card is not ISO14443A (for example a 125 kHz fob) or it is too far from
+  the antenna.
+common_mistakes:
+- text: 'I2C scanner finds nothing / firmware version 0 — Set switches per silkscreen (common red module: 1 ON,
+    2 OFF), check SDA=GPIO21, SCL=GPIO22, and 3.3 V supply.'
+- text: Cards read only when touching the board — Keep metal away from the antenna area, use a solid 3.3 V rail,
+    present the card flat and centred.
+- text: 125 kHz fob never reads — Use Mifare/NTAG 13.56 MHz cards or fobs, not EM4100 125 kHz fobs.
+- text: Same card prints repeatedly — Keep the post-read delay, or wait until readPassiveTargetID returns false
+    before accepting again.
+how_it_works: The PN532 generates a 13.56 MHz field that powers passive cards; a card answers with its UID during
+  anti-collision. The library sends HSU-style frames tunnelled over I2C and parses the response. SAMConfig puts
+  the chip into normal reader mode.
+applications:
+- Access control and attendance with cards/fobs
+- Inventory and asset tagging with NTAG stickers
+- Interactive exhibits triggered by tagged objects
+troubleshooting:
+- problem: I2C scanner finds nothing / firmware version 0
+  cause: DIP switches not in I2C mode, or SDA/SCL swapped.
+  fix: 'Set switches per silkscreen (common red module: 1 ON, 2 OFF), check SDA=GPIO21, SCL=GPIO22, and 3.3 V supply.'
+- problem: Cards read only when touching the board
+  cause: Metal behind the antenna, weak supply, or card held at an angle.
+  fix: Keep metal away from the antenna area, use a solid 3.3 V rail, present the card flat and centred.
+- problem: 125 kHz fob never reads
+  cause: 'Wrong frequency family: PN532 is 13.56 MHz only.'
+  fix: Use Mifare/NTAG 13.56 MHz cards or fobs, not EM4100 125 kHz fobs.
+- problem: Same card prints repeatedly
+  cause: The loop re-reads a card left on the antenna.
+  fix: Keep the post-read delay, or wait until readPassiveTargetID returns false before accepting again.
+faqs:
+- question: How do I set I2C mode on my module?
+  answer: It depends on the board. The common red Elecrow-style module uses DIP switch 1 ON, 2 OFF for I2C; Adafruit
+    boards use solder jumpers. Read your board's silkscreen or manual, then confirm with an I2C scanner looking
+    for 0x24.
+- question: 'PN532 or MFRC522: which should I choose?'
+  answer: The PN532 speaks I2C/SPI/UART and handles more card types including NTAG and phone NFC, at a higher price.
+    The MFRC522 is cheaper and SPI-only. For I2C projects or NTAG stickers, choose the PN532.
+- question: Can it read my phone or bank card?
+  answer: It can often read a phone's emulated UID (which may change each time) and detect bank cards, but payment
+    data is encrypted and not accessible. Do not build access control on phone UIDs.
+- question: Is a card UID secure enough for a door lock?
+  answer: No. Cheap cards allow UID cloning. For real security use authenticated sectors/keys or a secure element,
+    and keep a backup entry method.
+sources:
+- title: NXP PN532 product page and datasheet
+  url: https://www.nxp.com/products/rfid-nfc/nfc-hf/nfc-readers/pn5321-nfc-controller:PN5321A3HN
+  note: Controller interfaces, modes and electrical limits.
+- title: Adafruit PN532 RFID/NFC guide
+  url: https://learn.adafruit.com/adafruit-pn532-rfid-nfc
+  note: Interface selection and wiring for Adafruit boards.
+- title: Adafruit PN532 library (GitHub)
+  url: https://github.com/adafruit/Adafruit-PN532
+  note: I2C constructor, SAMConfig and UID reading API.
+related_guides:
+- title: I2C communication and scanner
+  href: /guides/i2c-communication.html
+  description: Confirm address 0x24 before debugging the library.
+- title: Install Arduino libraries for ESP32
+  href: /guides/esp32-install-libraries.html
+  description: Install Adafruit PN532 and its dependencies.
+related_projects:
+- title: ESP32 RFID Access Control System
+  href: /projects/esp32-rfid-access-control-system.html
+  description: Turn UID reads into an access decision.
+library: Adafruit PN532

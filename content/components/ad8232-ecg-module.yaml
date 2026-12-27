@@ -1,0 +1,227 @@
+slug: ad8232-ecg-module
+name: AD8232 ECG Module
+category: Sensors
+difficulty: Intermediate
+summary: 'Analog ECG front-end module: OUTPUT into ADC1 GPIO34, leads-off detect on GPIO32/GPIO33, powered at 3.3
+  V. Educational only, battery powered, never mains-connected.'
+date_modified: '2026-12-27'
+concise_layout: true
+show_time_estimates: false
+show_pinout_image: false
+board_family: Classic ESP32
+image: /assets/visuals/components/photos/ad8232-ecg-module-illustration.svg
+image_width: 1408
+image_height: 768
+image_alt: Branded illustration of AD8232 ECG Module; not a verified physical pin layout - check your module pin
+  labels
+hide_empty_downloads: true
+setup:
+  items:
+  - label: Board and software
+    value: 'Classic ESP32-WROOM-32 30-pin DevKit V1 (15 pins per side, antenna at top, USB at bottom) with the listed
+      GPIOs exposed and unused. Arduino IDE 2.x with esp32 by Espressif Systems core; select ESP32 Dev Module for
+      a generic WROOM board. Serial Monitor: 115200 baud.'
+  - label: Supported hardware
+    value: 'Reference: AD8232 module (for example SparkFun AD8232 Heart Rate Monitor) powered at 3.3 V with its
+      3.5 mm electrode cable and disposable pads. The whole ESP32 setup must run from battery/USB power bank while
+      electrodes are on a person - never from a mains-connected supply, charger or desktop PC.'
+  - label: Prerequisites and parts
+    value: ESP32 DevKit V1, AD8232 module, electrode cable and 3 pads, battery power bank. Skin preparation and
+      stillness matter more than code.
+  - label: Libraries
+    value: No external library; analogRead and digitalRead from the ESP32 core are enough.
+  - label: Expected result
+    value: ADC values hover near mid-scale and spike in a repeating QRS pattern; lifting an electrode sets the leads-off
+      flags.
+  - label: Verification status
+    value: Documentation and source review only; not compiled or tested on hardware for this page. The illustration
+      is a branded drawing, not a verified physical pin layout. Follow the logical wiring table and the documentation
+      for your actual module, and check its printed pin labels before powering.
+related_components:
+- title: ESP32 DevKit power and pins
+  href: /components/esp32-devkit.html
+  description: Check board labels, supply rails and GPIO restrictions.
+- title: Analog joystick
+  href: /components/analog-joystick.html
+  description: Another ADC1 analog input to practise with safely.
+- title: SSD1306 OLED
+  href: /components/ssd1306-oled.html
+  description: Draw a simple live trace.
+eli12: The AD8232 is an amplifier that picks up the tiny electrical signal your heart makes and boosts it into a
+  voltage the ESP32 ADC can read. Two extra pins tell the ESP32 when an electrode has fallen off. It is a learning
+  tool for signal shapes, not a medical ECG.
+quick_facts:
+- label: Analog pin
+  value: GPIO34 (ADC1)
+  why: ADC2 pins conflict with WiFi; GPIO34 is input-only and ideal.
+- label: Leads-off
+  value: LO+ GPIO32, LO- GPIO33
+  why: Check flags before trusting the waveform.
+- label: Power safety
+  value: Battery only on-body
+  why: Disconnect from mains/USB chargers before attaching pads.
+- label: Sample rate
+  value: About 250 Hz here
+  why: Enough to see QRS complexes clearly.
+electrical:
+  supply: Module 3.3V pin to ESP32 3.3 V; GND to GND. Battery power only while connected to a person.
+  signal: OUTPUT to GPIO34 (ADC1, input-only). LO+ to GPIO32, LO- to GPIO33. All signals stay within 0-3.3 V.
+  protection: NOT a medical device. Never connect body electrodes while the ESP32 is powered from mains, a charger,
+    or a mains-connected computer. Stop if skin irritation occurs.
+  basis: Analog Devices AD8232 datasheet and SparkFun AD8232 hookup guide.
+specs:
+- name: Output
+  value: Analog, centred near mid-supply
+  why: Read with ADC1 so WiFi use stays possible.
+- name: Leads-off detect
+  value: LO+ and LO- digital flags
+  why: HIGH means that electrode contact is lost.
+- name: Supply
+  value: 2.0 to 3.5 V (chip); module at 3.3 V
+  why: Matches ESP32 logic directly.
+- name: Gain
+  value: About 100x instrumentation amplifier
+  why: Microvolt heart signals become ADC-readable.
+- name: Electrodes
+  value: '3 pads: RA, LA, RL (right-leg drive)'
+  why: Placement follows the module cable labels.
+- name: Medical status
+  value: Not a medical device
+  why: No diagnosis or monitoring use, ever.
+pinout:
+- pin: 3.3V
+  role: Supply
+  connects: ESP32 3.3 V
+  note: Module supply; battery-powered setup.
+- pin: GND
+  role: Return
+  connects: ESP32 GND
+  note: Common ground.
+- pin: OUTPUT
+  role: Analog ECG signal
+  connects: GPIO34 (ADC1)
+  note: Input-only pin; never drive it.
+- pin: LO-
+  role: Leads-off detect -
+  connects: GPIO33
+  note: HIGH = electrode off.
+- pin: LO+
+  role: Leads-off detect +
+  connects: GPIO32
+  note: HIGH = electrode off.
+- pin: SDN
+  role: Shutdown (some modules)
+  connects: Not connected / tie high per module docs
+  note: Check your module; many boards leave it usable as-is.
+wiring:
+  open_full_size: true
+  image: /assets/visuals/components/wiring/ad8232-ecg-module-wiring.svg
+  illustration_alt: Logical wiring for AD8232 ECG Module; terminal labels rather than physical pin positions
+  summary: 3.3V to ESP32 3.3 V; GND to ESP32 GND; OUTPUT to GPIO34 (ADC1); LO- to GPIO33; LO+ to GPIO32; SDN to
+    Not connected / tie high per module docs.
+  table_columns:
+  - Component terminal
+  - ESP32 / circuit connection
+  - Purpose and qualification
+  table_rows:
+  - component_pin: 3.3V
+    esp32_pin: ESP32 3.3 V
+    notes: Module supply; battery-powered setup.
+  - component_pin: GND
+    esp32_pin: ESP32 GND
+    notes: Common ground.
+  - component_pin: OUTPUT
+    esp32_pin: GPIO34 (ADC1)
+    notes: Input-only pin; never drive it.
+  - component_pin: LO-
+    esp32_pin: GPIO33
+    notes: HIGH = electrode off.
+  - component_pin: LO+
+    esp32_pin: GPIO32
+    notes: HIGH = electrode off.
+  - component_pin: SDN
+    esp32_pin: Not connected / tie high per module docs
+    notes: Check your module; many boards leave it usable as-is.
+  steps:
+  - Disconnect power. Confirm your actual module pin labels and supply requirements before wiring; check your module
+    pin labels against the table.
+  - Connect each terminal exactly as listed for the 30-pin ESP32 DevKit V1 (Classic ESP32, 3.3 V logic; never connect
+    5 V to a GPIO).
+  - Double-check power and ground, then power up, upload the sketch and open Serial Monitor at 115200 baud to verify
+    the expected result.
+code:
+  title: Sample ECG output with leads-off check
+  filename: ad8232_ecg_module.ino
+  wiring: 3.3V to ESP32 3.3 V; GND to ESP32 GND; OUTPUT to GPIO34 (ADC1); LO- to GPIO33; LO+ to GPIO32; SDN to Not
+    connected / tie high per module docs.
+  content: "// Battery power ONLY while electrodes are on a person.\n// Educational demo - not a medical device.\n\
+    const int ECG_PIN = 34;   // ADC1, input-only\nconst int LO_PLUS = 32;\nconst int LO_MINUS = 33;\n\nvoid setup()\
+    \ {\n  Serial.begin(115200);\n  pinMode(LO_PLUS, INPUT);\n  pinMode(LO_MINUS, INPUT);\n  analogReadResolution(12);\n\
+    \  analogSetPinAttenuation(ECG_PIN, ADC_11db);\n}\n\nvoid loop() {\n  if (digitalRead(LO_PLUS) == HIGH || digitalRead(LO_MINUS)\
+    \ == HIGH) {\n    Serial.println(\"Leads off - check electrodes\");\n    delay(500);\n    return;\n  }\n  int\
+    \ value = analogRead(ECG_PIN);\n  Serial.println(value);  // use Serial Plotter for the waveform\n  delay(4);\
+    \               // about 250 samples per second\n}\n"
+  notes: Open the Serial Plotter at 115200 baud to see the waveform. Values are raw 12-bit counts, not millivolts
+    at the skin; the module gain and filtering shape them.
+output: A mostly flat baseline near mid-scale with sharp repeating QRS spikes roughly once per heartbeat. Muscle
+  movement and loose pads add large noise; leads-off messages appear when a pad lifts.
+how_it_works: Electrodes pick up differential microvolt signals from the heart. The AD8232 instrumentation amplifier
+  amplifies the difference while rejecting common-mode noise, filters out baseline wander and mains hum, and drives
+  the right-leg electrode to cancel interference. The ESP32 simply digitises the result.
+applications:
+- Learning ECG waveform shapes
+- Signal-processing and peak-detection practice
+- Heart-rate estimation experiments (non-medical)
+- Bio-signal course demonstrations
+common_mistakes:
+- text: Attaching electrodes while powered from mains, a charger or desktop PC.
+- text: Treating the trace as a medical ECG or diagnosis.
+- text: Using an ADC2 pin and then wondering why readings fail with WiFi on.
+- text: Reusing dried-out electrode pads and blaming the code for noise.
+troubleshooting:
+- problem: Leads-off message never clears
+  cause: Dry pads, poor skin contact, or LO pins swapped.
+  fix: Use fresh pads on clean dry skin; verify LO+ GPIO32 and LO- GPIO33.
+- problem: Waveform is mostly noise
+  cause: Muscle movement, long leads, or mains interference.
+  fix: Sit still, relax arms, keep leads short and untangled, battery power only.
+- problem: Output pinned near 0 or 4095
+  cause: Wrong supply voltage or OUTPUT wired to a non-ADC pin.
+  fix: Confirm 3.3 V module power and OUTPUT on GPIO34.
+faqs:
+- question: Can I use this to check my heart health?
+  answer: No. It is an educational signal demo with no medical certification, calibration or diagnostic value. See
+    a clinician for health concerns.
+- question: Why battery power only?
+  answer: Electrodes connect the circuit to your body. A mains fault in a charger or PC could put dangerous voltage
+    on that path; battery power removes that connection.
+- question: Where do the three pads go?
+  answer: 'Follow the cable labels: typically RA and LA on the chest/arms and RL as reference, per the SparkFun
+    hookup guide diagrams.'
+- question: Why GPIO34 instead of any analog pin?
+  answer: GPIO34 is on ADC1, which keeps working while WiFi is on; ADC2 pins do not.
+sources:
+- title: Analog Devices AD8232
+  url: https://www.analog.com/en/products/ad8232.html
+  note: Chip specifications and leads-off behaviour.
+- title: SparkFun AD8232 hookup guide
+  url: https://learn.sparkfun.com/tutorials/ad8232-heart-rate-monitor-hookup-guide
+  note: Electrode placement and module wiring.
+- title: SparkFun AD8232 Heart Rate Monitor
+  url: https://www.sparkfun.com/products/12650
+  note: Reference module documentation.
+related_guides:
+- title: Reading analog sensors
+  href: /guides/reading-analog-sensors.html
+  description: ADC pins, attenuation, averaging and voltage conversion on ESP32.
+- title: ESP32 pinout guide
+  href: /guides/esp32-pinout.html
+  description: Which GPIOs are safe to use on a 30-pin DevKit V1.
+related_projects:
+- title: ESP32 ECG Monitor
+  href: /projects/esp32-ecg-monitor.html
+  description: Project build around the AD8232 module.
+- title: ESP32 Pulse Oximeter Logger
+  href: /projects/esp32-pulse-oximeter-logger.html
+  description: Optical pulse counterpart project.
+library: None (ESP32 core analogRead/digitalRead)

@@ -1,0 +1,220 @@
+slug: ky040-rotary-encoder
+name: 'KY-040 Rotary Encoder with ESP32: Direction, Steps and Push Button'
+category: Input Devices
+difficulty: Beginner
+summary: Read rotation direction and steps from a KY-040 encoder on GPIO32/GPIO33 and its shaft push button on GPIO25,
+  all with internal pull-ups and 3.3 V power.
+date_modified: '2026-12-27'
+concise_layout: true
+show_time_estimates: false
+board_family: Classic ESP32
+image: /assets/visuals/components/photos/ky040-rotary-encoder-illustration.svg
+image_width: 1408
+image_height: 768
+image_alt: Illustration of KY-040 Rotary Encoder; not a verified physical pin layout
+hide_empty_downloads: true
+setup:
+  items:
+  - label: Board and software
+    value: '30-pin ESP32-WROOM-32 DevKit V1 (15 pins per side, antenna at top, USB at bottom), 3.3 V logic. Arduino
+      IDE 2.x with esp32 by Espressif Systems 3.x; select ESP32 Dev Module for a generic WROOM board. Serial Monitor:
+      115200 baud unless the sketch says otherwise.'
+  - label: Supported hardware
+    value: KY-040 module (EC11-style encoder on a small PCB with CLK, DT, SW, +, GND pins). Most modules carry pull-up
+      resistors to the + pin, so powering + from 3.3 V keeps every signal at 3.3 V.
+  - label: Prerequisites and parts
+    value: Complete the debouncing lesson. You need the module and five jumper wires; no external resistors when
+      using internal pull-ups.
+  - label: Libraries
+    value: 'None required: the sketch decodes quadrature in software. Libraries such as ESP32Encoder use the ESP32
+      pulse-counter hardware for fast or interrupt-heavy projects.'
+  - label: Expected result
+    value: Turning the knob prints a running count that rises clockwise and falls counter-clockwise; pressing the
+      shaft prints 'Button pressed'.
+  - label: Verification status
+    value: Documentation and source review only; not compiled or tested on hardware in this draft. The illustration
+      identifies the component family, not a verified physical pin layout. Follow the logical wiring table and the
+      labels printed on your actual module.
+related_components:
+- title: Tactile push button
+  href: /components/tactile-push-button.html
+  description: The SW contact behaves like this button.
+- title: ESP32 DevKit power and pins
+  href: /components/esp32-devkit.html
+  description: GPIO32/33/25 restrictions and rails.
+eli12: Inside the encoder, two switches (CLK and DT) open and close in a staggered pattern as you turn. Whichever
+  signal changes first tells the ESP32 the direction, like watching two footsteps to see which way someone is walking.
+  Pushing the shaft closes a third switch, SW.
+quick_facts:
+- label: Signals
+  value: CLK, DT (quadrature) + SW (push button)
+  why: Two staggered signals give direction; SW is a plain button.
+- label: ESP32 pins
+  value: CLK GPIO32, DT GPIO33, SW GPIO25
+  why: ADC1 pins 32/33 are fine as digital inputs here.
+- label: Supply
+  value: 3.3 V to the + pin
+  why: Keeps onboard pull-ups at 3.3 V logic.
+- label: Detents
+  value: Typically 20-24 steps per revolution
+  why: Exact count depends on the fitted encoder.
+- label: Best use
+  value: Volume, menus, setpoints
+  why: Feels like a knob, reads like two buttons.
+electrical:
+  supply: 'Module + pin to ESP32 3.3 V (not 5 V): onboard pull-ups, if fitted, pull CLK/DT/SW up to whatever + is
+    connected to.'
+  signal: CLK to GPIO32, DT to GPIO33, SW to GPIO25, all INPUT_PULLUP and idle HIGH; each contact pulls its line
+    to GND.
+  protection: Powering the module from 5 V can pull signals to 5 V through the onboard resistors, which must never
+    reach an ESP32 GPIO. Use 3.3 V.
+  basis: EC11 quadrature signalling; module pull-ups referenced to its + pin.
+specs:
+- name: Encoder type
+  value: Incremental quadrature (EC11 style)
+  why: No absolute position; count steps from a known start.
+- name: CLK / DT
+  value: GPIO32 / GPIO33, INPUT_PULLUP
+  why: Order of edges gives direction.
+- name: Push button
+  value: SW to GPIO25, INPUT_PULLUP
+  why: Active LOW when the shaft is pressed.
+- name: Supply
+  value: 3.3 V
+  why: Onboard pull-ups follow the + pin voltage.
+- name: Steps
+  value: About 20-24 detents per turn (module dependent)
+  why: This sketch counts one step per CLK falling edge.
+- name: Bounce
+  value: Mechanical contacts bounce
+  why: A short lockout or state-table decoder prevents double counts.
+pinout:
+- pin: +
+  role: Module supply / pull-up rail
+  connects: ESP32 3.3 V
+  note: 'Never 5 V: pull-ups would raise signals to 5 V.'
+- pin: GND
+  role: Common ground
+  connects: ESP32 GND
+  note: All contacts switch to this ground.
+- pin: CLK
+  role: Quadrature channel A
+  connects: GPIO32
+  note: INPUT_PULLUP; falling edge marks a step.
+- pin: DT
+  role: Quadrature channel B
+  connects: GPIO33
+  note: INPUT_PULLUP; its level at the CLK edge gives direction.
+- pin: SW
+  role: Shaft push button
+  connects: GPIO25
+  note: INPUT_PULLUP; LOW while pressed.
+show_pinout_image: false
+wiring:
+  open_full_size: true
+  image: /assets/visuals/components/wiring/ky040-rotary-encoder-wiring.svg
+  illustration_alt: Logical wiring for KY-040 Rotary Encoder; terminal labels rather than physical pin positions
+  summary: + to 3.3 V, GND to GND, CLK to GPIO32, DT to GPIO33, SW to GPIO25. All three signals use internal pull-ups.
+  table_columns:
+  - Component terminal
+  - ESP32 / circuit connection
+  - Purpose and qualification
+  table_rows:
+  - component_pin: +
+    esp32_pin: ESP32 3.3 V
+    notes: 'Never 5 V: pull-ups would raise signals to 5 V.'
+  - component_pin: GND
+    esp32_pin: ESP32 GND
+    notes: All contacts switch to this ground.
+  - component_pin: CLK
+    esp32_pin: GPIO32
+    notes: INPUT_PULLUP; falling edge marks a step.
+  - component_pin: DT
+    esp32_pin: GPIO33
+    notes: INPUT_PULLUP; its level at the CLK edge gives direction.
+  - component_pin: SW
+    esp32_pin: GPIO25
+    notes: INPUT_PULLUP; LOW while pressed.
+  steps:
+  - Disconnect power. Connect + to 3.3 V and GND to GND.
+  - Connect CLK to GPIO32, DT to GPIO33 and SW to GPIO25.
+  - Upload the sketch, open Serial Monitor at 115200 baud, and turn the knob slowly both ways.
+  - If clockwise decreases the count on your module, swap CLK and DT in code or wiring.
+code:
+  title: Quadrature count and push-button report
+  filename: ky040_rotary_encoder.ino
+  wiring: + to 3.3 V, GND to GND, CLK to GPIO32, DT to GPIO33, SW to GPIO25. All three signals use internal pull-ups.
+  content: "const uint8_t PIN_CLK = 32;\nconst uint8_t PIN_DT  = 33;\nconst uint8_t PIN_SW  = 25;\n\nlong count\
+    \ = 0;\nint lastClk = HIGH;\nint lastSw = HIGH;\nuint32_t lastStepMs = 0;\n\nvoid setup() {\n  Serial.begin(115200);\n\
+    \  pinMode(PIN_CLK, INPUT_PULLUP);\n  pinMode(PIN_DT, INPUT_PULLUP);\n  pinMode(PIN_SW, INPUT_PULLUP);\n  lastClk\
+    \ = digitalRead(PIN_CLK);\n  Serial.println(\"Turn the knob, press the shaft...\");\n}\n\nvoid loop() {\n  int\
+    \ clk = digitalRead(PIN_CLK);\n  if (clk == LOW && lastClk == HIGH && millis() - lastStepMs > 2) {\n    // DT\
+    \ level at the CLK falling edge tells the direction\n    count += (digitalRead(PIN_DT) == HIGH) ? 1 : -1;\n\
+    \    lastStepMs = millis();\n    Serial.print(\"Count: \");\n    Serial.println(count);\n  }\n  lastClk = clk;\n\
+    \n  int sw = digitalRead(PIN_SW);\n  if (sw == LOW && lastSw == HIGH) Serial.println(\"Button pressed\");\n\
+    \  lastSw = sw;\n  delay(1);\n}\n"
+  notes: Polling suits menus and volume knobs. For fast spinning or a busy loop, attach interrupts on CLK/DT or
+    use the ESP32Encoder library, which uses the pulse-counter peripheral so no steps are missed.
+output: Each detent prints the new count; direction reverses the sign of the change. Pressing the shaft prints 'Button
+  pressed' once per press. If one physical click sometimes counts twice, increase the 2 ms lockout slightly.
+common_mistakes:
+- text: Count goes down when turning clockwise — Swap the CLK/DT pins in code or wiring.
+- text: Count jumps by 2 or jitters at rest — Raise the lockout to 3-5 ms; for fast spinning use interrupts or ESP32Encoder.
+- text: No counts at all — Check + is 3.3 V, GND is common, and pins use INPUT_PULLUP.
+- text: Button never registers — Confirm SW goes to GPIO25 and reads LOW when pressed; some bare encoders have no
+    push switch.
+how_it_works: CLK and DT are square waves offset by a quarter cycle. At a CLK falling edge, DT is HIGH for one direction
+  and LOW for the other, so a single comparison decides +1 or -1. SW is an ordinary active-LOW button sharing the
+  shaft.
+applications:
+- Menu navigation with push-to-select
+- Volume, brightness and setpoint knobs
+- Manual position or speed adjustment
+troubleshooting:
+- problem: Count goes down when turning clockwise
+  cause: CLK and DT are effectively swapped for your module's rotation convention.
+  fix: Swap the CLK/DT pins in code or wiring.
+- problem: Count jumps by 2 or jitters at rest
+  cause: Contact bounce, or the loop polls too slowly during fast turns.
+  fix: Raise the lockout to 3-5 ms; for fast spinning use interrupts or ESP32Encoder.
+- problem: No counts at all
+  cause: Module powered from the wrong rail, missing GND, or CLK/DT not pulled up.
+  fix: Check + is 3.3 V, GND is common, and pins use INPUT_PULLUP.
+- problem: Button never registers
+  cause: SW wire on the wrong pin or module variant without a switch.
+  fix: Confirm SW goes to GPIO25 and reads LOW when pressed; some bare encoders have no push switch.
+faqs:
+- question: Why power the module from 3.3 V when listings say 5 V?
+  answer: The encoder itself is passive; the module's pull-up resistors pull CLK/DT/SW up to the + pin voltage.
+    At 5 V those signals can reach 5 V, which ESP32 GPIOs must never see. At 3.3 V everything is safe and works
+    identically.
+- question: How many counts per revolution will I get?
+  answer: It depends on the fitted EC11 variant, commonly 20-24 detents. This sketch counts one step per detent;
+    count a full turn on your module to calibrate.
+- question: Do I need interrupts?
+  answer: Not for menus or slow knobs. Polling every millisecond is fine. Use interrupts or the ESP32Encoder pulse-counter
+    library if the main loop blocks or the knob spins fast.
+- question: Can the encoder remember its position after reset?
+  answer: No. It is incremental only. Save the count to NVS/flash if a project must resume where it left off.
+sources:
+- title: KY-040 rotary encoder module datasheet (Handson Technology)
+  url: https://www.bourns.com/products/encoders/contacting-encoders
+  note: Module pinout and quadrature output description.
+- title: ESP32Encoder library (GitHub)
+  url: https://github.com/madhephaestus/ESP32Encoder
+  note: Optional pulse-counter based decoding for fast rotation.
+- title: ESP32 datasheet (Espressif)
+  url: https://www.espressif.com/sites/default/files/documentation/esp32_datasheet_en.pdf
+  note: GPIO input voltage limits (3.3 V logic).
+related_guides:
+- title: Debouncing buttons
+  href: /guides/debouncing-buttons.html
+  description: Why mechanical contacts need settling time.
+- title: Multiple buttons and state detection
+  href: /guides/multiple-buttons-state-detection.html
+  description: Edge detection patterns used for SW and CLK.
+related_projects:
+- title: ESP32 Rotary Encoder Menu
+  href: /projects/esp32-rotary-encoder-menu.html
+  description: Drive a display menu with this encoder.
+library: None required (manual quadrature decode); optional ESP32Encoder

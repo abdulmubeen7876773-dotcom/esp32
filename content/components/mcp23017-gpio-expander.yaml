@@ -1,0 +1,245 @@
+slug: mcp23017-gpio-expander
+name: 'MCP23017 GPIO Expander with ESP32: 16 Extra Pins over I2C'
+category: Input Devices
+difficulty: Intermediate
+summary: Add 16 digital inputs/outputs (GPA0-GPA7, GPB0-GPB7) over I2C at address 0x20, with internal pull-ups and
+  optional interrupts, using the Adafruit MCP23X17 library.
+date_modified: '2026-12-27'
+concise_layout: true
+show_time_estimates: false
+board_family: Classic ESP32
+image: /assets/visuals/components/photos/mcp23017-gpio-expander-illustration.svg
+image_width: 1408
+image_height: 768
+image_alt: Illustration of MCP23017 GPIO Expander; not a verified physical pin layout
+hide_empty_downloads: true
+setup:
+  items:
+  - label: Board and software
+    value: '30-pin ESP32-WROOM-32 DevKit V1 (15 pins per side, antenna at top, USB at bottom), 3.3 V logic. Arduino
+      IDE 2.x with esp32 by Espressif Systems 3.x; select ESP32 Dev Module for a generic WROOM board. Serial Monitor:
+      115200 baud unless the sketch says otherwise.'
+  - label: Supported hardware
+    value: MCP23017 breakout or bare DIP chip. This page assumes a breakout with VDD, GND, SDA, SCL and address
+      pins; with a bare chip, also tie RESET to 3.3 V and A0-A2 to GND, and add I2C pull-ups.
+  - label: Prerequisites and parts
+    value: 'Complete the I2C lesson. Test circuit: a button from GPA0 to GND and an LED with a 220 ohm resistor
+      from GPB0 to GND.'
+  - label: Libraries
+    value: Install 'Adafruit MCP23017 Arduino Library' (MCP23X17) from Library Manager; it depends on Adafruit BusIO.
+  - label: Expected result
+    value: Pressing the GPA0 button lights the GPB0 LED and prints the button state; releasing it turns the LED
+      off.
+  - label: Verification status
+    value: Documentation and source review only; not compiled or tested on hardware in this draft. The illustration
+      identifies the component family, not a verified physical pin layout. Follow the logical wiring table and the
+      labels printed on your actual module.
+related_components:
+- title: Tactile push button
+  href: /components/tactile-push-button.html
+  description: Buttons for expander inputs.
+- title: Relay module
+  href: /components/relay-module.html
+  description: Drive relay inputs from expander outputs (check trigger current).
+eli12: When a project runs out of pins, the MCP23017 is a helper chip that lends the ESP32 16 more. The ESP32 talks
+  to it over the two I2C wires and tells it 'make pin 3 an output, set it high' or asks 'is pin 0 pressed yet?'.
+quick_facts:
+- label: Extra pins
+  value: '16 GPIO: GPA0-GPA7 + GPB0-GPB7'
+  why: Each pin can be input (with pull-up) or output.
+- label: Interface
+  value: I2C, address 0x20 (A0-A2 to GND)
+  why: Eight addresses (0x20-0x27) allow 128 extra pins.
+- label: ESP32 pins
+  value: SDA GPIO21, SCL GPIO22 only
+  why: Frees ESP32 GPIOs for PWM, ADC and interrupts.
+- label: Supply
+  value: 3.3 V
+  why: Logic levels match the ESP32 exactly.
+- label: Interrupts
+  value: INTA/INTB outputs available
+  why: Optional; this sketch polls instead.
+electrical:
+  supply: VDD to ESP32 3.3 V, GND (VSS) to GND. Powering at 3.3 V keeps I2C and expander pin logic at 3.3 V.
+  signal: SDA to GPIO21, SCL to GPIO22, address 0x20 with A0-A2 grounded. RESET tied to 3.3 V (or a GPIO) so the
+    chip is not held in reset.
+  protection: 'Expander pins are 3.3 V logic at this supply: never feed 5 V into GPA/GPB pins, and keep LED current
+    modest (about 10 mA per pin with a 220 ohm resistor; respect the chip''s total current limits).'
+  basis: Microchip MCP23017 datasheet pin and current limits.
+specs:
+- name: Channels
+  value: 16 bidirectional GPIO in two 8-bit ports
+  why: Configured per pin as input or output.
+- name: I2C address
+  value: 0x20-0x27 via A0/A1/A2
+  why: This page uses 0x20 (all address pins grounded).
+- name: Pull-ups
+  value: Internal 100k pull-ups, per pin
+  why: Buttons can wire straight to GND.
+- name: Supply
+  value: 1.8-5.5 V; 3.3 V used here
+  why: Pin logic follows VDD.
+- name: Output current
+  value: About 25 mA max per pin, with port/total limits
+  why: Use resistors for LEDs; use transistors for motors/relays.
+- name: Interrupts
+  value: INTA/INTB on input change
+  why: Lets the ESP32 sleep until a button is pressed.
+pinout:
+- pin: VDD
+  role: Chip supply
+  connects: ESP32 3.3 V
+  note: Logic reference for all expander pins.
+- pin: GND (VSS)
+  role: Common ground
+  connects: ESP32 GND
+  note: Required for I2C and pin signalling.
+- pin: SDA
+  role: I2C data
+  connects: GPIO21
+  note: Address 0x20 with A0-A2 grounded.
+- pin: SCL
+  role: I2C clock
+  connects: GPIO22
+  note: Up to 1.7 MHz supported; 100-400 kHz typical.
+- pin: RESET
+  role: Reset input
+  connects: ESP32 3.3 V
+  note: Must be HIGH for the chip to run.
+- pin: A0, A1, A2
+  role: Address select
+  connects: ESP32 GND
+  note: All grounded gives 0x20.
+- pin: GPA0
+  role: Expander pin 0 (input)
+  connects: Button to GND
+  note: Internal pull-up enabled in code.
+- pin: GPB0
+  role: Expander pin 8 (output)
+  connects: LED + 220 ohm resistor to GND
+  note: Driven HIGH to light the LED.
+- pin: INTA / INTB
+  role: Interrupt outputs
+  connects: Not connected
+  note: Optional change notification.
+show_pinout_image: false
+wiring:
+  open_full_size: true
+  image: /assets/visuals/components/wiring/mcp23017-gpio-expander-wiring.svg
+  illustration_alt: Logical wiring for MCP23017 GPIO Expander; terminal labels rather than physical pin positions
+  summary: VDD and RESET to 3.3 V, GND and A0-A2 to GND, SDA to GPIO21, SCL to GPIO22. Button on GPA0, LED on GPB0.
+  table_columns:
+  - Component terminal
+  - ESP32 / circuit connection
+  - Purpose and qualification
+  table_rows:
+  - component_pin: VDD
+    esp32_pin: ESP32 3.3 V
+    notes: Logic reference for all expander pins.
+  - component_pin: GND (VSS)
+    esp32_pin: ESP32 GND
+    notes: Required for I2C and pin signalling.
+  - component_pin: SDA
+    esp32_pin: GPIO21
+    notes: Address 0x20 with A0-A2 grounded.
+  - component_pin: SCL
+    esp32_pin: GPIO22
+    notes: Up to 1.7 MHz supported; 100-400 kHz typical.
+  - component_pin: RESET
+    esp32_pin: ESP32 3.3 V
+    notes: Must be HIGH for the chip to run.
+  - component_pin: A0, A1, A2
+    esp32_pin: ESP32 GND
+    notes: All grounded gives 0x20.
+  - component_pin: GPA0
+    esp32_pin: Button to GND
+    notes: Internal pull-up enabled in code.
+  - component_pin: GPB0
+    esp32_pin: LED + 220 ohm resistor to GND
+    notes: Driven HIGH to light the LED.
+  - component_pin: INTA / INTB
+    esp32_pin: Not connected
+    notes: Optional change notification.
+  steps:
+  - Disconnect power. Connect VDD and RESET to 3.3 V; GND, A0, A1 and A2 to GND.
+  - Connect SDA to GPIO21 and SCL to GPIO22. Bare-chip builds also need 4.7k I2C pull-ups to 3.3 V.
+  - Wire a button between GPA0 and GND, and an LED with a 220 ohm resistor between GPB0 and GND.
+  - Install the Adafruit MCP23X17 library, upload the sketch, and press the button.
+code:
+  title: Button on GPA0 controls LED on GPB0
+  filename: mcp23017_gpio_expander.ino
+  wiring: VDD and RESET to 3.3 V, GND and A0-A2 to GND, SDA to GPIO21, SCL to GPIO22. Button on GPA0, LED on GPB0.
+  content: "#include <Wire.h>\n#include <Adafruit_MCP23X17.h>\n\nAdafruit_MCP23X17 mcp;\nconst uint8_t BUTTON_PIN\
+    \ = 0;   // GPA0\nconst uint8_t LED_PIN = 8;      // GPB0\n\nvoid setup() {\n  Serial.begin(115200);\n  Wire.begin(21,\
+    \ 22);\n  if (!mcp.begin_I2C(0x20, &Wire)) {\n    Serial.println(\"MCP23017 not found at 0x20: check A0-A2,\
+    \ RESET and wiring\");\n    while (true) delay(1000);\n  }\n  mcp.pinMode(BUTTON_PIN, INPUT_PULLUP);\n  mcp.pinMode(LED_PIN,\
+    \ OUTPUT);\n  Serial.println(\"MCP23017 ready: press the GPA0 button\");\n}\n\nvoid loop() {\n  bool pressed\
+    \ = (mcp.digitalRead(BUTTON_PIN) == LOW);\n  mcp.digitalWrite(LED_PIN, pressed ? HIGH : LOW);\n  static bool\
+    \ last = false;\n  if (pressed != last) {\n    Serial.println(pressed ? \"Button pressed, LED on\" : \"Button\
+    \ released, LED off\");\n    last = pressed;\n  }\n  delay(20);\n}\n"
+  notes: Library pin numbers run 0-7 for GPA0-GPA7 and 8-15 for GPB0-GPB7. Each digitalRead/write is an I2C transaction,
+    so for many pins at once use readGPIOAB()/writeGPIOAB() to update all 16 pins in one transfer.
+output: The LED follows the button, and Serial Monitor prints each press and release. If begin_I2C fails, check
+  that RESET is HIGH and A0-A2 really are grounded for address 0x20.
+common_mistakes:
+- text: begin_I2C fails / scanner shows no 0x20 — Tie RESET to 3.3 V, ground A0-A2, add 4.7k pull-ups to 3.3 V if
+    your board lacks them.
+- text: Button reads pressed all the time — Use INPUT_PULLUP in code and wire the button from GPA0 to GND.
+- text: LED is dim or chip gets warm — Use 220 ohm or larger LED resistors and respect port/total current limits;
+    drive heavy loads via transistors.
+- text: Outputs change slowly in a big loop — Batch updates with writeGPIOAB() and raise the I2C clock to 400 kHz.
+how_it_works: The ESP32 writes configuration registers over I2C to set pin directions and pull-ups, then reads/writes
+  the GPIO registers to sample inputs and drive outputs. Optional interrupt pins signal input changes so the ESP32
+  does not need to poll.
+applications:
+- Keypads, switch panels and LED arrays
+- Relay and indicator boards with many channels
+- Retro-computer and control-panel interfaces
+troubleshooting:
+- problem: begin_I2C fails / scanner shows no 0x20
+  cause: RESET floating or LOW, A0-A2 not grounded, or missing I2C pull-ups on a bare chip.
+  fix: Tie RESET to 3.3 V, ground A0-A2, add 4.7k pull-ups to 3.3 V if your board lacks them.
+- problem: Button reads pressed all the time
+  cause: Pull-up not enabled, or button wired to 3.3 V instead of GND.
+  fix: Use INPUT_PULLUP in code and wire the button from GPA0 to GND.
+- problem: LED is dim or chip gets warm
+  cause: Too much current per pin or across a port.
+  fix: Use 220 ohm or larger LED resistors and respect port/total current limits; drive heavy loads via transistors.
+- problem: Outputs change slowly in a big loop
+  cause: Each pin write is a separate I2C transaction.
+  fix: Batch updates with writeGPIOAB() and raise the I2C clock to 400 kHz.
+faqs:
+- question: How many extra pins can I add in total?
+  answer: Each MCP23017 gives 16 pins and eight I2C addresses (0x20-0x27) are available, so up to 128 extra GPIO
+    on one bus, supply current permitting.
+- question: Can expander pins do PWM or analog input?
+  answer: No. They are digital only, and toggling over I2C is too slow for smooth PWM. Keep PWM/ADC on real ESP32
+    pins and use the expander for buttons, LEDs and relays.
+- question: Why must RESET be tied high?
+  answer: The chip is held in reset while RESET is LOW and will not answer on I2C. Tie it to 3.3 V, or to a GPIO
+    if you want software-controlled reset.
+- question: Do I need the INTA/INTB pins?
+  answer: Only if you want change interrupts, for example to wake the ESP32 from sleep on a button press. Polling
+    works fine for most projects.
+sources:
+- title: Microchip MCP23017 product page and datasheet
+  url: https://www.microchip.com/en-us/product/mcp23017
+  note: Registers, addressing, RESET and current limits.
+- title: Adafruit MCP23017 I2C GPIO expander guide
+  url: https://learn.adafruit.com/adafruit-mcp23017-i2c-gpio-expander
+  note: Breakout wiring and library usage.
+- title: Adafruit MCP23017 Arduino Library (GitHub)
+  url: https://github.com/adafruit/Adafruit-MCP23017-Arduino-Library
+  note: begin_I2C, pinMode and GPIOAB batch API.
+related_guides:
+- title: I2C communication and scanner
+  href: /guides/i2c-communication.html
+  description: Confirm address 0x20 and bus pull-ups.
+- title: Multiple buttons and state detection
+  href: /guides/multiple-buttons-state-detection.html
+  description: Edge-detection pattern used in the sketch.
+related_projects:
+- title: ESP32 Web LED Control
+  href: /projects/esp32-web-led-control.html
+  description: Scale LED outputs beyond the ESP32's own pins.
+library: Adafruit MCP23017 Arduino Library (MCP23X17)

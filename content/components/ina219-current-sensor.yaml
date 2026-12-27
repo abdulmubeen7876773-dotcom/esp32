@@ -1,0 +1,222 @@
+slug: ina219-current-sensor
+name: INA219 Current and Power Monitor
+category: Sensors
+difficulty: Intermediate
+summary: Measure DC voltage, current and power over I2C by placing the sensor in series with your load. For low-voltage
+  DC only - never mains.
+date_modified: '2026-12-27'
+concise_layout: true
+show_time_estimates: false
+show_pinout_image: false
+board_family: Classic ESP32
+image: /assets/visuals/components/photos/ina219-current-sensor-illustration.svg
+image_width: 1408
+image_height: 768
+image_alt: Illustration of INA219 Current and Power Monitor; not a verified physical pin layout - check your module
+  pin labels
+hide_empty_downloads: true
+setup:
+  items:
+  - label: Board and software
+    value: 'Classic ESP32-WROOM-32 DevKit V1 (30-pin, 3.3 V logic) with the listed GPIOs exposed and unused. Arduino
+      IDE 2.x with the esp32 by Espressif Systems core; select ESP32 Dev Module for a generic WROOM board. Serial
+      Monitor: 115200 baud. Other board families need their own pin map.'
+  - label: Supported hardware
+    value: INA219 breakout with a 0.1 ohm shunt resistor (the common Adafruit-style board). DC loads up to 26 V
+      bus voltage; this page measures a low-voltage load powered separately from the ESP32.
+  - label: Prerequisites and parts
+    value: A DC load and its own supply (for example a 5 V or 12 V adapter or battery), jumper wires, and a common
+      ground between load supply and ESP32. Never connect mains AC.
+  - label: Libraries
+    value: Install "Adafruit INA219" from the Library Manager.
+  - label: Expected result
+    value: Bus voltage, current in mA and power in mW print every 2 seconds.
+  - label: Verification status
+    value: Documentation and source review only; not compiled or tested on hardware. The illustration identifies
+      the component family, not a verified physical pin layout. Follow the logical wiring diagram and the labels
+      printed on your actual module.
+related_components:
+- title: Relay Module
+  href: /components/relay-module.html
+  description: Switch the load you are monitoring.
+- title: ESP32 DevKit power and pins
+  href: /components/esp32-devkit.html
+  description: Check board labels, supply rails and GPIO restrictions.
+eli12: The INA219 sits in the power path of a DC load and watches how much current flows through a tiny precision
+  resistor, while also measuring the load voltage. Multiply them and you have power - perfect for battery and solar
+  experiments.
+electrical:
+  supply: Sensor VCC from ESP32 3.3 V (chip range 3-5.5 V). The measured load uses its own separate DC supply, up
+    to 26 V bus maximum.
+  signal: I2C SDA GPIO21 / SCL GPIO22 at 3.3 V logic, address 0x40 by default.
+  protection: DC only, 26 V maximum bus voltage, and the load supply ground must be common with ESP32 GND. Never
+    measure mains AC or put 5 V logic on the GPIOs.
+  basis: Texas Instruments INA219 datasheet and the Adafruit INA219 library API.
+specs:
+- name: Measures
+  value: Bus voltage, current and power
+  why: One chip replaces a multimeter for logging DC loads.
+- name: Bus voltage range
+  value: 0 to 26 V DC
+  why: Hard limit - exceeding it destroys the chip. No AC, no mains.
+- name: Current range
+  value: About +/-3.2 A with the 0.1 ohm shunt and default calibration
+  why: Higher currents need a different shunt and recalibration.
+- name: Interface
+  value: I2C at 0x40 (0x41-0x4F via A0/A1 jumpers)
+  why: Several monitors can share one bus.
+- name: Placement
+  value: High-side, in series between supply + and load +
+  why: VIN+ faces the supply, VIN- faces the load.
+- name: Supply
+  value: 3.3 V from ESP32 for the sensor itself
+  why: The load keeps its own supply; grounds must be common.
+pinout:
+- pin: VCC
+  role: Sensor supply
+  connects: ESP32 3.3 V
+  note: Powers the INA219 chip, not the load.
+- pin: GND
+  role: Return
+  connects: ESP32 GND and load supply GND
+  note: All grounds common, or readings are meaningless.
+- pin: SDA
+  role: I2C data
+  connects: GPIO21
+  note: Pull-ups to 3.3 V.
+- pin: SCL
+  role: I2C clock
+  connects: GPIO22
+  note: Shares the bus with other I2C devices.
+- pin: VIN+
+  role: Shunt input (supply side)
+  connects: Load supply positive
+  note: Current enters here from the separate DC supply.
+- pin: VIN-
+  role: Shunt output (load side)
+  connects: Load positive terminal
+  note: Current leaves here toward the load; load negative goes to common GND.
+wiring:
+  open_full_size: true
+  image: /assets/visuals/components/wiring/ina219-current-sensor-wiring.svg
+  illustration_alt: Logical wiring for INA219 Current and Power Monitor; terminal labels rather than physical pin
+    positions
+  summary: 'Sensor VCC to ESP32 3.3 V, GND common with ESP32 and load supply, SDA GPIO21, SCL GPIO22. Load path:
+    separate DC supply + to VIN+, VIN- to load +, load - to common GND. DC only, 26 V maximum.'
+  table_columns:
+  - Component terminal
+  - ESP32 / circuit connection
+  - Purpose and qualification
+  table_rows:
+  - component_pin: VCC
+    esp32_pin: ESP32 3.3 V
+    notes: Powers the INA219 chip, not the load.
+  - component_pin: GND
+    esp32_pin: ESP32 GND and load supply GND
+    notes: All grounds common, or readings are meaningless.
+  - component_pin: SDA
+    esp32_pin: GPIO21
+    notes: Pull-ups to 3.3 V.
+  - component_pin: SCL
+    esp32_pin: GPIO22
+    notes: Shares the bus with other I2C devices.
+  - component_pin: VIN+
+    esp32_pin: Load supply positive
+    notes: Current enters here from the separate DC supply.
+  - component_pin: VIN-
+    esp32_pin: Load positive terminal
+    notes: Current leaves here toward the load; load negative goes to common GND.
+  steps:
+  - Disconnect all power. Confirm your load supply is DC and below 26 V. Never use this module on mains AC.
+  - 'Wire the sensor: VCC to ESP32 3.3 V, GND to ESP32 GND, SDA to GPIO21, SCL to GPIO22.'
+  - 'Wire the load in series: supply + to VIN+, VIN- to load +, load - to supply - and to ESP32 GND (common ground).'
+  - Install the Adafruit INA219 library, upload, and open Serial Monitor at 115200 baud. Switch the load on and
+    watch current and power change.
+code:
+  title: Measure DC bus voltage, current and power
+  filename: ina219_sensor.ino
+  wiring: 'Sensor VCC to ESP32 3.3 V, GND common with ESP32 and load supply, SDA GPIO21, SCL GPIO22. Load path:
+    separate DC supply + to VIN+, VIN- to load +, load - to common GND. DC only, 26 V maximum.'
+  content: "#include <Wire.h>\n#include <Adafruit_INA219.h>\n\nAdafruit_INA219 ina219;\n\nvoid setup() {\n  Serial.begin(115200);\n\
+    \  Wire.begin(21, 22);\n  if (!ina219.begin()) {\n    Serial.println(\"INA219 not found - check wiring (I2C\
+    \ 0x40)\");\n    while (true) delay(1000);\n  }\n}\n\nvoid loop() {\n  float busVoltage = ina219.getBusVoltage_V();\n\
+    \  float current_mA = ina219.getCurrent_mA();\n  float power_mW = ina219.getPower_mW();\n  Serial.printf(\"\
+    Bus: %.2f V  Current: %.1f mA  Power: %.1f mW\\n\",\n                busVoltage, current_mA, power_mW);\n  delay(2000);\n\
+    }\n"
+  notes: Default calibration suits the common 0.1 ohm shunt board up to about 3.2 A. getShuntVoltage_mV() is available
+    if you need the raw drop. Negative current means VIN+ and VIN- are swapped relative to current flow.
+output: 'Lines like "Bus: 5.02 V  Current: 412.0 mA  Power: 2068.0 mW" every 2 seconds, tracking the load as it
+  switches or changes speed.'
+how_it_works: Load current flows through a precision 0.1 ohm shunt resistor; the INA219 measures the tiny voltage
+  drop across it (proportional to current) and the bus voltage at VIN-, then computes current and power digitally
+  for I2C readout.
+applications:
+- Battery charge/discharge logging
+- Solar panel and DC load power monitoring
+- Checking how much current a project really draws
+troubleshooting:
+- problem: Current reads zero but voltage looks right
+  cause: Load not actually in series through VIN+/VIN-, or load off.
+  fix: 'Trace the path: supply + to VIN+, VIN- to load +, load - to common GND.'
+- problem: Current is negative
+  cause: VIN+ and VIN- swapped for the direction of flow.
+  fix: Swap the two load-path wires (power off first) or accept the sign convention.
+- problem: Readings jump wildly
+  cause: No common ground between load supply and ESP32, or a noisy switching load.
+  fix: Join the grounds at one point and average several readings.
+faqs:
+- question: Can I measure mains AC power with an INA219?
+  answer: No. It is a DC monitor with a 26 V maximum bus voltage and no isolation. Mains measurement needs properly
+    isolated, certified hardware - do not improvise it.
+- question: Why must the grounds be common?
+  answer: The chip measures voltages relative to its own GND. Without a shared ground reference between the load
+    supply and the ESP32, bus voltage and current readings are meaningless and can exceed safe limits.
+- question: How much current can it handle?
+  answer: With the common 0.1 ohm shunt board and default calibration, about 3.2 A. The shunt itself also heats
+    up at high current, so leave margin for continuous loads.
+- question: Can I measure current into a battery (charging)?
+  answer: Yes - the INA219 reports signed current, so charge and discharge show opposite signs as long as the sensor
+    stays in the series path.
+sources:
+- title: Texas Instruments INA219
+  url: https://www.ti.com/product/INA219
+  note: 'Manufacturer datasheet: 26 V bus limit and shunt measurement.'
+- title: Adafruit INA219 library
+  url: https://github.com/adafruit/Adafruit_INA219
+  note: getBusVoltage_V/getCurrent_mA/getPower_mW API used here.
+related_guides:
+- title: I2C communication guide
+  href: /guides/i2c-communication.html
+  description: Bus wiring, pull-ups and address scanning.
+- title: ESP32 pinout guide
+  href: /guides/esp32-pinout.html
+  description: Safe pins and supply rails on the DevKit.
+related_projects:
+- title: Smart Energy Meter
+  href: /projects/esp32-smart-energy-meter.html
+  description: Log energy use over time.
+- title: Smart Power Strip
+  href: /projects/esp32-smart-power-strip.html
+  description: Switch and monitor DC loads.
+library: Adafruit INA219
+quick_facts:
+- label: Measures
+  value: DC voltage, current, power
+  why: Logged over I2C instead of a multimeter.
+- label: Bus limit
+  value: 26 V DC maximum
+  why: Never AC, never mains.
+- label: Current
+  value: About +/-3.2 A (0.1 ohm shunt)
+  why: Signed, so charging shows as negative.
+- label: Address
+  value: 0x40 default
+  why: A0/A1 jumpers allow several on one bus.
+- label: Wiring
+  value: In series, high-side
+  why: VIN+ to supply, VIN- to load, common GND.
+common_mistakes:
+- text: Trying to measure mains AC - this is a 26 V DC part with no isolation.
+- text: Wiring the sensor in parallel like a voltmeter instead of in series.
+- text: Forgetting the common ground between load supply and ESP32.
+- text: Exceeding 26 V bus voltage or the shunt current rating.

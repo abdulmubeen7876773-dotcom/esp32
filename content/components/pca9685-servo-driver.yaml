@@ -1,0 +1,236 @@
+slug: pca9685-servo-driver
+name: PCA9685 Servo Driver
+category: Actuators
+difficulty: Beginner
+summary: 16-channel 12-bit PWM over I2C at address 0x40. Logic runs from 3.3 V while servos get their own separate
+  5-6 V supply on the V+ terminal.
+date_modified: '2026-12-27'
+concise_layout: true
+show_time_estimates: false
+show_pinout_image: false
+board_family: Classic ESP32
+image: /assets/visuals/components/photos/pca9685-servo-driver-illustration.svg
+image_width: 1408
+image_height: 768
+image_alt: Illustration of PCA9685 Servo Driver; check your module pin labels
+hide_empty_downloads: true
+setup:
+  items:
+  - label: Board and software
+    value: 'Classic ESP32-WROOM-32 30-pin DevKit V1, Arduino IDE 2.x with esp32 by Espressif Systems core 3.x. Serial
+      Monitor: 115200 baud. Other ESP32 families need their own pin map.'
+  - label: Supported hardware
+    value: PCA9685 16-channel PWM/servo breakout (Adafruit-style layout with V+, VCC, SDA, SCL, OE and address jumpers).
+      Servo power must come from a separate 5-6 V supply, not the ESP32.
+  - label: Prerequisites and parts
+    value: One SG90-class servo for the first test and a separate 5-6 V supply able to deliver at least 1 A per
+      moving servo.
+  - label: Libraries
+    value: Install Adafruit PWM Servo Driver Library (and Adafruit BusIO) from the Library Manager. Wire is bundled
+      with the core.
+  - label: Expected result
+    value: The servo on channel 0 sweeps slowly between its endpoints; the Serial Monitor prints each commanded
+      angle.
+  - label: Verification status
+    value: Documentation and source review only; not compiled or tested on hardware. The illustration identifies
+      the module family, not a verified physical pin layout. Follow the logical wiring table and the labels printed
+      on your actual module.
+quick_facts:
+- label: Interface
+  value: I2C, address 0x40
+  why: Two wires control 16 channels.
+- label: ESP32 pins
+  value: SDA 21, SCL 22
+  why: Standard ESP32 I2C pins.
+- label: Servo power
+  value: Separate 5-6 V on V+
+  why: Never from the ESP32 pins.
+- label: OE pin
+  value: Tie to GND to enable
+  why: Or use a GPIO as an output kill switch.
+- label: Library
+  value: Adafruit PWM Servo Driver
+  why: setPWMFreq(50) for servos.
+related_components:
+- title: SG90 Micro Servo
+  href: /components/sg90-micro-servo.html
+  description: The small servo commonly driven by PWM outputs.
+- title: ESP32 DevKit power and pins
+  href: /components/esp32-devkit.html
+  description: Check board labels, supply rails and GPIO restrictions.
+eli12: 'The ESP32 runs out of PWM pins quickly, and servos drink far more current than a GPIO can give. The PCA9685
+  solves both: the ESP32 sends one I2C command and the chip generates up to 16 steady PWM signals by itself.
+
+
+  Keep the two supplies separate in your head: VCC (3.3 V) powers the chip logic, while V+ (5-6 V from its own supply)
+  powers the servos. Mixing them up is how boards get damaged.'
+electrical:
+  supply: VCC to ESP32 3.3 V for logic. V+ to a separate regulated 5-6 V servo supply; grounds common.
+  signal: SDA GPIO21, SCL GPIO22 at 3.3 V logic. OE tied to GND enables outputs (or drive it from a GPIO for a kill
+    switch).
+  protection: Never power servos from the ESP32 3.3 V or 5 V pin. A stalled servo can pull over 1 A and brown out
+    or damage the board.
+  basis: NXP PCA9685 datasheet and Adafruit breakout documentation.
+specs:
+- name: Channels
+  value: 16 PWM outputs
+  why: One chip drives a whole robot arm.
+- name: Resolution
+  value: 12-bit (4096 steps)
+  why: Fine position control at 50 Hz servo rates.
+- name: I2C address
+  value: 0x40 default, jumper-selectable
+  why: Up to 62 boards can share one bus.
+- name: PWM frequency
+  value: 24-1526 Hz, shared by all channels
+  why: Use 50 Hz for standard servos; LEDs can go higher.
+- name: Logic supply
+  value: 2.3-5.5 V (use 3.3 V here)
+  why: Keeps I2C levels at ESP32-safe 3.3 V.
+- name: Servo supply V+
+  value: Separate 5-6 V, sized for your servos
+  why: Budget roughly 1 A per small servo under load.
+pinout:
+- pin: VCC
+  role: Logic supply
+  connects: ESP32 3.3 V
+  note: Powers the chip only, not the servos.
+- pin: GND
+  role: Return
+  connects: ESP32 GND and servo supply negative
+  note: All grounds must be common.
+- pin: SDA
+  role: I2C data
+  connects: GPIO21
+  note: 3.3 V logic.
+- pin: SCL
+  role: I2C clock
+  connects: GPIO22
+  note: 3.3 V logic.
+- pin: OE
+  role: Output enable (active LOW)
+  connects: GND
+  note: LOW enables outputs; optional GPIO for a kill switch.
+- pin: V+
+  role: Servo supply
+  connects: Separate 5-6 V supply positive
+  note: Size it for the servos; never the ESP32 5 V pin.
+- pin: Channel 0 (PWM/V+/GND)
+  role: Servo connector
+  connects: Servo signal/power/ground
+  note: Match the servo wire colours to the printed labels.
+wiring:
+  open_full_size: true
+  image: /assets/visuals/components/wiring/pca9685-servo-driver-wiring.svg
+  illustration_alt: Logical wiring for PCA9685 Servo Driver; terminal labels rather than physical pin positions
+  summary: 16-channel 12-bit PWM over I2C at address 0x40. Logic runs from 3.3 V while servos get their own separate
+    5-6 V supply on the V+ terminal.
+  table_columns:
+  - Component terminal
+  - ESP32 / circuit connection
+  - Purpose and qualification
+  table_rows:
+  - component_pin: VCC
+    esp32_pin: ESP32 3.3 V
+    notes: Powers the chip only, not the servos.
+  - component_pin: GND
+    esp32_pin: ESP32 GND and servo supply negative
+    notes: All grounds must be common.
+  - component_pin: SDA
+    esp32_pin: GPIO21
+    notes: 3.3 V logic.
+  - component_pin: SCL
+    esp32_pin: GPIO22
+    notes: 3.3 V logic.
+  - component_pin: OE
+    esp32_pin: GND
+    notes: LOW enables outputs; optional GPIO for a kill switch.
+  - component_pin: V+
+    esp32_pin: Separate 5-6 V supply positive
+    notes: Size it for the servos; never the ESP32 5 V pin.
+  - component_pin: Channel 0 (PWM/V+/GND)
+    esp32_pin: Servo signal/power/ground
+    notes: Match the servo wire colours to the printed labels.
+  steps:
+  - Disconnect all power. Set the address jumpers for 0x40 (default, no jumpers bridged).
+  - Connect VCC to 3.3 V, GND to ESP32 GND, SDA to GPIO21, SCL to GPIO22 and OE to GND.
+  - Connect the separate 5-6 V servo supply to V+ and its negative to the common GND.
+  - Plug one servo into channel 0, upload the sketch and watch it sweep; calibrate endpoints for your servo.
+code:
+  title: Sweep one servo on channel 0
+  filename: pca9685_servo_sweep.ino
+  wiring: VCC -> ESP32 3.3 V; GND -> ESP32 GND and servo supply negative; SDA -> GPIO21; SCL -> GPIO22; OE -> GND;
+    V+ -> Separate 5-6 V supply positive; Channel 0 (PWM/V+/GND) -> Servo signal/power/ground
+  content: "#include <Arduino.h>\n#include <Wire.h>\n#include <Adafruit_PWMServoDriver.h>\n\nAdafruit_PWMServoDriver\
+    \ pwm(0x40);\n\n// 1-2 ms pulses at 50 Hz = counts 205-410 of 4096. Calibrate per servo.\nconstexpr int COUNT_MIN\
+    \ = 205;\nconstexpr int COUNT_MAX = 410;\n\nvoid setAngle(uint8_t channel, int angle) {\n  angle = constrain(angle,\
+    \ 0, 180);\n  int count = map(angle, 0, 180, COUNT_MIN, COUNT_MAX);\n  pwm.setPWM(channel, 0, count);\n}\n\n\
+    void setup() {\n  Serial.begin(115200);\n  Wire.begin(21, 22);\n  pwm.begin();\n  pwm.setOscillatorFrequency(27000000);\n\
+    \  pwm.setPWMFreq(50);            // standard servo rate\n  delay(10);\n  Serial.println(\"PCA9685 ready at\
+    \ 0x40\");\n}\n\nvoid loop() {\n  for (int a = 0; a <= 180; a += 2) { setAngle(0, a); delay(20); }\n  Serial.println(\"\
+    at 180\");\n  for (int a = 180; a >= 0; a -= 2) { setAngle(0, a); delay(20); }\n  Serial.println(\"at 0\");\n\
+    }\n"
+  notes: Endpoint counts are conservative (1-2 ms). Many servos travel further with 500-2500 us pulses, but driving
+    a servo hard against its stop stalls it and overheats it, so widen the range gradually. All 16 channels share
+    the 50 Hz frequency.
+output: The channel 0 servo sweeps smoothly end to end and the monitor prints at 180 / at 0. Buzzing at an endpoint
+  means the pulse range is too wide for that servo.
+how_it_works: The PCA9685 contains its own oscillator and 16 PWM counters. The ESP32 writes ON/OFF counts (0-4095)
+  into registers over I2C, and the chip repeats those pulses forever without further attention. At 50 Hz each count
+  is about 4.9 us, so a 1.5 ms centre pulse is roughly count 307.
+applications:
+- Robot arms and hexapod legs
+- Animatronics and pan/tilt camera mounts
+- 16-channel LED dimming at higher PWM frequencies
+common_mistakes:
+- text: Powering servos from the ESP32 5 V pin.
+- text: Forgetting the common ground between servo supply and ESP32.
+- text: Leaving OE unconnected and wondering why outputs are off.
+- text: Using the widest pulse range immediately and stalling the servo at its stops.
+troubleshooting:
+- problem: Servo does not move at all
+  cause: OE left floating/HIGH, or V+ has no separate supply.
+  fix: Tie OE to GND and confirm 5-6 V on V+ with a multimeter.
+- problem: ESP32 resets when servos move
+  cause: Servo current is dragging down a shared supply.
+  fix: Power V+ from its own 5-6 V supply and join only the grounds.
+- problem: I2C scanner does not find 0x40
+  cause: SDA/SCL swapped or VCC not powered.
+  fix: Check GPIO21/22 wiring and 3.3 V on VCC, then rescan.
+faqs:
+- question: Can one board drive 16 SG90 servos at once?
+  answer: Electrically yes, but the V+ supply must deliver the combined stall current, which can exceed 10 A. Size
+    the supply and wiring accordingly.
+- question: How do I add a second PCA9685?
+  answer: Bridge address jumpers on the second board (for example A0 for 0x41) and create a second driver object
+    with that address.
+- question: What is OE for?
+  answer: Output enable, active LOW. Tie it to GND for always-on, or drive it from a GPIO to cut all outputs instantly.
+- question: Can I dim LEDs instead of servos?
+  answer: Yes. Raise setPWMFreq to a few hundred Hz and use setPWM counts as brightness; power LEDs from V+ within
+    the board limits.
+sources:
+- title: NXP PCA9685 datasheet
+  url: https://www.nxp.com/docs/en/data-sheet/PCA9685.pdf
+  note: Registers, addressing and electrical limits.
+- title: Adafruit 16-channel PWM servo driver guide
+  url: https://learn.adafruit.com/16-channel-pwm-servo-driver
+  note: Wiring, V+ supply guidance and examples.
+- title: Adafruit PWM Servo Driver Library
+  url: https://github.com/adafruit/Adafruit-PWM-Servo-Driver-Library
+  note: setPWMFreq and setPWM API.
+related_guides:
+- title: I2C communication and scanner
+  href: /guides/i2c-communication.html
+  description: Verify wiring, pull-ups and device addresses first.
+- title: PWM fundamentals
+  href: /guides/pwm-fundamentals.html
+  description: How duty cycle controls servos, motors and LEDs.
+related_projects:
+- title: ESP32 Robot Arm Controller
+  href: /projects/esp32-robot-arm-controller.html
+  description: Multiple servos working together.
+- title: ESP32 Web Servo Control
+  href: /projects/esp32-web-servo-control.html
+  description: Control a servo from a web page.
+library: Adafruit PWM Servo Driver Library

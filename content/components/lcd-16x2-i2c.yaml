@@ -1,0 +1,217 @@
+slug: lcd-16x2-i2c
+name: '16x2 LCD with I2C Backpack on ESP32: Text Display on Two Wires'
+category: Displays
+difficulty: Beginner
+summary: Drive a classic HD44780 16x2 character LCD through a PCF8574 I2C backpack (address 0x27 or 0x3F) using
+  GPIO21/GPIO22, with a level shifter so the 5 V backpack never pushes 5 V into the ESP32.
+date_modified: '2026-12-27'
+concise_layout: true
+show_time_estimates: false
+board_family: Classic ESP32
+image: /assets/visuals/components/photos/lcd-16x2-i2c-illustration.svg
+image_width: 1408
+image_height: 768
+image_alt: Illustration of 16x2 LCD with I2C Backpack; not a verified physical pin layout
+hide_empty_downloads: true
+setup:
+  items:
+  - label: Board and software
+    value: '30-pin ESP32-WROOM-32 DevKit V1 (15 pins per side, antenna at top, USB at bottom), 3.3 V logic. Arduino
+      IDE 2.x with esp32 by Espressif Systems 3.x; select ESP32 Dev Module for a generic WROOM board. Serial Monitor:
+      115200 baud unless the sketch says otherwise.'
+  - label: Supported hardware
+    value: '16x2 HD44780 LCD with a PCF8574 I2C backpack soldered to its back (4 pins: GND, VCC, SDA, SCL). The
+      backpack/LCD combination is designed for 5 V; the blue potentiometer on the backpack sets contrast.'
+  - label: Prerequisites and parts
+    value: Complete the I2C lesson. You also need a bidirectional I2C level shifter (or accept a dimmer 3.3 V supply,
+      see electrical notes) and an I2C scanner sketch to find the address.
+  - label: Libraries
+    value: Install 'LiquidCrystal I2C' by Frank de Brabander from Library Manager. Several forks share the name;
+      the API used here (init, backlight, setCursor, print) is common to them.
+  - label: Expected result
+    value: The LCD shows 'ESP32 Engine' on line 1 and a seconds counter on line 2, updating once per second.
+  - label: Verification status
+    value: Documentation and source review only; not compiled or tested on hardware in this draft. The illustration
+      identifies the component family, not a verified physical pin layout. Follow the logical wiring table and the
+      labels printed on your actual module.
+related_components:
+- title: SSD1306 OLED display
+  href: /components/ssd1306-oled.html
+  description: Graphics display with native 3.3 V I2C.
+- title: ESP32 DevKit power and pins
+  href: /components/esp32-devkit.html
+  description: VIN/5V pin and GPIO voltage limits.
+eli12: 'The LCD itself needs many wires, so a small helper chip (PCF8574) sits on its back and translates two I2C
+  wires into all the signals the display needs. The catch: that helper board is a 5 V design, while the ESP32 speaks
+  3.3 V, so a level shifter translates between them.'
+quick_facts:
+- label: Display
+  value: 16 characters x 2 lines, HD44780
+  why: Text only; custom characters are possible.
+- label: Interface
+  value: I2C via PCF8574 backpack, 0x27 or 0x3F
+  why: Scan the bus to confirm your address.
+- label: ESP32 pins
+  value: SDA GPIO21, SCL GPIO22 via level shifter
+  why: 'Backpack pull-ups go to 5 V: shifting is required.'
+- label: Supply
+  value: 5 V for backpack + backlight
+  why: 3.3 V works on some units but dimmer.
+- label: Contrast
+  value: Blue potentiometer on the backpack
+  why: Blank screen with backlight on usually means contrast.
+electrical:
+  supply: Backpack VCC to 5 V (the DevKit VIN/5V pin when USB powered) for full contrast and backlight brightness;
+    GND common with the ESP32.
+  signal: 'SDA/SCL through a bidirectional level shifter: ESP32 side (LV) at 3.3 V to GPIO21/GPIO22, backpack side
+    (HV) at 5 V. Address is usually 0x27, sometimes 0x3F.'
+  protection: 'Warning: most backpacks have pull-up resistors to their 5 V VCC, so connecting SDA/SCL directly to
+    the ESP32 can pull GPIO21/22 up to 5 V, which must never happen. Use a level shifter, or power the backpack
+    from 3.3 V and accept a dimmer display and weaker contrast that may not work on every LCD.'
+  basis: PCF8574 backpack design and HD44780 5 V operation; ESP32 GPIO voltage limits.
+specs:
+- name: Controller
+  value: HD44780 character LCD
+  why: 16x2 characters, 5x8 dot font.
+- name: Backpack
+  value: PCF8574 I2C expander
+  why: Address 0x27 (PCF8574) or 0x3F (PCF8574A) typical.
+- name: Supply
+  value: 5 V recommended
+  why: Backlight and contrast are designed for 5 V.
+- name: Logic
+  value: 5 V I2C pull-ups on most backpacks
+  why: Level shifter required with ESP32.
+- name: Backlight
+  value: LED, switched by library backlight()
+  why: Jumper on backpack enables/disables it.
+- name: Update rate
+  value: Text updates over I2C
+  why: Fine for values and menus, not animation.
+pinout:
+- pin: VCC (backpack)
+  role: Backpack + LCD supply
+  connects: 5 V (DevKit VIN/5V pin)
+  note: Full contrast/backlight; see 3.3 V caveat.
+- pin: GND (backpack)
+  role: Common ground
+  connects: ESP32 GND
+  note: Must share ground with ESP32 and shifter.
+- pin: SDA (backpack)
+  role: I2C data (5 V side)
+  connects: Level shifter HV side, LV side to GPIO21
+  note: Never wire directly to GPIO21 at 5 V pull-up.
+- pin: SCL (backpack)
+  role: I2C clock (5 V side)
+  connects: Level shifter HV side, LV side to GPIO22
+  note: Never wire directly to GPIO22 at 5 V pull-up.
+show_pinout_image: false
+wiring:
+  open_full_size: true
+  image: /assets/visuals/components/wiring/lcd-16x2-i2c-wiring.svg
+  illustration_alt: Logical wiring for 16x2 LCD with I2C Backpack; terminal labels rather than physical pin positions
+  summary: Backpack VCC to 5 V, GND common, SDA/SCL through a bidirectional level shifter to GPIO21/GPIO22. Address
+    0x27 or 0x3F.
+  table_columns:
+  - Component terminal
+  - ESP32 / circuit connection
+  - Purpose and qualification
+  table_rows:
+  - component_pin: VCC (backpack)
+    esp32_pin: 5 V (DevKit VIN/5V pin)
+    notes: Full contrast/backlight; see 3.3 V caveat.
+  - component_pin: GND (backpack)
+    esp32_pin: ESP32 GND
+    notes: Must share ground with ESP32 and shifter.
+  - component_pin: SDA (backpack)
+    esp32_pin: Level shifter HV side, LV side to GPIO21
+    notes: Never wire directly to GPIO21 at 5 V pull-up.
+  - component_pin: SCL (backpack)
+    esp32_pin: Level shifter HV side, LV side to GPIO22
+    notes: Never wire directly to GPIO22 at 5 V pull-up.
+  steps:
+  - Disconnect power. Connect backpack VCC to 5 V (VIN) and GND to ESP32 GND.
+  - 'Wire the level shifter: LV to 3.3 V, HV to 5 V, grounds common; backpack SDA/SCL to the HV channels, GPIO21/GPIO22
+    to the matching LV channels.'
+  - Run an I2C scanner and note the address (usually 0x27, sometimes 0x3F).
+  - Install LiquidCrystal I2C, set the address in the sketch, upload, and adjust the backpack contrast potentiometer
+    until text is crisp.
+code:
+  title: Static title plus seconds counter
+  filename: lcd_16x2_i2c.ino
+  wiring: Backpack VCC to 5 V, GND common, SDA/SCL through a bidirectional level shifter to GPIO21/GPIO22. Address
+    0x27 or 0x3F.
+  content: "#include <Wire.h>\n#include <LiquidCrystal_I2C.h>\n\n// Address is usually 0x27, sometimes 0x3F: confirm\
+    \ with an I2C scanner\nLiquidCrystal_I2C lcd(0x27, 16, 2);\n\nvoid setup() {\n  Wire.begin(21, 22);\n  lcd.init();\n\
+    \  lcd.backlight();\n  lcd.setCursor(0, 0);\n  lcd.print(\"ESP32 Engine\");\n}\n\nvoid loop() {\n  lcd.setCursor(0,\
+    \ 1);\n  lcd.print(\"Seconds: \");\n  lcd.print(millis() / 1000);\n  lcd.print(\"   \");   // clear leftover\
+    \ digits\n  delay(250);\n}\n"
+  notes: If the scanner shows 0x3F, change the constructor address. Print fixed-width fields or pad with spaces
+    when values shrink, otherwise old digits remain on screen.
+output: Line 1 shows 'ESP32 Engine'; line 2 counts seconds. Backlight on but no visible text almost always means
+  the contrast potentiometer needs adjusting, not a code fault.
+common_mistakes:
+- text: Backlight on, no text — Turn the blue backpack potentiometer slowly; scan I2C and match 0x27 vs 0x3F in
+    code.
+- text: Nothing at all, scanner finds no device — Check LV=3.3 V, HV=5 V, common GND, SDA to GPIO21 and SCL to GPIO22
+    through the shifter.
+- text: Garbage characters after a while — Shorten wires, keep the shifter close, and ensure the 5 V supply can
+    run the backlight.
+- text: Display works but is very dim — Power from 5 V through a level shifter and check the backpack backlight
+    jumper is fitted.
+how_it_works: The PCF8574 expander receives I2C bytes and drives the HD44780's 4-bit data bus plus RS/E and backlight
+  lines. The library packs each LCD nibble into expander writes, so text appears with only two signal wires from
+  the ESP32.
+applications:
+- Sensor readouts and status lines
+- Menu-driven devices with buttons or an encoder
+- Clocks, timers and counters
+troubleshooting:
+- problem: Backlight on, no text
+  cause: Contrast potentiometer at an extreme, or wrong I2C address.
+  fix: Turn the blue backpack potentiometer slowly; scan I2C and match 0x27 vs 0x3F in code.
+- problem: Nothing at all, scanner finds no device
+  cause: Level shifter wired backwards, missing 5 V, or SDA/SCL swapped.
+  fix: Check LV=3.3 V, HV=5 V, common GND, SDA to GPIO21 and SCL to GPIO22 through the shifter.
+- problem: Garbage characters after a while
+  cause: I2C noise from long wires or a weak 5 V rail.
+  fix: Shorten wires, keep the shifter close, and ensure the 5 V supply can run the backlight.
+- problem: Display works but is very dim
+  cause: Backpack powered from 3.3 V, or backlight jumper removed.
+  fix: Power from 5 V through a level shifter and check the backpack backlight jumper is fitted.
+faqs:
+- question: Can I connect SDA/SCL straight to the ESP32?
+  answer: 'Not safely with a 5 V-powered backpack: its pull-up resistors pull the lines toward 5 V, and ESP32 GPIOs
+    must never see 5 V. Use a bidirectional level shifter, or power the backpack at 3.3 V and accept dimmer, sometimes
+    unusable, contrast.'
+- question: Is my address 0x27 or 0x3F?
+  answer: 'It depends on the expander chip: PCF8574 boards are usually 0x27 and PCF8574A boards 0x3F, and solder
+    jumpers can shift both. Run an I2C scanner instead of guessing.'
+- question: Why is the screen blank even though the code runs?
+  answer: Contrast. The blue potentiometer on the backpack sets it, and at either extreme text disappears while
+    the backlight stays on. Adjust it slowly with text on screen.
+- question: LCD or OLED for a new project?
+  answer: Choose the LCD for cheap, readable text in bright light and a retro look. Choose an SSD1306 OLED for graphics,
+    smaller size and native 3.3 V I2C without a level shifter.
+sources:
+- title: Texas Instruments PCF8574 product page and datasheet
+  url: https://www.ti.com/product/PCF8574
+  note: Backpack expander addressing (0x27 vs PCF8574A 0x3F).
+- title: HD44780 LCD controller datasheet (Hitachi)
+  url: https://www.sparkfun.com/datasheets/LCD/HD44780.pdf
+  note: Character LCD operation and 5 V design.
+- title: LiquidCrystal_I2C library (GitHub)
+  url: https://github.com/johnrickman/LiquidCrystal_I2C
+  note: init/backlight/print API used in the sketch.
+related_guides:
+- title: I2C communication and scanner
+  href: /guides/i2c-communication.html
+  description: Find 0x27 vs 0x3F and check pull-up rails.
+- title: Connect an OLED to ESP32
+  href: /guides/connect-oled-esp32.html
+  description: Compare with a native 3.3 V I2C display.
+related_projects:
+- title: ESP32 OLED Weather Clock
+  href: /projects/esp32-oled-weather-clock.html
+  description: A clock display project adaptable to this LCD.
+library: LiquidCrystal I2C (Frank de Brabander)

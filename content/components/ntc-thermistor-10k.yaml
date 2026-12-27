@@ -1,0 +1,203 @@
+slug: ntc-thermistor-10k
+name: NTC 10k Thermistor
+category: Input Devices
+difficulty: Beginner
+summary: A 10k NTC thermistor in a divider into ADC1 GPIO34, converted to temperature with the Beta equation (Beta
+  3950 example) - cheap temperature sensing with honest accuracy limits.
+date_modified: '2026-12-27'
+concise_layout: true
+show_time_estimates: false
+show_pinout_image: false
+board_family: Classic ESP32
+image: /assets/visuals/components/photos/ntc-thermistor-10k-illustration.svg
+image_width: 1408
+image_height: 768
+image_alt: Branded illustration of NTC 10k Thermistor; not a verified physical pin layout - check your module pin
+  labels
+hide_empty_downloads: true
+setup:
+  items:
+  - label: Board and software
+    value: 'Classic ESP32-WROOM-32 30-pin DevKit V1 (15 pins per side, antenna at top, USB at bottom) with the listed
+      GPIOs exposed and unused. Arduino IDE 2.x with esp32 by Espressif Systems core; select ESP32 Dev Module for
+      a generic WROOM board. Serial Monitor: 115200 baud.'
+  - label: Supported hardware
+    value: 'Reference: 10 kΩ NTC thermistor (10 kΩ at 25 °C, Beta 3950 typical for common bead types) in series
+      with a 10 kΩ fixed resistor between 3.3 V and GND; midpoint to GPIO34. Check your part datasheet: Beta and
+      tolerance vary by model.'
+  - label: Prerequisites and parts
+    value: ESP32 DevKit V1, 10k NTC thermistor, 10 kΩ 1% resistor preferred, breadboard and jumper wires.
+  - label: Libraries
+    value: No external library; the Beta equation uses log() from the core math library.
+  - label: Expected result
+    value: Temperature prints near room temperature and rises when you hold the thermistor between warm fingers.
+  - label: Verification status
+    value: Documentation and source review only; not compiled or tested on hardware for this page. The illustration
+      is a branded drawing, not a verified physical pin layout. Follow the logical wiring table and the documentation
+      for your actual module, and check its printed pin labels before powering.
+related_components:
+- title: ESP32 DevKit power and pins
+  href: /components/esp32-devkit.html
+  description: Check board labels, supply rails and GPIO restrictions.
+- title: Through-hole resistors
+  href: /components/through-hole-resistors.html
+  description: The 10 kΩ divider partner.
+- title: BME280 sensor
+  href: /components/bme280.html
+  description: Digital temperature, humidity and pressure.
+eli12: An NTC thermistor is a resistor whose value drops as it warms up - 10k at room temperature, less when hot,
+  more when cold. A divider turns that into a voltage, and one maths formula (the Beta equation) turns the voltage
+  back into degrees.
+quick_facts:
+- label: Circuit
+  value: NTC + 10k divider
+  why: Midpoint to GPIO34.
+- label: Formula
+  value: Beta equation, B=3950
+  why: Use your part actual Beta value.
+- label: At 25 °C
+  value: Counts near half scale
+  why: Both resistors 10 kΩ, midpoint about 1.65 V.
+- label: Accuracy
+  value: ±1-2 °C typical
+  why: Calibrate against a reference for better.
+electrical:
+  supply: Divider across 3.3 V and GND; self-heating is negligible at these currents.
+  signal: Midpoint to GPIO34 (ADC1). Thermistor on top, fixed 10 kΩ to GND as wired in the sketch.
+  protection: Never 5 V at the ADC. Keep the bead dry unless it is a sealed probe type; water changes readings and
+    corrodes leads.
+  basis: Vishay NTC thermistor documentation and the standard Beta equation.
+specs:
+- name: Nominal resistance
+  value: 10 kΩ at 25 °C
+  why: The "10k" in the name refers to 25 °C.
+- name: Beta value
+  value: 3950 K example (check your part)
+  why: Wrong Beta means growing error away from 25 °C.
+- name: Divider resistor
+  value: 10 kΩ, 1% preferred
+  why: Matches thermistor at room temperature for best resolution there.
+- name: Typical accuracy
+  value: About ±1-2 °C uncalibrated
+  why: ADC error, resistor tolerance and Beta spread all contribute.
+- name: Range
+  value: About -20 to +100 °C for bead types
+  why: Check your part limits; accuracy degrades at extremes.
+- name: ADC pin
+  value: GPIO34 (ADC1)
+  why: WiFi-safe analog input.
+pinout:
+- pin: Thermistor lead 1
+  role: Divider top
+  connects: ESP32 3.3 V
+  note: NTC has no polarity.
+- pin: Thermistor lead 2 + resistor
+  role: Divider midpoint
+  connects: GPIO34 (ADC1)
+  note: Junction of thermistor and 10 kΩ resistor.
+- pin: Resistor other end
+  role: Divider bottom
+  connects: ESP32 GND
+  note: Fixed 10 kΩ resistor to ground.
+wiring:
+  open_full_size: true
+  image: /assets/visuals/components/wiring/ntc-thermistor-10k-wiring.svg
+  illustration_alt: Logical wiring for NTC 10k Thermistor; terminal labels rather than physical pin positions
+  summary: Thermistor lead 1 to ESP32 3.3 V; Thermistor lead 2 + resistor to GPIO34 (ADC1); Resistor other end to
+    ESP32 GND.
+  table_columns:
+  - Component terminal
+  - ESP32 / circuit connection
+  - Purpose and qualification
+  table_rows:
+  - component_pin: Thermistor lead 1
+    esp32_pin: ESP32 3.3 V
+    notes: NTC has no polarity.
+  - component_pin: Thermistor lead 2 + resistor
+    esp32_pin: GPIO34 (ADC1)
+    notes: Junction of thermistor and 10 kΩ resistor.
+  - component_pin: Resistor other end
+    esp32_pin: ESP32 GND
+    notes: Fixed 10 kΩ resistor to ground.
+  steps:
+  - Disconnect power. Confirm your actual module pin labels and supply requirements before wiring; check your module
+    pin labels against the table.
+  - Connect each terminal exactly as listed for the 30-pin ESP32 DevKit V1 (Classic ESP32, 3.3 V logic; never connect
+    5 V to a GPIO).
+  - Double-check power and ground, then power up, upload the sketch and open Serial Monitor at 115200 baud to verify
+    the expected result.
+code:
+  title: Temperature from NTC divider using the Beta equation
+  filename: ntc_thermistor_10k.ino
+  wiring: Thermistor lead 1 to ESP32 3.3 V; Thermistor lead 2 + resistor to GPIO34 (ADC1); Resistor other end to
+    ESP32 GND.
+  content: "#include <math.h>\n\nconst int NTC_PIN = 34;        // ADC1; NTC to 3.3V, 10k to GND\nconst float R_FIXED\
+    \ = 10000.0; // divider resistor ohms\nconst float R_NOMINAL = 10000.0; // thermistor ohms at 25 C\nconst float\
+    \ T_NOMINAL = 25.0;\nconst float BETA = 3950.0;     // check your part datasheet\n\nvoid setup() {\n  Serial.begin(115200);\n\
+    \  analogReadResolution(12);\n  analogSetPinAttenuation(NTC_PIN, ADC_11db);\n}\n\nvoid loop() {\n  long sum\
+    \ = 0;\n  for (int i = 0; i < 32; i++) sum += analogRead(NTC_PIN);\n  float counts = sum / 32.0;\n  if (counts\
+    \ <= 0 || counts >= 4095) {\n    Serial.println(\"Out of range - check wiring\");\n    delay(1000);\n    return;\n\
+    \  }\n  // Divider: V = 3.3 * R_FIXED / (R_NTC + R_FIXED)\n  float rNtc = R_FIXED * (4095.0 / counts - 1.0);\n\
+    \  float steinhart = log(rNtc / R_NOMINAL) / BETA;\n  steinhart += 1.0 / (T_NOMINAL + 273.15);\n  float tempC\
+    \ = 1.0 / steinhart - 273.15;\n  Serial.printf(\"Counts=%.0f  R=%.0f ohm  Temp=%.1f C\\n\",\n              \
+    \  counts, rNtc, tempC);\n  delay(1000);\n}\n"
+  notes: The resistance calculation assumes ADC counts are proportional to voltage; ESP32 ADC nonlinearity adds
+    error, partly reduced by averaging and by calibrating at a known temperature. Swap the divider order and the
+    formula must change too.
+output: Near 25 °C in a typical room, rising a few degrees when held between fingers, falling near a cold drink.
+  Resistance prints near 10000 ohms at room temperature.
+how_it_works: Semiconductor material in the bead conducts better as temperature rises, so resistance falls exponentially.
+  The divider converts resistance to voltage; the Beta equation inverts the exponential relationship to recover
+  temperature.
+applications:
+- Room and enclosure temperature
+- 3D-printer style hot-end sensing (with suitable probe)
+- Battery and motor temperature watch
+- Weather station temperature channel
+common_mistakes:
+- text: Using Beta 3950 for a part with a different Beta.
+- text: Wiring the divider to 5 V and over-ranging the ADC.
+- text: Expecting ±0.1 °C accuracy from an uncalibrated divider.
+- text: Immersing a bare bead thermistor in liquid.
+troubleshooting:
+- problem: Temperature far from reality
+  cause: Wrong Beta, wrong fixed-resistor value in code, or divider order swapped.
+  fix: Verify BETA and R_FIXED against your parts and wiring.
+- problem: Reading jumps around
+  cause: Loose breadboard contacts or ADC noise.
+  fix: Seat leads firmly, average more samples, shorten wires.
+- problem: Reads a few degrees high
+  cause: Self-heating or nearby regulator warmth.
+  fix: Move the bead away from heat; divider current here is already small.
+faqs:
+- question: What Beta value should I use?
+  answer: The one in your thermistor datasheet. 3950 is common for 10k bead types but 3435 and others exist; wrong
+    Beta skews readings away from 25 °C.
+- question: NTC or digital sensor like AHT20?
+  answer: Digital sensors are easier and include humidity. NTC wins on cost, probe shapes and fast thermal response.
+- question: Can I measure water temperature?
+  answer: Only with a sealed waterproof probe type; a bare bead must stay dry.
+- question: Why 10 kΩ fixed resistor?
+  answer: Equal to the thermistor at 25 °C, giving best resolution near room temperature.
+sources:
+- title: Adafruit thermistor guide
+  url: https://learn.adafruit.com/thermistor
+  note: Divider wiring and Beta equation walkthrough.
+- title: Vishay NTCLE100 thermistors
+  url: https://www.vishay.com/docs/29049/ntcle100.pdf
+  note: 10k NTC characteristics and Beta values.
+related_guides:
+- title: Reading analog sensors
+  href: /guides/reading-analog-sensors.html
+  description: ADC pins, attenuation, averaging and voltage conversion on ESP32.
+- title: Environmental sensors
+  href: /guides/environmental-sensors.html
+  description: Comparing temperature, humidity and light sensing options.
+related_projects:
+- title: ESP32 DS18B20 Web Dashboard
+  href: /projects/esp32-ds18b20-web-dashboard.html
+  description: Digital temperature probe project for comparison.
+- title: ESP32 IoT Weather Station
+  href: /projects/esp32-iot-weather-station.html
+  description: Add temperature to a weather station.
+library: None (ESP32 core analogRead and math log)

@@ -1,0 +1,203 @@
+slug: flame-sensor-module
+name: Flame Sensor Module
+category: Sensors
+difficulty: Beginner
+summary: Infrared flame detector module with analog output on GPIO34 and comparator digital output on GPIO27. Detects
+  IR from flames - and from sunlight and other hot IR sources.
+date_modified: '2026-12-27'
+concise_layout: true
+show_time_estimates: false
+show_pinout_image: false
+board_family: Classic ESP32
+image: /assets/visuals/components/photos/flame-sensor-module-illustration.svg
+image_width: 1408
+image_height: 768
+image_alt: Branded illustration of Flame Sensor Module; not a verified physical pin layout - check your module pin
+  labels
+hide_empty_downloads: true
+setup:
+  items:
+  - label: Board and software
+    value: 'Classic ESP32-WROOM-32 30-pin DevKit V1 (15 pins per side, antenna at top, USB at bottom) with the listed
+      GPIOs exposed and unused. Arduino IDE 2.x with esp32 by Espressif Systems core; select ESP32 Dev Module for
+      a generic WROOM board. Serial Monitor: 115200 baud.'
+  - label: Supported hardware
+    value: 'Reference: common 3/4-pin flame sensor module (KY-026 style) with an IR photodiode/phototransistor and
+      LM393 comparator, powered at 3.3 V so AO/DO can never exceed ESP32 logic levels. Some modules are sold as
+      5 V parts; powering at 3.3 V keeps outputs safe and usually still works, but verify your module.'
+  - label: Prerequisites and parts
+    value: ESP32 DevKit V1, flame module, jumper wires. Test with a candle or lighter at a safe distance, never
+      with uncontrolled fire.
+  - label: Libraries
+    value: No external library needed.
+  - label: Expected result
+    value: Analog counts fall (or rise, module-dependent) as a flame approaches, and DO flips when the onboard potentiometer
+      threshold is crossed.
+  - label: Verification status
+    value: Documentation and source review only; not compiled or tested on hardware for this page. The illustration
+      is a branded drawing, not a verified physical pin layout. Follow the logical wiring table and the documentation
+      for your actual module, and check its printed pin labels before powering.
+related_components:
+- title: ESP32 DevKit power and pins
+  href: /components/esp32-devkit.html
+  description: Check board labels, supply rails and GPIO restrictions.
+- title: PIR sensor
+  href: /components/pir-sensor.html
+  description: Infrared motion sensing for comparison.
+- title: TSOP38238 IR receiver
+  href: /components/tsop38238-ir-receiver.html
+  description: Decodes modulated IR remote signals.
+eli12: Flames give off infrared light that our eyes cannot see. This module watches for that infrared with a light-sensitive
+  transistor. The analog pin reports how much IR it sees; the digital pin is a simple yes/no switch set by the little
+  blue potentiometer. Sunlight also contains infrared, so it can fool the sensor.
+quick_facts:
+- label: Analog pin
+  value: GPIO34 (ADC1)
+  why: WiFi-safe analog input.
+- label: Digital pin
+  value: GPIO27
+  why: Comparator threshold output.
+- label: False positives
+  value: Sunlight, heaters, IR remotes
+  why: Shield from direct sun and test in place.
+- label: Safety
+  value: Not a fire alarm
+  why: Hobby detection only.
+electrical:
+  supply: Module VCC to ESP32 3.3 V (not 5 V) so AO/DO stay within 3.3 V logic.
+  signal: AO to GPIO34 (ADC1). DO to GPIO27 digital input. DO polarity depends on module wiring; observe it in testing.
+  protection: This is a hobby IR detector, not a certified fire alarm. Never rely on it for life safety.
+  basis: KY-026 flame sensor module documentation and LM393 comparator behaviour.
+specs:
+- name: Sensing
+  value: Infrared photodiode/phototransistor
+  why: Responds to flame IR band roughly 760-1100 nm on typical modules.
+- name: Analog output
+  value: AO, varies with IR intensity
+  why: Direction of change depends on module circuit; calibrate in place.
+- name: Digital output
+  value: DO from LM393 comparator
+  why: Threshold set by onboard potentiometer.
+- name: Detection angle
+  value: About 60 degrees typical
+  why: Aim the sensor head at the watched area.
+- name: Range
+  value: Centimetres to about a metre for small flames
+  why: Strongly depends on flame size and ambient IR.
+- name: Supply
+  value: 3.3 V used here
+  why: Keeps outputs ESP32-safe; check module minimum.
+pinout:
+- pin: VCC
+  role: Supply
+  connects: ESP32 3.3 V
+  note: Do not use 5 V; outputs would follow supply.
+- pin: GND
+  role: Return
+  connects: ESP32 GND
+  note: Common ground.
+- pin: AO
+  role: Analog IR level
+  connects: GPIO34 (ADC1)
+  note: Calibrate direction and thresholds in place.
+- pin: DO
+  role: Digital threshold
+  connects: GPIO27
+  note: Adjust onboard potentiometer to set trip point.
+wiring:
+  open_full_size: true
+  image: /assets/visuals/components/wiring/flame-sensor-module-wiring.svg
+  illustration_alt: Logical wiring for Flame Sensor Module; terminal labels rather than physical pin positions
+  summary: VCC to ESP32 3.3 V; GND to ESP32 GND; AO to GPIO34 (ADC1); DO to GPIO27.
+  table_columns:
+  - Component terminal
+  - ESP32 / circuit connection
+  - Purpose and qualification
+  table_rows:
+  - component_pin: VCC
+    esp32_pin: ESP32 3.3 V
+    notes: Do not use 5 V; outputs would follow supply.
+  - component_pin: GND
+    esp32_pin: ESP32 GND
+    notes: Common ground.
+  - component_pin: AO
+    esp32_pin: GPIO34 (ADC1)
+    notes: Calibrate direction and thresholds in place.
+  - component_pin: DO
+    esp32_pin: GPIO27
+    notes: Adjust onboard potentiometer to set trip point.
+  steps:
+  - Disconnect power. Confirm your actual module pin labels and supply requirements before wiring; check your module
+    pin labels against the table.
+  - Connect each terminal exactly as listed for the 30-pin ESP32 DevKit V1 (Classic ESP32, 3.3 V logic; never connect
+    5 V to a GPIO).
+  - Double-check power and ground, then power up, upload the sketch and open Serial Monitor at 115200 baud to verify
+    the expected result.
+code:
+  title: Read analog IR level and comparator output
+  filename: flame_sensor_module.ino
+  wiring: VCC to ESP32 3.3 V; GND to ESP32 GND; AO to GPIO34 (ADC1); DO to GPIO27.
+  content: "const int AO_PIN = 34;  // ADC1\nconst int DO_PIN = 27;\n\nvoid setup() {\n  Serial.begin(115200);\n\
+    \  pinMode(DO_PIN, INPUT);\n  analogReadResolution(12);\n  analogSetPinAttenuation(AO_PIN, ADC_11db);\n}\n\n\
+    void loop() {\n  long sum = 0;\n  for (int i = 0; i < 16; i++) sum += analogRead(AO_PIN);\n  int ao = sum /\
+    \ 16;\n  int d = digitalRead(DO_PIN);\n  Serial.printf(\"AO=%d DO=%d\\n\", ao, d);\n  delay(250);\n}\n"
+  notes: Note which way AO moves when a flame approaches your specific module, then set thresholds with hysteresis.
+    DO polarity also varies; the onboard LED usually shows the comparator state.
+output: AO sits at a baseline in normal room light and shifts clearly when a candle flame is within tens of centimetres.
+  DO flips state once the potentiometer threshold is crossed. Direct sunlight can produce flame-like readings.
+how_it_works: The IR-sensitive transistor conducts more as infrared intensity rises, changing the voltage at AO.
+  The LM393 comparator compares that voltage with the potentiometer setting and drives DO high or low. There is
+  no flame-specific filtering, so any strong IR source looks similar.
+applications:
+- Candle/lighter detection demos
+- Robot fire-fighting competition sensing
+- IR presence experiments
+- Threshold and hysteresis practice
+common_mistakes:
+- text: Powering from 5 V and feeding 5 V AO/DO into ESP32 GPIO.
+- text: Deploying it as a real fire alarm.
+- text: Setting thresholds indoors then installing it in sunlight.
+- text: Using an ADC2 pin that breaks when WiFi starts.
+troubleshooting:
+- problem: DO triggers with no flame
+  cause: Sunlight or heater IR above threshold.
+  fix: Shade the sensor, raise threshold with the potentiometer, retest in place.
+- problem: No response to a candle
+  cause: Flame too far, sensor mis-aimed, or threshold too high.
+  fix: Move closer, aim the head at the flame, watch AO before adjusting DO.
+- problem: AO barely changes
+  cause: Module powered incorrectly or AO on a non-ADC pin.
+  fix: Confirm 3.3 V power and AO on GPIO34; try a stronger IR source.
+faqs:
+- question: Can this replace a smoke/fire alarm?
+  answer: No. It is an uncertified IR detector with known false positives and negatives. Use certified alarms for
+    safety.
+- question: Why does sunlight trigger it?
+  answer: Sunlight contains strong infrared in the same band the sensor watches; the module cannot tell sun from
+    flame.
+- question: Which output should I use?
+  answer: AO for graded response and your own thresholds; DO for a simple switch with the onboard potentiometer.
+- question: How far away can it see a flame?
+  answer: 'Small flames: tens of centimetres reliably. Larger flames further, but ambient IR dominates quickly.'
+sources:
+- title: Joy-IT KY-026 flame sensor
+  url: https://sensorkit.joy-it.net/en/sensors/ky-026
+  note: Module pinout and comparator behaviour.
+- title: TI LM393 comparator
+  url: https://www.ti.com/product/LM393
+  note: Comparator used for the DO threshold output.
+related_guides:
+- title: Reading analog sensors
+  href: /guides/reading-analog-sensors.html
+  description: ADC pins, attenuation, averaging and voltage conversion on ESP32.
+- title: Sensor hysteresis
+  href: /guides/esp32-sensor-hysteresis.html
+  description: Stop threshold outputs chattering near the trip point.
+related_projects:
+- title: ESP32 Fire Alarm System
+  href: /projects/esp32-fire-alarm-system.html
+  description: Hobby alarm project; note the safety limits.
+- title: ESP32 Smart Irrigation System
+  href: /projects/esp32-smart-irrigation-system.html
+  description: Another threshold-driven automation project.
+library: None (ESP32 core analogRead/digitalRead)

@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>(function(){
+  function cleanPath(path){
+    path = (path || "/").replace(/\/+/g, "/");
+    path = path.replace(/^\/esp32(?=\/|$)/i, "");
+    if (!path || path === "/index.html") return "/";
+    if (/\/index\.html$/i.test(path)) return path.replace(/index\.html$/i, "");
+    if (/^\/(projects|guides|components|learning|academy|parents|teachers|downloads|tools|news|search|about|contact|privacy|terms|disclaimer|sitemap)\/$/i.test(path)) {
+      return path.replace(/\/$/, ".html");
+    }
+    return path;
+  }
+  var normalized = cleanPath(location.pathname);
+  if (normalized !== location.pathname) {
+    location.replace(normalized + (location.search || "") + (location.hash || ""));
+  }
+})();</script>
+<script>window.SITE_GA4 = "G-WLHZKSEFP3";</script>
+<script>
+(function(){
+  if (!/^(www\.)?esp32engine\.com$/.test(location.hostname)) return;
+  window.googlefc = window.googlefc || {};
+  window.googlefc.callbackQueue = window.googlefc.callbackQueue || [];
+  if (document.getElementById("adsbygoogle-js")) return;
+  var script = document.createElement("script");
+  script.id = "adsbygoogle-js";
+  script.async = true;
+  script.crossOrigin = "anonymous";
+  script.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1799305676376920";
+  document.head.appendChild(script);
+})();
+</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MAX98357A I2S Amplifier with ESP32: Digital Audio to a Speaker | ESP32 Engine</title>
+<meta name="description" content="Feed digital I2S audio from the ESP32 (BCLK GPIO27, LRC GPIO26, DIN GPIO25) into a MAX98357A class-D amplifier and drive a 4-8 ohm speaker, with a clean sine-tone test using the ESP32 Arduino core I2SClass.">
+<meta name="theme-color" content="#FCFBF7">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://esp32engine.com/components/max98357a-i2s-amplifier.html">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/icons/icon-192.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="alternate" type="application/rss+xml" title="ESP32 Engine" href="/feed.xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ESP32 Engine">
+<meta property="og:title" content="MAX98357A I2S Amplifier with ESP32: Digital Audio to a Speaker | ESP32 Engine">
+<meta property="og:description" content="Feed digital I2S audio from the ESP32 (BCLK GPIO27, LRC GPIO26, DIN GPIO25) into a MAX98357A class-D amplifier and drive a 4-8 ohm speaker, with a clean sine-tone test using the ESP32 Arduino core I2SClass.">
+<meta property="og:url" content="https://esp32engine.com/components/max98357a-i2s-amplifier.html">
+<meta property="og:image" content="https://esp32engine.com/assets/images/og/esp32-engine-home.webp">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ESP32 Engine — ESP32 projects and tutorials">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="MAX98357A I2S Amplifier with ESP32: Digital Audio to a Speaker | ESP32 Engine">
+<meta name="twitter:description" content="Feed digital I2S audio from the ESP32 (BCLK GPIO27, LRC GPIO26, DIN GPIO25) into a MAX98357A class-D amplifier and drive a 4-8 ohm speaker, with a clean sine-tone test using the ESP32 Arduino core I2SClass.">
+<meta name="twitter:image" content="https://esp32engine.com/assets/images/og/esp32-engine-home.webp">
+<meta name="p:domain_verify" content="f71bc8cce0ff2c76eeea8b5cf86dc70b">
+<meta name="google-site-verification" content="Els4sebtkOekRXaW0BMxMlzn9iBdaqDHmuUCmMvfkCI">
+<script>(function(){try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light"){document.documentElement.setAttribute("data-theme",t);return;}if(window.matchMedia("(prefers-color-scheme: dark)").matches){document.documentElement.setAttribute("data-theme","dark");return;}document.documentElement.setAttribute("data-theme","light");}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
+<script>document.documentElement.classList.add("js")</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400&display=optional" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400&display=optional"></noscript>
+<link rel="preload" href="/assets/style.compact.css?v=86514990e7fc" as="style">
+<link rel="stylesheet" href="/assets/style.compact.css?v=86514990e7fc">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"ESP32 Engine","url":"https://esp32engine.com/","logo":"https://esp32engine.com/assets/images/og/esp32-engine-home.webp","sameAs":["https://github.com/abdulmubeen7876773-dotcom/esp32","https://www.youtube.com/@ESP32Engine","https://www.youtube.com/@ESP32EngineUrdu","https://www.youtube.com/@ESP32-ENGINE"],"contactPoint":{"@type":"ContactPoint","contactType":"customer support","url":"https://github.com/abdulmubeen7876773-dotcom/esp32/issues"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"MAX98357A I2S Amplifier with ESP32: Digital Audio to a Speaker | ESP32 Engine","description":"Feed digital I2S audio from the ESP32 (BCLK GPIO27, LRC GPIO26, DIN GPIO25) into a MAX98357A class-D amplifier and drive a 4-8 ohm speaker, with a clean sine-tone test using the ESP32 Arduino core I2SClass.","url":"https://esp32engine.com/components/max98357a-i2s-amplifier.html","isPartOf":{"@type":"WebSite","name":"ESP32 Engine","url":"https://esp32engine.com/"},"publisher":{"@type":"Organization","name":"ESP32 Engine","url":"https://esp32engine.com/"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://esp32engine.com/"},{"@type":"ListItem","position":2,"name":"Components","item":"https://esp32engine.com/components.html"},{"@type":"ListItem","position":3,"name":"MAX98357A I2S Amplifier with ESP32: Digital Audio to a Speaker","item":"https://esp32engine.com/components/max98357a-i2s-amplifier.html"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"MAX98357A I2S Amplifier with ESP32: Digital Audio to a Speaker","description":"Feed digital I2S audio from the ESP32 (BCLK GPIO27, LRC GPIO26, DIN GPIO25) into a MAX98357A class-D amplifier and drive a 4-8 ohm speaker, with a clean sine-tone test using the ESP32 Arduino core I2SClass.","dateModified":"2026-12-27","author":{"@type":"Person","name":"Abdul Mubeen","url":"https://esp32engine.com/author.html"},"reviewedBy":{"@type":"Organization","name":"ESP32 Engine Editorial Team","url":"https://esp32engine.com/editorial-policy.html"},"publisher":{"@type":"Organization","name":"ESP32 Engine","url":"https://esp32engine.com/"},"mainEntityOfPage":{"@type":"WebPage","@id":"https://esp32engine.com/components/max98357a-i2s-amplifier.html"},"proficiencyLevel":"Intermediate"}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why are the I2S pins 27/26/25 and not the usual examples?","acceptedAnswer":{"@type":"Answer","text":"Many examples use GPIO26/25/22, but GPIO22 is the I2C clock on this site. BCLK 27, LRC 26, DIN 25 keeps I2C free for sensors and displays in the same project; I2S pins are freely assignable on ESP32."}},{"@type":"Question","name":"Can I connect the speaker minus to GND?","acceptedAnswer":{"@type":"Answer","text":"No. The output is bridged (BTL): both terminals are actively driven. Grounding either side can damage the amplifier and will distort or silence the output."}},{"@type":"Question","name":"How do I change the volume in hardware?","acceptedAnswer":{"@type":"Answer","text":"The GAIN pin selects 3, 6, 9, 12 or 15 dB depending on how it is tied (to GND, VIN, or via resistors); unconnected on the Adafruit breakout gives 9 dB. Software amplitude gives finer control."}},{"@type":"Question","name":"How do I play MP3 files instead of a tone?","acceptedAnswer":{"@type":"Answer","text":"Add the ESP32-audioI2S library, give it the same BCLK/LRC/DIN pins, and feed it files from SD card/SPIFFS or a stream URL. The wiring on this page does not change."}},{"@type":"Question","name":"Glossary - What does MAX98357A I2S Amplifier with ESP32: Digital Audio to a Speaker mean in an ESP32 project?","acceptedAnswer":{"@type":"Answer","text":"MAX98357A I2S Amplifier with ESP32: Digital Audio to a Speaker is a output devices part used with the ESP32. Learn its job first, then connect power, ground, and signal pins exactly as the wiring table shows."}},{"@type":"Question","name":"Glossary - What is a signal pin?","acceptedAnswer":{"@type":"Answer","text":"A signal pin is the wire that carries information between the ESP32 and the component. It may be digital, analog, I2C, SPI, PWM, or another protocol depending on the part."}},{"@type":"Question","name":"Parent tips - Is MAX98357A I2S Amplifier with ESP32: Digital Audio to a Speaker safe for a beginner?","acceptedAnswer":{"@type":"Answer","text":"For a intermediate ESP32 lesson, this component is suitable when an adult checks the wiring, keeps the project at low voltage, and unplugs USB before moving jumper wires."}},{"@type":"Question","name":"Parent tips - What should I watch during the build?","acceptedAnswer":{"@type":"Answer","text":"Watch for reversed power pins, loose jumper wires, and children touching the circuit while it is powered. Most beginner ESP32 mistakes are wiring mistakes, not broken parts."}},{"@type":"Question","name":"Teacher tips - How can MAX98357A I2S Amplifier with ESP32: Digital Audio to a Speaker fit into a classroom lesson?","acceptedAnswer":{"@type":"Answer","text":"Use MAX98357A I2S Amplifier with ESP32: Digital Audio to a Speaker to connect one visible hardware behavior to one software concept. Ask students to predict the reading or output first, then test it on real hardware."}},{"@type":"Question","name":"Teacher tips - How should students be assessed?","acceptedAnswer":{"@type":"Answer","text":"Assess whether students can explain the wiring, identify the ESP32 pins used, run the example, describe the expected output, and troubleshoot one intentional mistake."}},{"@type":"Question","name":"Challenge yourself - What is a useful next step after MAX98357A I2S Amplifier with ESP32: Digital Audio to a Speaker works?","acceptedAnswer":{"@type":"Answer","text":"Change one variable at a time: move to another valid GPIO, adjust the timing, display the value on an OLED, or combine the component with a related project."}},{"@type":"Question","name":"Challenge yourself - How can I prove I understand it?","acceptedAnswer":{"@type":"Answer","text":"Disconnect one wire, predict the failure, observe the output, then explain why the failure happened before reconnecting the circuit."}},{"@type":"Question","name":"Mini quiz - What should you check before changing wires?","acceptedAnswer":{"@type":"Answer","text":"Unplug USB power first. Then check the pin labels, voltage level, and ground connection before powering the ESP32 again."}},{"@type":"Question","name":"Mini quiz - Why is common ground important?","acceptedAnswer":{"@type":"Answer","text":"Common ground gives the ESP32 and the component the same voltage reference. Without it, signal readings can be wrong or unstable."}}]}</script>
+</head>
+<body class="component-guide-page">
+<main>
+<div class="site-nav-sticky">
+<header class="site-header"><div class="wrap header-inner">
+  <a class="site-logo" href="/"><img class="site-logo-img" src="/assets/visuals/brand/esp32engine-logo-header.webp" alt="ESP32 Engine" width="132" height="56" decoding="async" fetchpriority="low"></a>
+  <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+  <nav class="top-nav" aria-label="Main">
+    <a href="/">Home</a><a href="/guides.html">Guides</a><a href="/projects.html">Projects</a><a href="/components.html" class="active">Components</a><a href="/learning.html">Learning</a><a href="/academy.html">Academy</a>
+  </nav>
+  <form class="header-search" action="/search.html" method="get" role="search">
+    <label class="visually-hidden" for="header-search-input">Search projects, guides, components</label>
+    <input id="header-search-input" name="q" type="search" placeholder="Search projects, guides, components..." autocomplete="off" aria-label="Search projects, guides and components">
+    <button type="submit" aria-label="Search"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3-3" stroke-linecap="round"/></svg></button>
+  </form>
+  <div class="header-actions">
+    <button type="button" class="icon-btn theme-toggle" id="theme-toggle" aria-label="Switch to dark mode"><span class="theme-icon theme-icon-moon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="theme-icon theme-icon-sun" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" stroke-linecap="round"/></svg></span></button>
+    <button type="button" class="icon-btn" id="search-open" aria-label="Search"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3-3" stroke-linecap="round"/></svg></button>
+    <a class="icon-btn" href="https://github.com/abdulmubeen7876773-dotcom/esp32" rel="noopener noreferrer" target="_blank" aria-label="GitHub"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg></a>
+    <a class="icon-btn" href="https://www.youtube.com/@ESP32Engine" rel="noopener noreferrer" target="_blank" aria-label="YouTube — Academy English (@ESP32Engine)"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
+  </div>
+</div></header>
+<div class="nav-spotlight" aria-label="New and popular content">
+  <div class="wrap nav-spotlight-scroll">
+    <div class="nav-spotlight-inner">
+    <span class="nav-spotlight-label">Explore</span>
+    <a class="nav-spotlight-link" href="/components/bme280.html">BME280 Sensor</a><a class="nav-spotlight-link" href="/projects/esp32-line-following-robot.html">Line Following Robot</a><a class="nav-spotlight-link nav-spotlight-badge" href="/projects.html">51 Projects</a>
+    </div>
+  </div>
+</div>
+</div>
+<div class="search-overlay" id="search-overlay" hidden inert>
+  <div class="search-overlay-backdrop" data-close-search></div>
+  <div class="search-overlay-panel" role="dialog" aria-label="Search everything">
+    <form class="search-overlay-form" id="global-search-form" action="/search.html" method="get">
+      <label class="visually-hidden" for="global-search">Search</label>
+      <input id="global-search" name="q" type="search" placeholder="Search components, projects, guides…" autocomplete="off" aria-label="Search components, projects and guides">
+      <button type="submit" class="btn btn-primary">Search</button>
+      <button type="button" class="search-close" data-close-search aria-label="Close search">×</button>
+    </form>
+    <div class="search-results" id="search-results-live" hidden></div>
+  </div>
+</div>
+<div class="component-hero-band">
+  <section class="wrap component-hero component-hero--concise">
+    <nav class="breadcrumb breadcrumb-light" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/components.html">Components</a></li><li aria-current="page">MAX98357A I2S Amplifier with ESP32: Digital Audio to a Speaker</li></ol></nav>
+    <div class="component-hero-grid">
+      <div class="component-hero-copy">
+        <p class="hero-eyebrow component-hero-eyebrow">Component Guide</p>
+        <div class="component-hero-badges">
+          <span class="badge badge-cat">Output Devices</span>
+          <span class="badge badge-intermediate">Intermediate</span>
+        </div>
+        <h1 class="component-hero-title">MAX98357A I2S Amplifier with ESP32: Digital Audio to a Speaker</h1>
+        <p class="component-hero-summary">Feed digital I2S audio from the ESP32 (BCLK GPIO27, LRC GPIO26, DIN GPIO25) into a MAX98357A class-D amplifier and drive a 4-8 ohm speaker, with a clean sine-tone test using the ESP32 Arduino core I2SClass.</p>
+        <div class="component-meta-strip" aria-label="Guide metadata">
+  <span><strong>Intermediate</strong><small>Difficulty</small></span>
+  <span><strong>Classic ESP32</strong><small>Compatible</small></span>
+</div>
+        <div class="component-share" aria-label="Share this component guide">
+  <a class="component-share-btn" href="https://twitter.com/intent/tweet?url=https%3A%2F%2Fesp32engine.com%2Fcomponents%2Fmax98357a-i2s-amplifier.html&amp;text=MAX98357A%20I2S%20Amplifier%20with%20ESP32%3A%20Digital%20Audio%20to%20a%20Speaker" rel="noopener" target="_blank">Share</a>
+  <button class="component-share-btn" type="button" data-copy-url="https://esp32engine.com/components/max98357a-i2s-amplifier.html">Copy link</button>
+</div>
+      </div>
+      <div class="component-hero-media"><div class="component-hero-photo"><img src="/assets/visuals/components/photos/max98357a-i2s-amplifier-illustration.svg" alt="Illustration of MAX98357A I2S Amplifier; not a verified physical pin layout" loading="eager" fetchpriority="high" decoding="async" width="1408" height="768"></div><div class="component-hero-illustration" aria-hidden="true"><svg class="component-art-svg" viewBox="0 0 520 360" role="img" aria-label="MAX98357A I2S Amplifier with ESP32: Digital Audio to a Speaker illustration">
+  <defs>
+    <linearGradient id="ca-board-max98357a-i2s-amplifier-1" x1="120" y1="94" x2="392" y2="252" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#102B24"/><stop offset="1" stop-color="#17634E"/>
+    </linearGradient>
+    <radialGradient id="ca-glow-max98357a-i2s-amplifier-1" cx="50%" cy="50%" r="60%">
+      <stop stop-color="#60A5FA" stop-opacity=".36"/><stop offset="1" stop-color="#60A5FA" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="ca-shadow-max98357a-i2s-amplifier-1" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="24" stdDeviation="20" flood-color="#102B24" flood-opacity=".18"/>
+    </filter>
+  </defs>
+  <rect width="520" height="360" rx="34" fill="#F8FAFC"/>
+  <circle cx="260" cy="178" r="168" fill="url(#ca-glow-max98357a-i2s-amplifier-1)"/>
+  <path d="M70 86h74m232 0h74M70 274h86m220 0h74M112 124v46h62m234 66v-46h-64" stroke="#93C5FD" stroke-width="2" stroke-linecap="round" opacity=".55"/>
+  <g filter="url(#ca-shadow-max98357a-i2s-amplifier-1)">
+    <rect x="138" y="92" width="244" height="154" rx="26" fill="url(#ca-board-max98357a-i2s-amplifier-1)"/>
+    <rect x="174" y="124" width="116" height="78" rx="14" fill="#102B24" opacity=".88"/>
+    <rect x="306" y="126" width="42" height="42" rx="10" fill="#E0F2FE" opacity=".96"/>
+    <circle cx="327" cy="183" r="19" fill="#FBBF24"/>
+    <text x="232" y="174" text-anchor="middle" fill="#E0F2FE" font-family="Inter,Arial,sans-serif" font-size="26" font-weight="800">MI</text>
+    <text x="260" y="282" text-anchor="middle" fill="#475569" font-family="Inter,Arial,sans-serif" font-size="18" font-weight="700">Output Devices</text>
+    <g stroke="#DBEAFE" stroke-width="5" stroke-linecap="round" opacity=".95">
+      <path d="M138 120h-28M138 154h-28M138 188h-28M382 120h28M382 154h28M382 188h28"/>
+    </g>
+  </g>
+</svg></div></div>
+    </div>
+  </section>
+</div>
+<section class="section-block wrap component-guide-shell component-guide-shell--concise">
+
+<article class="component-journey article-concise"><details class="article-contents"><summary>Jump to a section</summary><nav class="article-jump-links" aria-label="On this page"><a href="#setup-heading">Before you start</a><a href="#eli12-heading">Overview</a><a href="#specs-heading">Technical Specifications</a><a href="#pinout-heading">Pinout</a><a href="#wiring-heading">Wiring Diagram</a><a href="#code-heading">Wiring and matching Arduino code</a><a href="#output-heading">Expected Output</a><a href="#how-it-works-heading">How it works</a><a href="#troubleshooting-heading">Troubleshooting</a><a href="#applications-heading">Where you use it</a><a href="#guides-heading">Continue learning</a><a href="#projects-heading">Related projects</a><a href="#related-components-heading">Related components</a><a href="#faq-heading">FAQ</a><a href="#sources-heading">Technical references</a></nav></details><section class="component-section" id="setup" aria-labelledby="setup-heading"><h2 tabindex="-1" id="setup-heading">Before you start</h2><dl class="article-setup"><dt>Board and software</dt><dd>30-pin ESP32-WROOM-32 DevKit V1 (15 pins per side, antenna at top, USB at bottom), 3.3 V logic. Arduino IDE 2.x with esp32 by Espressif Systems 3.x; select ESP32 Dev Module for a generic WROOM board. Serial Monitor: 115200 baud unless the sketch says otherwise.</dd><dt>Supported hardware</dt><dd>MAX98357A breakout (Adafruit or generic) plus a 4-8 ohm speaker (1-3 W typical). The amplifier output is bridged: speaker wires go to the + and - terminals only, never to GND.</dd><dt>Prerequisites and parts</dt><dd>Complete the install-libraries lesson. No extra library is needed for the tone test: ESP_I2S is part of the ESP32 Arduino core 3.x. Keep volume moderate on first test.</dd><dt>Libraries</dt><dd>None for this sketch (built-in ESP_I2S / I2SClass). For MP3/WAV playback from SD or streams, projects commonly add the ESP32-audioI2S library.</dd><dt>Expected result</dt><dd>The speaker plays a steady 440 Hz tone at moderate volume. Silence with correct wiring usually means the SD/shutdown pin state or gain pin needs checking on your module.</dd><dt>Verification status</dt><dd>Documentation and source review only; not compiled or tested on hardware in this draft. The illustration identifies the component family, not a verified physical pin layout. Follow the logical wiring table and the labels printed on your actual module.</dd></dl></section>
+<section class="component-section" id="eli12" aria-labelledby="eli12-heading">
+  <h2 tabindex="-1" id="eli12-heading"><span class="component-section-title">Overview</span></h2>
+  <div class="component-section-prose"><p>Instead of making analog sound itself, the ESP32 sends pure digital audio numbers over three wires (I2S). The MAX98357A turns those numbers into a powerful signal that can move a speaker cone directly, like a tiny stereo amplifier with a digital input.</p></div>
+</section>
+<section class="component-section" id="specs" aria-labelledby="specs-heading">
+  <h2 tabindex="-1" id="specs-heading"><span class="component-section-icon" aria-hidden="true">02</span><span class="component-section-title">Technical Specifications</span></h2>
+  <p class="component-section-lead">Arduino library: <strong>None for tone test (built-in ESP_I2S); optional ESP32-audioI2S for MP3/WAV</strong></p>
+  <div class="wiring-table-wrap" tabindex="0" role="region" aria-label="Scrollable data table">
+  <table class="wiring-table">
+    <thead><tr><th scope="col">Specification</th><th scope="col">Value</th><th scope="col">Why it matters</th></tr></thead>
+    <tbody><tr>
+  <th scope="row">Amplifier</th>
+  <td>MAX98357A class-D with I2S input and DAC</td>
+  <td>Mono output; stereo needs two modules.</td>
+</tr><tr>
+  <th scope="row">Output power</th>
+  <td>About 3.2 W into 4 ohm at 5 V (datasheet conditions)</td>
+  <td>Less at 3.3 V supply or into 8 ohm.</td>
+</tr><tr>
+  <th scope="row">I2S pins</th>
+  <td>BCLK GPIO27, LRC GPIO26, DIN GPIO25</td>
+  <td>Avoids I2C GPIO21/22 for mixed projects.</td>
+</tr><tr>
+  <th scope="row">Gain</th>
+  <td>3-15 dB via GAIN pin</td>
+  <td>Unconnected GAIN on Adafruit breakout = 9 dB.</td>
+</tr><tr>
+  <th scope="row">SD pin</th>
+  <td>Shutdown / channel select</td>
+  <td>Module defaults vary; check your breakout if silent.</td>
+</tr><tr>
+  <th scope="row">Speaker</th>
+  <td>4-8 ohm bridged load</td>
+  <td>Never ground either speaker terminal.</td>
+</tr></tbody>
+  </table>
+</div>
+</section>
+<section class="component-section" id="pinout" aria-labelledby="pinout-heading">
+  <h2 tabindex="-1" id="pinout-heading"><span class="component-section-icon" aria-hidden="true">03</span><span class="component-section-title">Pinout</span></h2>
+  <ul class="component-pinout-list"><li class="component-pin-row">
+  <span class="component-pin-name">VIN</span>
+  <span class="component-pin-role">Amplifier supply</span>
+  <span class="component-pin-connects">5 V (DevKit VIN/5V pin)</span>
+  <span class="component-pin-note">Full power; 3.3 V also works, quieter.</span>
+</li><li class="component-pin-row">
+  <span class="component-pin-name">GND</span>
+  <span class="component-pin-role">Common ground</span>
+  <span class="component-pin-connects">ESP32 GND</span>
+  <span class="component-pin-note">Required for I2S signalling.</span>
+</li><li class="component-pin-row">
+  <span class="component-pin-name">BCLK</span>
+  <span class="component-pin-role">I2S bit clock</span>
+  <span class="component-pin-connects">GPIO27</span>
+  <span class="component-pin-note">Clocks each audio bit.</span>
+</li><li class="component-pin-row">
+  <span class="component-pin-name">LRC / WS</span>
+  <span class="component-pin-role">I2S word select (left/right clock)</span>
+  <span class="component-pin-connects">GPIO26</span>
+  <span class="component-pin-note">Marks left vs right channel frames.</span>
+</li><li class="component-pin-row">
+  <span class="component-pin-name">DIN</span>
+  <span class="component-pin-role">I2S serial audio data</span>
+  <span class="component-pin-connects">GPIO25</span>
+  <span class="component-pin-note">Digital samples from ESP32 to amplifier.</span>
+</li><li class="component-pin-row">
+  <span class="component-pin-name">GAIN</span>
+  <span class="component-pin-role">Gain select</span>
+  <span class="component-pin-connects">Not connected</span>
+  <span class="component-pin-note">Adafruit default 9 dB; tie per datasheet to change.</span>
+</li><li class="component-pin-row">
+  <span class="component-pin-name">SD</span>
+  <span class="component-pin-role">Shutdown / channel select</span>
+  <span class="component-pin-connects">Not connected</span>
+  <span class="component-pin-note">Check module default if there is no sound.</span>
+</li><li class="component-pin-row">
+  <span class="component-pin-name">Speaker + / -</span>
+  <span class="component-pin-role">Bridged speaker output</span>
+  <span class="component-pin-connects">4-8 ohm speaker terminals</span>
+  <span class="component-pin-note">Never connect either side to GND.</span>
+</li></ul>
+</section>
+<section class="component-section" id="wiring" aria-labelledby="wiring-heading">
+  <h2 tabindex="-1" id="wiring-heading"><span class="component-section-icon" aria-hidden="true">04</span><span class="component-section-title">Wiring Diagram</span></h2>
+  <p>VIN to 5 V, GND common, BCLK to GPIO27, LRC to GPIO26, DIN to GPIO25, speaker across + and -. GAIN and SD left at module defaults.</p>
+  <div class="wiring-table-wrap" tabindex="0" role="region" aria-label="Scrollable data table">
+  <table class="wiring-table">
+    <thead><tr><th scope="col">Component terminal</th><th scope="col">ESP32 / circuit connection</th><th scope="col">Purpose and qualification</th></tr></thead>
+    <tbody><tr><td>VIN</td><td>5 V (DevKit VIN/5V pin)</td><td>Full power; 3.3 V also works, quieter.</td></tr><tr><td>GND</td><td>ESP32 GND</td><td>Required for I2S signalling.</td></tr><tr><td>BCLK</td><td>GPIO27</td><td>Clocks each audio bit.</td></tr><tr><td>LRC / WS</td><td>GPIO26</td><td>Marks left vs right channel frames.</td></tr><tr><td>DIN</td><td>GPIO25</td><td>Digital samples from ESP32 to amplifier.</td></tr><tr><td>GAIN</td><td>Not connected</td><td>Adafruit default 9 dB; tie per datasheet to change.</td></tr><tr><td>SD</td><td>Not connected</td><td>Check module default if there is no sound.</td></tr><tr><td>Speaker + / -</td><td>4-8 ohm speaker terminals</td><td>Never connect either side to GND.</td></tr></tbody>
+  </table>
+</div>
+  <div class="component-wiring-art"><figure class="component-visual-art component-wiring-image">
+  <img src="/assets/visuals/components/wiring/max98357a-i2s-amplifier-wiring.svg" alt="Logical wiring for MAX98357A I2S Amplifier; terminal labels rather than physical pin positions" width="1000" height="580" loading="lazy" decoding="async">
+</figure></div>
+  <p><a class="btn btn-secondary" href="/assets/visuals/components/wiring/max98357a-i2s-amplifier-wiring.svg" target="_blank" rel="noopener">Open wiring diagram at full size (new tab)</a></p>
+  <ol class="component-steps-list"><li class="component-step-wrap">
+  <div class="component-step">
+    <span class="component-step-num">1</span>
+    <p class="component-step-text">Disconnect power. Connect VIN to 5 V and GND to ESP32 GND.</p>
+  </div>
+</li><li class="component-step-wrap">
+  <div class="component-step">
+    <span class="component-step-num">2</span>
+    <p class="component-step-text">Connect BCLK to GPIO27, LRC to GPIO26 and DIN to GPIO25.</p>
+  </div>
+</li><li class="component-step-wrap">
+  <div class="component-step">
+    <span class="component-step-num">3</span>
+    <p class="component-step-text">Connect a 4-8 ohm speaker between the + and - terminals only; never to GND.</p>
+  </div>
+</li><li class="component-step-wrap">
+  <div class="component-step">
+    <span class="component-step-num">4</span>
+    <p class="component-step-text">Upload the tone sketch at moderate volume first, then adjust amplitude or gain.</p>
+  </div>
+</li></ol>
+</section>
+<section class="component-section" id="code" aria-labelledby="code-heading"><h2 tabindex="-1" id="code-heading">Wiring and matching Arduino code</h2><h3>440 Hz sine tone via ESP_I2S (Arduino core 3.x)</h3><p>VIN to 5 V, GND common, BCLK to GPIO27, LRC to GPIO26, DIN to GPIO25, speaker across + and -. GAIN and SD left at module defaults.</p><div class="code-panel">
+  <div class="code-panel-head">
+    <div class="code-panel-chrome" aria-hidden="true">
+      <span class="code-dot code-dot-red"></span>
+      <span class="code-dot code-dot-yellow"></span>
+      <span class="code-dot code-dot-green"></span>
+    </div>
+    <span class="code-panel-filename">max98357a_i2s_tone.ino</span>
+    <button type="button" class="btn-copy" data-copy aria-label="Copy code to clipboard">
+      <svg class="btn-copy-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+      <span class="btn-copy-label">Copy</span>
+    </button>
+  </div>
+  <pre class="code-block" tabindex="0" role="region" aria-label="Arduino code; scroll horizontally if needed"><code class="language-arduino"><span class="tok-pre">#include &lt;ESP_I2S.h&gt;</span>
+<span class="tok-pre">#include &lt;math.h&gt;</span>
+
+I2SClass i2s;
+const <span class="tok-kw">int</span> SAMPLE_RATE = <span class="tok-num">44100</span>;
+const <span class="tok-kw">float</span> FREQUENCY = <span class="tok-num">440</span>.0f;   <span class="tok-com">// A4 tone</span>
+const int16_t AMPLITUDE = <span class="tok-num">6000</span>;   <span class="tok-com">// keep moderate for the first test</span>
+
+<span class="tok-kw">void</span> <span class="tok-fn">setup</span>() {
+  <span class="tok-fn">Serial</span>.<span class="tok-fn">begin</span>(<span class="tok-num">115200</span>);
+  i2s.setPins(<span class="tok-num">27</span>, <span class="tok-num">26</span>, <span class="tok-num">25</span>);        <span class="tok-com">// BCLK, LRC/WS, DIN</span>
+  <span class="tok-kw">if</span> (!i2s.<span class="tok-fn">begin</span>(I2S_MODE_STD, SAMPLE_RATE,
+                 I2S_DATA_BIT_WIDTH_16BIT, I2S_SLOT_MODE_STEREO)) {
+    <span class="tok-fn">Serial</span>.<span class="tok-fn">println</span>(&quot;I2S init failed&quot;);
+    <span class="tok-kw">while</span> (<span class="tok-kw">true</span>) <span class="tok-fn">delay</span>(<span class="tok-num">1000</span>);
+  }
+  <span class="tok-fn">Serial</span>.<span class="tok-fn">println</span>(&quot;Playing <span class="tok-num">440</span> Hz tone&quot;);
+}
+
+<span class="tok-kw">void</span> <span class="tok-fn">loop</span>() {
+  static <span class="tok-kw">float</span> phase = <span class="tok-num">0</span>.0f;
+  int16_t buffer[<span class="tok-num">256</span> * <span class="tok-num">2</span>];        <span class="tok-com">// stereo frames (L,R)</span>
+  <span class="tok-kw">for</span> (<span class="tok-kw">int</span> i = <span class="tok-num">0</span>; i &lt; <span class="tok-num">256</span>; i++) {
+    int16_t sample = (int16_t)(AMPLITUDE * sinf(phase));
+    buffer[<span class="tok-num">2</span> * i] = sample;       <span class="tok-com">// left</span>
+    buffer[<span class="tok-num">2</span> * i + <span class="tok-num">1</span>] = sample;   <span class="tok-com">// right (amp mixes/uses per SD pin)</span>
+    phase += <span class="tok-num">2</span>.0f * PI * FREQUENCY / SAMPLE_RATE;
+    <span class="tok-kw">if</span> (phase &gt;= <span class="tok-num">2</span>.0f * PI) phase -= <span class="tok-num">2</span>.0f * PI;
+  }
+  i2s.write((const <span class="tok-kw">uint8_t</span> *)buffer, sizeof(buffer));
+}</code></pre>
+</div><p>This uses the ESP32 Arduino core 3.x ESP_I2S API (I2SClass). Older tutorials use the legacy driver/i2s.h API with different calls; do not mix them. For MP3/WAV files or internet radio, add the ESP32-audioI2S library and point it at the same BCLK/LRC/DIN pins.</p></section>
+<section class="component-section component-output" id="output" aria-labelledby="output-heading">
+  <h2 tabindex="-1" id="output-heading"><span class="component-section-icon" aria-hidden="true">OK</span><span class="component-section-title">Expected Output</span></h2>
+  <div class="component-output-body"><p>A clean, steady 440 Hz tone from the speaker. Distortion at high amplitude means clipping or an underpowered 5 V rail; lower AMPLITUDE or improve the supply.</p></div>
+</section>
+<section class="component-section" id="how-it-works" aria-labelledby="how-it-works-heading">
+  <h2 tabindex="-1" id="how-it-works-heading"><span class="component-section-title">How it works</span></h2>
+  <div class="component-section-prose"><p>I2S carries PCM samples synchronised by BCLK (bit clock) and LRC (channel/word select). The MAX98357A converts samples with its internal DAC and drives the speaker with a class-D bridged output, filtering through the speaker&#x27;s own inductance.</p></div>
+</section>
+<section class="component-section component-troubleshooting" id="troubleshooting" aria-labelledby="troubleshooting-heading">
+  <h2 tabindex="-1" id="troubleshooting-heading"><span class="component-section-icon" aria-hidden="true">06</span><span class="component-section-title">Troubleshooting</span></h2>
+  <div class="wiring-table-wrap" tabindex="0" role="region" aria-label="Scrollable data table">
+  <table class="wiring-table">
+    <thead><tr><th scope="col">Problem</th><th scope="col">Possible cause</th><th scope="col">Solution</th></tr></thead>
+    <tbody><tr>
+  <th scope="row">No sound at all</th>
+  <td>SD pin holding the amp in shutdown, wrong I2S pin order, or speaker wired to GND.</td>
+  <td>Check BCLK=27, LRC=26, DIN=25; verify your module&#x27;s SD default; speaker must span + and - only.</td>
+</tr><tr>
+  <th scope="row">Very quiet output</th>
+  <td>3.3 V supply, 8 ohm speaker, low gain setting, or small sample amplitude.</td>
+  <td>Power VIN from 5 V, raise AMPLITUDE, or set GAIN for more dB per the datasheet.</td>
+</tr><tr>
+  <th scope="row">Harsh distortion or crackling</th>
+  <td>Clipping, weak 5 V rail, or ground loops/long I2S wires.</td>
+  <td>Lower amplitude, use a solid 5 V supply with short wires, and keep I2S leads away from switching noise.</td>
+</tr><tr>
+  <th scope="row">Tone plays but MP3 library is silent</th>
+  <td>Library configured for different pins or the legacy I2S driver.</td>
+  <td>Set the library&#x27;s pinout to BCLK 27, LRC 26, DIN 25 and use a core-3.x compatible release.</td>
+</tr></tbody>
+  </table>
+</div>
+</section>
+<section class="component-section component-applications" id="applications" aria-labelledby="applications-heading">
+  <h2 tabindex="-1" id="applications-heading"><span class="component-section-title">Where you use it</span></h2>
+  <ul class="component-callout-list"><li>Voice prompts and sound effects in IoT devices</li><li>Internet radio and MP3 players (with ESP32-audioI2S)</li><li>Talking clocks, alarms and learning toys</li></ul>
+</section>
+<section class="component-section component-guides" id="guides" aria-labelledby="guides-heading">
+  <h2 tabindex="-1" id="guides-heading"><span class="component-section-title">Continue learning</span></h2>
+  <div class="component-related-grid"><a class="component-related-card" href="/guides/pwm-fundamentals.html">
+  <h3>PWM fundamentals</h3>
+  <p>How switched outputs make analog-like signals.</p>
+  <span class="component-related-cta">Open<span aria-hidden="true">-></span></span>
+</a><a class="component-related-card" href="/guides/esp32-install-libraries.html">
+  <h3>Install Arduino libraries for ESP32</h3>
+  <p>Add ESP32-audioI2S for file playback.</p>
+  <span class="component-related-cta">Open<span aria-hidden="true">-></span></span>
+</a></div>
+</section>
+<section class="component-section component-projects" id="projects" aria-labelledby="projects-heading">
+  <h2 tabindex="-1" id="projects-heading"><span class="component-section-title">Related projects</span></h2>
+  <div class="component-related-grid"><a class="component-related-card" href="/projects/esp32-digital-piano.html">
+  <h3>ESP32 Digital Piano</h3>
+  <p>A sound project that benefits from a real speaker amplifier.</p>
+  <span class="component-related-cta">Open<span aria-hidden="true">-></span></span>
+</a></div>
+</section>
+<section class="component-section component-related-components" id="related-components" aria-labelledby="related-components-heading">
+  <h2 tabindex="-1" id="related-components-heading"><span class="component-section-title">Related components</span></h2>
+  <div class="component-related-grid"><a class="component-related-card" href="/components/passive-buzzer.html">
+  <h3>Passive buzzer</h3>
+  <p>Simple tones without an amplifier.</p>
+  <span class="component-related-cta">Open<span aria-hidden="true">-></span></span>
+</a><a class="component-related-card" href="/components/3-5mm-audio-jack.html">
+  <h3>3.5 mm audio jack</h3>
+  <p>Line-level audio connections compared.</p>
+  <span class="component-related-cta">Open<span aria-hidden="true">-></span></span>
+</a></div>
+</section>
+<section class="component-section component-faq-section" id="faq" aria-labelledby="faq-heading">
+  <h2 tabindex="-1" id="faq-heading"><span class="component-section-icon" aria-hidden="true">07</span><span class="component-section-title">FAQ</span></h2>
+  <div class="faq-list component-faq"><div class="faq-item"><button type="button" class="faq-q" aria-expanded="false">Why are the I2S pins 27/26/25 and not the usual examples?<span class="plus" aria-hidden="true">+</span></button><div class="faq-a" hidden><p>Many examples use GPIO26/25/22, but GPIO22 is the I2C clock on this site. BCLK 27, LRC 26, DIN 25 keeps I2C free for sensors and displays in the same project; I2S pins are freely assignable on ESP32.</p></div></div><div class="faq-item"><button type="button" class="faq-q" aria-expanded="false">Can I connect the speaker minus to GND?<span class="plus" aria-hidden="true">+</span></button><div class="faq-a" hidden><p>No. The output is bridged (BTL): both terminals are actively driven. Grounding either side can damage the amplifier and will distort or silence the output.</p></div></div><div class="faq-item"><button type="button" class="faq-q" aria-expanded="false">How do I change the volume in hardware?<span class="plus" aria-hidden="true">+</span></button><div class="faq-a" hidden><p>The GAIN pin selects 3, 6, 9, 12 or 15 dB depending on how it is tied (to GND, VIN, or via resistors); unconnected on the Adafruit breakout gives 9 dB. Software amplitude gives finer control.</p></div></div><div class="faq-item"><button type="button" class="faq-q" aria-expanded="false">How do I play MP3 files instead of a tone?<span class="plus" aria-hidden="true">+</span></button><div class="faq-a" hidden><p>Add the ESP32-audioI2S library, give it the same BCLK/LRC/DIN pins, and feed it files from SD card/SPIFFS or a stream URL. The wiring on this page does not change.</p></div></div><div class="faq-item"><button type="button" class="faq-q" aria-expanded="false">Glossary - What does MAX98357A I2S Amplifier with ESP32: Digital Audio to a Speaker mean in an ESP32 project?<span class="plus" aria-hidden="true">+</span></button><div class="faq-a" hidden><p>MAX98357A I2S Amplifier with ESP32: Digital Audio to a Speaker is a output devices part used with the ESP32. Learn its job first, then connect power, ground, and signal pins exactly as the wiring table shows.</p></div></div><div class="faq-item"><button type="button" class="faq-q" aria-expanded="false">Glossary - What is a signal pin?<span class="plus" aria-hidden="true">+</span></button><div class="faq-a" hidden><p>A signal pin is the wire that carries information between the ESP32 and the component. It may be digital, analog, I2C, SPI, PWM, or another protocol depending on the part.</p></div></div><div class="faq-item"><button type="button" class="faq-q" aria-expanded="false">Parent tips - Is MAX98357A I2S Amplifier with ESP32: Digital Audio to a Speaker safe for a beginner?<span class="plus" aria-hidden="true">+</span></button><div class="faq-a" hidden><p>For a intermediate ESP32 lesson, this component is suitable when an adult checks the wiring, keeps the project at low voltage, and unplugs USB before moving jumper wires.</p></div></div><div class="faq-item"><button type="button" class="faq-q" aria-expanded="false">Parent tips - What should I watch during the build?<span class="plus" aria-hidden="true">+</span></button><div class="faq-a" hidden><p>Watch for reversed power pins, loose jumper wires, and children touching the circuit while it is powered. Most beginner ESP32 mistakes are wiring mistakes, not broken parts.</p></div></div><div class="faq-item"><button type="button" class="faq-q" aria-expanded="false">Teacher tips - How can MAX98357A I2S Amplifier with ESP32: Digital Audio to a Speaker fit into a classroom lesson?<span class="plus" aria-hidden="true">+</span></button><div class="faq-a" hidden><p>Use MAX98357A I2S Amplifier with ESP32: Digital Audio to a Speaker to connect one visible hardware behavior to one software concept. Ask students to predict the reading or output first, then test it on real hardware.</p></div></div><div class="faq-item"><button type="button" class="faq-q" aria-expanded="false">Teacher tips - How should students be assessed?<span class="plus" aria-hidden="true">+</span></button><div class="faq-a" hidden><p>Assess whether students can explain the wiring, identify the ESP32 pins used, run the example, describe the expected output, and troubleshoot one intentional mistake.</p></div></div><div class="faq-item"><button type="button" class="faq-q" aria-expanded="false">Challenge yourself - What is a useful next step after MAX98357A I2S Amplifier with ESP32: Digital Audio to a Speaker works?<span class="plus" aria-hidden="true">+</span></button><div class="faq-a" hidden><p>Change one variable at a time: move to another valid GPIO, adjust the timing, display the value on an OLED, or combine the component with a related project.</p></div></div><div class="faq-item"><button type="button" class="faq-q" aria-expanded="false">Challenge yourself - How can I prove I understand it?<span class="plus" aria-hidden="true">+</span></button><div class="faq-a" hidden><p>Disconnect one wire, predict the failure, observe the output, then explain why the failure happened before reconnecting the circuit.</p></div></div><div class="faq-item"><button type="button" class="faq-q" aria-expanded="false">Mini quiz - What should you check before changing wires?<span class="plus" aria-hidden="true">+</span></button><div class="faq-a" hidden><p>Unplug USB power first. Then check the pin labels, voltage level, and ground connection before powering the ESP32 again.</p></div></div><div class="faq-item"><button type="button" class="faq-q" aria-expanded="false">Mini quiz - Why is common ground important?<span class="plus" aria-hidden="true">+</span></button><div class="faq-a" hidden><p>Common ground gives the ESP32 and the component the same voltage reference. Without it, signal readings can be wrong or unstable.</p></div></div></div>
+</section>
+<section class="component-section" id="sources" aria-labelledby="sources-heading"><h2 tabindex="-1" id="sources-heading">Technical references</h2><ul><li><a href="https://www.analog.com/en/products/max98357a.html">Analog Devices MAX98357A product page and datasheet</a> — Output power, gain pin table, SD behaviour and BTL warning.</li><li><a href="https://learn.adafruit.com/adafruit-max98357-i2s-class-d-mono-amp">Adafruit MAX98357 I2S amplifier guide</a> — Breakout wiring, gain defaults and speaker choice.</li><li><a href="https://docs.espressif.com/projects/arduino-esp32/en/latest/api/i2s.html">Espressif Arduino-ESP32 I2S API documentation</a> — ESP_I2S / I2SClass setPins and begin API for core 3.x.</li></ul></section>
+</article>
+<nav class="component-prevnext" aria-label="Previous and next component"><a class="component-prevnext-card" href="/components/max7219-led-matrix.html"><span>Previous</span><strong>MAX7219 LED Matrix: Power, Wiring and First Pattern</strong></a><a class="component-prevnext-card is-next" href="/components/mcp23017-gpio-expander.html"><span>Next</span><strong>MCP23017 GPIO Expander with ESP32: 16 Extra Pins over I2C</strong></a></nav>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div class="footer-brand">
+      <strong>ESP32 Engine</strong>
+      <p class="footer-tagline">Learn · Build · Explore</p>
+      <p>The world's friendliest ESP32 learning platform — built for students, trusted by parents, loved by makers.</p>
+      <div class="footer-social">
+        <a href="https://github.com/abdulmubeen7876773-dotcom/esp32" rel="noopener noreferrer" target="_blank" aria-label="GitHub"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg></a>
+        <a href="https://www.youtube.com/@ESP32Engine" rel="noopener noreferrer" target="_blank" aria-label="YouTube — Academy English (@ESP32Engine)"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
+      </div>
+    </div>
+    <div class="footer-col"><p class="footer-col-title">Learn</p><a href="/academy.html">Academy</a><a href="/learning.html">Learn ESP32 Roadmap</a><a href="/guides.html">Guides</a><a href="/components.html">Components</a><a href="/projects.html">Projects</a><a href="/category/">Project Categories</a></div>
+    <div class="footer-col"><p class="footer-col-title">Resources</p><a href="/parents.html">For Parents</a><a href="/teachers.html">For Teachers</a><a href="/downloads.html">Learning Resources</a><a href="/tools.html">Tools</a><a href="/testing-methodology.html">Testing Methodology</a><a href="/news.html">News &amp; Updates</a></div>
+    <div class="footer-col"><p class="footer-col-title">YouTube Channels</p><a href="https://www.youtube.com/@ESP32Engine" rel="noopener noreferrer" target="_blank">Academy English (@ESP32Engine)</a><a href="https://www.youtube.com/@ESP32EngineUrdu" rel="noopener noreferrer" target="_blank">Academy Urdu (@ESP32EngineUrdu)</a><a href="https://www.youtube.com/@ESP32-ENGINE" rel="noopener noreferrer" target="_blank">Reference Guides (@ESP32-ENGINE)</a></div>
+    <div class="footer-col"><p class="footer-col-title">Company</p><a href="/about.html">About</a><a href="/author.html">Author</a><a href="/editorial-policy.html">Editorial Policy</a><a href="/contact.html">Contact</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/disclaimer.html">Disclaimer</a></div>
+  </div>
+  <div class="wrap footer-bottom"><button type="button" class="btn btn-secondary" data-cookie-settings>Analytics choices</button><button type="button" class="btn btn-secondary" data-ad-privacy hidden style="display:none">Privacy and cookie settings (ads)</button><p>© 2026 ESP32 Engine. All rights reserved.</p></div>
+</footer>
+<script src="/search.js?v=20261225-search-filters" defer></script>
+<script src="/ui.js?v=20261102-layout-batching" defer></script>
+<script src="/mission-guide.js" defer></script>
+<script>
+document.querySelectorAll(".component-faq .faq-q").forEach(function(btn) {
+  btn.addEventListener("click", function() {
+    var item = btn.closest(".faq-item");
+    if (!item) return;
+    var open = item.classList.contains("is-open");
+    item.closest(".faq-list").querySelectorAll(".faq-item.is-open").forEach(function(el) {
+      el.classList.remove("is-open");
+      var a = el.querySelector(".faq-a");
+      if (a) a.hidden = true; var q = el.querySelector(".faq-q"); if (q) q.setAttribute("aria-expanded", "false");
+    });
+    item.classList.toggle("is-open", !open);
+    var ans = item.querySelector(".faq-a");
+    if (ans) ans.hidden = open;
+    btn.setAttribute("aria-expanded", open ? "false" : "true");
+  });
+});
+document.querySelectorAll(".component-code-tab").forEach(function(btn) {
+  btn.addEventListener("click", function() {
+    var key = btn.dataset.codeTab;
+    document.querySelectorAll(".component-code-tab").forEach(function(tab) {
+      var active = tab === btn;
+      tab.classList.toggle("is-active", active);
+      tab.setAttribute("aria-selected", active ? "true" : "false");
+    });
+    document.querySelectorAll(".component-code-panel").forEach(function(panel) {
+      var active = panel.dataset.codePanel === key;
+      panel.classList.toggle("is-active", active);
+      panel.hidden = !active;
+    });
+  });
+});
+document.querySelectorAll("[data-copy-url]").forEach(function(btn) {
+  btn.addEventListener("click", function() {
+    var value = btn.dataset.copyUrl;
+    if (navigator.clipboard) navigator.clipboard.writeText(value);
+    btn.textContent = "Copied";
+    setTimeout(function(){ btn.textContent = "Copy link"; }, 1600);
+  });
+});
+</script>
+</body>
+</html>

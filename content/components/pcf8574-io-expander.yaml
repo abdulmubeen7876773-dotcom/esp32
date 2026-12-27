@@ -1,0 +1,245 @@
+slug: pcf8574-io-expander
+name: PCF8574 I2C IO Expander
+category: Input Devices
+difficulty: Beginner
+summary: Add 8 quasi-bidirectional I/O pins to an ESP32 over I2C at address 0x20-0x27. Read buttons on P0 and drive
+  an active-low LED on P1.
+date_modified: '2026-12-27'
+concise_layout: true
+show_time_estimates: false
+show_pinout_image: false
+board_family: Classic ESP32
+image: /assets/visuals/components/photos/pcf8574-io-expander-illustration.svg
+image_width: 1408
+image_height: 768
+image_alt: Illustration of PCF8574 I2C IO Expander; not a verified physical pin layout
+hide_empty_downloads: true
+setup:
+  items:
+  - label: Board and software
+    value: 'Classic ESP32-WROOM-32 30-pin DevKit V1 (15 pins per side), Arduino IDE 2.x, esp32 by Espressif Systems
+      core. Select ESP32 Dev Module for a generic WROOM board. Serial Monitor: 115200 baud unless the code says
+      otherwise. Other ESP32 families need their own pin map.'
+  - label: Supported hardware
+    value: PCF8574 or PCF8574A module powered at 3.3 V. The A variant uses addresses 0x38-0x3F instead of 0x20-0x27;
+      check the chip marking.
+  - label: Prerequisites and parts
+    value: I2C scanner lesson, one push button, one LED with 330 ohm resistor, jumper wires.
+  - label: Libraries
+    value: 'Wire is bundled with the ESP32 core and the example uses it directly. Optional: PCF8574 library by Renzo
+      Mischianti from Library Manager for a friendlier API.'
+  - label: Expected result
+    value: Serial Monitor shows the P0 button state once per second and the P1 LED follows it.
+  - label: Verification status
+    value: Documentation and source review only. Not compiled or tested on hardware. The illustration is not a verified
+      physical pin layout; follow the logical wiring table and the labels/documentation for your actual module.
+related_components:
+- title: ESP32 DevKit power and pins
+  href: /components/esp32-devkit.html
+  description: Check board labels, supply rails and GPIO restrictions.
+- title: Tactile Button
+  href: /components/tactile-push-button.html
+  description: The button used on P0 in this example.
+- title: Discrete LEDs
+  href: /components/discrete-leds.html
+  description: LED polarity and resistor basics for the P1 output.
+eli12: 'The PCF8574 is a tiny helper chip that turns two I2C wires into eight extra pins. Each pin can be an input
+  or an output, but there is no direction register: write a 1 to a pin to use it as an input, and the chip holds
+  it up weakly so a button to GND can pull it down.'
+electrical:
+  supply: Module VCC to ESP32 3.3 V so the I2C pull-ups sit at 3.3 V. The bare chip allows 2.5-6 V, but ESP32 GPIO
+    is 3.3 V logic only, never 5 V.
+  signal: 'SDA GPIO21, SCL GPIO22, 100 kHz. Address set by A0/A1/A2: 0x20-0x27 for PCF8574, 0x38-0x3F for PCF8574A.'
+  protection: 'Outputs sink current far better than they source it (weak internal pull-up, roughly 100 uA source).
+    Wire LEDs active-low: 3.3 V -> resistor -> LED anode, LED cathode -> P pin. Keep total sink current within the
+    datasheet limit.'
+  basis: Texas Instruments PCF8574 datasheet and the optional Renzo Mischianti library documentation.
+specs:
+- name: I/O pins
+  value: 8 (P0-P7), quasi-bidirectional
+  why: No direction register; write 1 before reading a pin as input.
+- name: I2C address
+  value: 0x20-0x27 (PCF8574), 0x38-0x3F (PCF8574A)
+  why: A0/A1/A2 jumpers select the address; up to 8 of each variant per bus.
+- name: Supply
+  value: 2.5-6 V chip; use 3.3 V with ESP32
+  why: Keeps SDA/SCL pull-ups at ESP32-safe 3.3 V.
+- name: Output drive
+  value: Strong sink, weak source (~100 uA pull-up)
+  why: LEDs and loads go active-low; do not expect it to power loads high.
+- name: Interrupt
+  value: INT pin, open-drain, active-low
+  why: 'Optional: signals when an input changes, so you can skip polling.'
+- name: Bus speed
+  value: 100 kHz standard I2C
+  why: Plenty for buttons, keypads and slow outputs.
+pinout:
+- pin: VCC
+  role: Supply
+  connects: ESP32 3.3 V
+  note: 3.3 V keeps I2C levels ESP32-safe.
+- pin: GND
+  role: Return
+  connects: ESP32 GND
+  note: Common ground.
+- pin: SDA
+  role: I2C data
+  connects: GPIO21
+  note: Pull-ups must go to 3.3 V, not 5 V.
+- pin: SCL
+  role: I2C clock
+  connects: GPIO22
+  note: 100 kHz in this example.
+- pin: A0, A1, A2
+  role: Address select
+  connects: GND (all three)
+  note: All low gives address 0x20 on PCF8574.
+- pin: P0
+  role: Input
+  connects: Push button to GND
+  note: Write 1 first; weak pull-up holds it high until pressed.
+- pin: P1
+  role: Output
+  connects: LED cathode; anode via 330 ohm to 3.3 V
+  note: 'Active-low: write 0 to light the LED.'
+- pin: INT
+  role: Optional interrupt
+  connects: Not connected
+  note: Polling is used here; INT can go to a free GPIO with a pull-up later.
+wiring:
+  open_full_size: true
+  image: /assets/visuals/components/wiring/pcf8574-io-expander-wiring.svg
+  illustration_alt: Logical wiring for PCF8574 I2C IO Expander; terminal labels rather than physical pin positions
+  summary: VCC -> ESP32 3.3 V; GND -> ESP32 GND; SDA -> GPIO21; SCL -> GPIO22; A0, A1, A2 -> GND (all three); P0
+    -> Push button to GND; P1 -> LED cathode; anode via 330 ohm to 3.3 V; INT -> Not connected.
+  table_columns:
+  - Component terminal
+  - ESP32 / circuit connection
+  - Purpose and qualification
+  table_rows:
+  - component_pin: VCC
+    esp32_pin: ESP32 3.3 V
+    notes: 3.3 V keeps I2C levels ESP32-safe.
+  - component_pin: GND
+    esp32_pin: ESP32 GND
+    notes: Common ground.
+  - component_pin: SDA
+    esp32_pin: GPIO21
+    notes: Pull-ups must go to 3.3 V, not 5 V.
+  - component_pin: SCL
+    esp32_pin: GPIO22
+    notes: 100 kHz in this example.
+  - component_pin: A0, A1, A2
+    esp32_pin: GND (all three)
+    notes: All low gives address 0x20 on PCF8574.
+  - component_pin: P0
+    esp32_pin: Push button to GND
+    notes: Write 1 first; weak pull-up holds it high until pressed.
+  - component_pin: P1
+    esp32_pin: LED cathode; anode via 330 ohm to 3.3 V
+    notes: 'Active-low: write 0 to light the LED.'
+  - component_pin: INT
+    esp32_pin: Not connected
+    notes: Polling is used here; INT can go to a free GPIO with a pull-up later.
+  steps:
+  - Disconnect power. Set A0/A1/A2 jumpers for the address you want (all GND = 0x20) and confirm the chip is PCF8574,
+    not PCF8574A.
+  - Wire VCC/GND/SDA/SCL, the button from P0 to GND, and the LED active-low on P1 as in the table.
+  - 'Upload the sketch, open Serial Monitor at 115200, and press the button: the printed state and LED should change
+    together.'
+code:
+  title: Read a button on P0, mirror it on an active-low LED on P1
+  filename: pcf8574_io_expander.ino
+  wiring: VCC -> ESP32 3.3 V; GND -> ESP32 GND; SDA -> GPIO21; SCL -> GPIO22; A0, A1, A2 -> GND (all three); P0
+    -> Push button to GND; P1 -> LED cathode; anode via 330 ohm to 3.3 V; INT -> Not connected.
+  content: "#include <Arduino.h>\n#include <Wire.h>\nconst uint8_t ADDR = 0x20;  // A0=A1=A2=GND on PCF8574 (PCF8574A:\
+    \ 0x38)\nuint8_t shadow = 0xFF;      // 1 = input / LED off (active-low)\nbool writePort(uint8_t v) {\n  Wire.beginTransmission(ADDR);\n\
+    \  Wire.write(v);\n  return Wire.endTransmission() == 0;\n}\nvoid setup() {\n  Serial.begin(115200);\n  Wire.begin(21,\
+    \ 22, 100000);\n  if (!writePort(shadow)) Serial.println(\"PCF8574 not responding; check address, power and\
+    \ I2C\");\n}\nvoid loop() {\n  Wire.requestFrom(ADDR, (uint8_t)1);\n  if (Wire.available()) {\n    uint8_t port\
+    \ = Wire.read();\n    bool pressed = !(port & 0x01);          // P0 pulled to GND by button\n    shadow = pressed\
+    \ ? 0xFD : 0xFF;         // P1 low lights the LED; P0 stays 1 (input)\n    writePort(shadow);\n    Serial.printf(\"\
+    P0 button %s, port=0x%02X\\n\", pressed ? \"PRESSED\" : \"released\", port);\n  } else {\n    Serial.println(\"\
+    Read failed; check wiring and address\");\n  }\n  delay(200);\n}\n"
+  notes: 'The shadow byte matters: every write must keep input pins at 1, or they stop being inputs. Reading returns
+    the actual pin levels, not what you wrote.'
+output: A line every 200 ms showing PRESSED/released and the raw port byte. Pressing the button lights the P1 LED;
+  releasing turns it off.
+how_it_works: 'Inside, each P pin has a weak pull-up to VCC and a strong pull-down transistor. Writing 1 turns the
+  pull-down off, leaving the weak pull-up: the pin can then be read as an input or pulled down by a button. Writing
+  0 turns the pull-down on hard, which is why sinking current (active-low loads) works well and sourcing does not.
+  The INT pin pulses low when any input differs from the last read, which suits battery projects that sleep between
+  presses.'
+applications:
+- Keypad or button panel with only two ESP32 pins
+- Extra status LEDs, active-low
+- Relay-board inputs that accept active-low drive (check current)
+- DIP-switch or door-contact reading
+troubleshooting:
+- problem: Nothing at 0x20 in the I2C scanner
+  cause: Chip is PCF8574A (0x38-0x3F), jumpers not as assumed, or pull-ups missing/to 5 V.
+  fix: Read the chip marking, check A0-A2, and scan again with pull-ups to 3.3 V.
+- problem: Button always reads pressed
+  cause: P0 was written 0, so the pin is being driven low by the chip itself.
+  fix: Keep input bits at 1 in every write; use a shadow byte as in the example.
+- problem: LED is very dim
+  cause: LED wired to source current from the weak pull-up.
+  fix: 'Rewire active-low: 3.3 V -> resistor -> anode, cathode -> P pin, write 0 for on.'
+- problem: Inputs flicker
+  cause: Long unshielded wires or a bouncing button.
+  fix: Shorten wires, add a small capacitor or debounce in software, and read twice before acting.
+faqs:
+- question: Can one pin be input and another output at the same time?
+  answer: 'Yes. Direction is per pin and implicit: write 1 for input, 0/1 to drive an output low/high (high is only
+    the weak pull-up).'
+- question: How many PCF8574 chips can share the bus?
+  answer: Up to 8 PCF8574 (0x20-0x27) plus 8 PCF8574A (0x38-0x3F), each with a unique A0-A2 combination.
+- question: Can it drive a relay directly?
+  answer: Only if the relay input is active-low and its sink current is within the datasheet limit. Many relay boards
+    need more; use a transistor stage if unsure.
+- question: Do I need the library?
+  answer: No. The chip is one byte read/write over Wire, as shown. The Renzo Mischianti PCF8574 library adds pinMode/digitalRead-style
+    helpers if you prefer.
+quick_facts:
+- label: Pins added
+  value: 8 per chip
+  why: Two I2C wires become eight slow I/O pins.
+- label: Address
+  value: 0x20-0x27
+  why: Set by A0/A1/A2; A variant is 0x38-0x3F.
+- label: Input style
+  value: Write 1, then read
+  why: Weak internal pull-up suits buttons to GND.
+- label: Output style
+  value: Active-low sink
+  why: LEDs go between 3.3 V and the P pin.
+- label: ESP32 pins used
+  value: GPIO21/22 only
+  why: INT is optional.
+common_mistakes:
+- text: Powering the module at 5 V so its I2C pull-ups push 5 V into ESP32 GPIO21/22.
+- text: Writing 0 to a pin and then wondering why the button on it always reads pressed.
+- text: Wiring LEDs to source current from the pin instead of sinking it active-low.
+- text: Assuming address 0x20 without checking PCF8574 vs PCF8574A markings and jumpers.
+sources:
+- title: Texas Instruments PCF8574 datasheet
+  url: https://www.ti.com/lit/ds/symlink/pcf8574.pdf
+  note: Addresses, quasi-bidirectional ports, current limits.
+- title: PCF8574 library by Renzo Mischianti
+  url: https://github.com/xreef/PCF8574_library
+  note: Optional Arduino API for this chip.
+related_guides:
+- title: ESP32 I2C Communication Tutorial
+  href: /guides/i2c-communication.html
+  description: Scan the bus and confirm the expander address first.
+- title: ESP32 Multiple Buttons and State Detection
+  href: /guides/multiple-buttons-state-detection.html
+  description: Button state handling that pairs well with expander inputs.
+related_projects:
+- title: ESP32 Learning Trainer Board
+  href: /projects/esp32-learning-trainer.html
+  description: A bench board where extra button/LED pins are handy.
+- title: ESP32 Browser LED On and Off Control
+  href: /projects/esp32-web-led-control.html
+  description: Extend web-controlled outputs beyond the DevKit pins.
+library: Wire (bundled); optional PCF8574 by Renzo Mischianti

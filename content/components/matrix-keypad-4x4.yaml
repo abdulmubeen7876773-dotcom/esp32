@@ -1,0 +1,253 @@
+slug: matrix-keypad-4x4
+name: '4x4 Matrix Keypad with ESP32: Scan 16 Keys on 8 GPIOs'
+category: Input Devices
+difficulty: Beginner
+summary: Scan a 4x4 membrane or hard-key keypad by driving one column low at a time and reading four pulled-up rows.
+  Eight GPIOs give you 16 keys for PIN pads, menus and data entry.
+date_modified: '2026-12-27'
+concise_layout: true
+show_time_estimates: false
+board_family: Classic ESP32
+image: /assets/visuals/components/photos/matrix-keypad-4x4-illustration.svg
+image_width: 1408
+image_height: 768
+image_alt: Illustration of 4x4 Matrix Keypad; not a verified physical pin layout
+hide_empty_downloads: true
+setup:
+  items:
+  - label: Board and software
+    value: '30-pin ESP32-WROOM-32 DevKit V1 (15 pins per side, antenna at top, USB at bottom), 3.3 V logic. Arduino
+      IDE 2.x with esp32 by Espressif Systems 3.x; select ESP32 Dev Module for a generic WROOM board. Serial Monitor:
+      115200 baud unless the sketch says otherwise.'
+  - label: Supported hardware
+    value: 'Generic 4x4 matrix keypad with an 8-pin tail: 4 row lines and 4 column lines. Row/column order on the
+      tail varies by maker, so confirm it with a multimeter continuity check if keys come out transposed.'
+  - label: Prerequisites and parts
+    value: Complete the digital inputs and debouncing lessons first. You need the keypad, 8 jumper wires and a breadboard
+      or direct header connection. No external resistors are needed because the sketch uses internal pull-ups.
+  - label: Libraries
+    value: 'None required: the sketch scans the matrix manually. The optional Keypad library by Mark Stanley / Alexander
+      Brevig (Library Manager: ''Keypad'') does the same job with events and multi-key support.'
+  - label: Expected result
+    value: 'Pressing a key prints its character once per press in Serial Monitor, e.g. ''Key: 5''. Holding a key
+      does not repeat in this sketch.'
+  - label: Verification status
+    value: Documentation and source review only; not compiled or tested on hardware in this draft. The illustration
+      identifies the component family, not a verified physical pin layout. Follow the logical wiring table and the
+      labels printed on your actual module.
+related_components:
+- title: Tactile push button
+  href: /components/tactile-push-button.html
+  description: Single-button wiring and pull-up basics.
+- title: ESP32 DevKit power and pins
+  href: /components/esp32-devkit.html
+  description: Check strapping pins and GPIO restrictions.
+eli12: A 4x4 keypad is not 16 separate buttons. Each key sits where one row wire crosses one column wire, and pressing
+  it joins those two wires. The ESP32 pulls each column low in turn and watches which row gets dragged low with
+  it; that row-plus-column pair names the key.
+quick_facts:
+- label: Keys
+  value: 16 (4 rows x 4 columns)
+  why: One keypad replaces 16 separate buttons.
+- label: ESP32 pins
+  value: '8 GPIOs: rows 13/12/14/27, columns 26/25/33/32'
+  why: No I2C or SPI bus is used, so those stay free.
+- label: Supply
+  value: None (passive switches)
+  why: Nothing to power; rows idle HIGH via internal pull-ups.
+- label: Boot caution
+  value: GPIO12 is a strapping pin
+  why: Do not hold a row-2 key during reset; move that row if boot fails.
+- label: Best use
+  value: PIN entry, menus, calculators
+  why: A pressed key is identified by its row/column pair.
+electrical:
+  supply: 'No supply pin: the keypad is a passive switch matrix and needs no VCC connection.'
+  signal: Rows GPIO13, GPIO12, GPIO14, GPIO27 are inputs with internal pull-ups (idle HIGH). Columns GPIO26, GPIO25,
+    GPIO33, GPIO32 are outputs driven LOW one at a time; the others stay HIGH.
+  protection: 'Never connect a keypad line to 5 V. GPIO12 is a strapping pin (it sets flash voltage at boot): do
+    not hold a key in row 2 (GPIO12) while resetting or powering the board, and never add an external pull-up to
+    GPIO12. If boot problems appear, move row 2 to a spare GPIO such as GPIO4 and update the sketch.'
+  basis: Passive matrix scanning with internal pull-ups; ESP32 strapping-pin behaviour from the ESP32 datasheet.
+specs:
+- name: Matrix
+  value: 4 rows x 4 columns, 16 keys
+  why: Each key shorts one row to one column when pressed.
+- name: Row pins
+  value: GPIO13, GPIO12, GPIO14, GPIO27 (INPUT_PULLUP)
+  why: Idle HIGH; a press on the active column pulls the row LOW.
+- name: Column pins
+  value: GPIO26, GPIO25, GPIO33, GPIO32 (OUTPUT)
+  why: One column LOW at a time; GPIO32/33 are ADC1 pins used here as plain digital outputs.
+- name: Supply
+  value: None required
+  why: Passive switches draw only the tiny pull-up current.
+- name: Debounce
+  value: Handled in software (state change + settle delay)
+  why: Membrane contacts bounce for a few milliseconds.
+- name: Ghosting
+  value: Possible with 3+ simultaneous keys
+  why: Diode-less matrices can report phantom keys; this sketch reports the first key found.
+pinout:
+- pin: R1 (row 1)
+  role: Row input
+  connects: GPIO13
+  note: INPUT_PULLUP; idle HIGH.
+- pin: R2 (row 2)
+  role: Row input
+  connects: GPIO12
+  note: 'Strapping pin: do not hold a row-2 key at reset; no external pull-up.'
+- pin: R3 (row 3)
+  role: Row input
+  connects: GPIO14
+  note: INPUT_PULLUP; idle HIGH.
+- pin: R4 (row 4)
+  role: Row input
+  connects: GPIO27
+  note: INPUT_PULLUP; idle HIGH.
+- pin: C1 (column 1)
+  role: Column output
+  connects: GPIO26
+  note: Driven LOW during its scan slot.
+- pin: C2 (column 2)
+  role: Column output
+  connects: GPIO25
+  note: Driven LOW during its scan slot.
+- pin: C3 (column 3)
+  role: Column output
+  connects: GPIO33
+  note: ADC1 pin used as digital output.
+- pin: C4 (column 4)
+  role: Column output
+  connects: GPIO32
+  note: ADC1 pin used as digital output.
+show_pinout_image: false
+wiring:
+  open_full_size: true
+  image: /assets/visuals/components/wiring/matrix-keypad-4x4-wiring.svg
+  illustration_alt: Logical wiring for 4x4 Matrix Keypad; terminal labels rather than physical pin positions
+  summary: Rows R1-R4 to GPIO13/12/14/27 as pulled-up inputs; columns C1-C4 to GPIO26/25/33/32 as outputs. No VCC
+    or GND wire to the keypad itself.
+  table_columns:
+  - Component terminal
+  - ESP32 / circuit connection
+  - Purpose and qualification
+  table_rows:
+  - component_pin: R1 (row 1)
+    esp32_pin: GPIO13
+    notes: INPUT_PULLUP; idle HIGH.
+  - component_pin: R2 (row 2)
+    esp32_pin: GPIO12
+    notes: 'Strapping pin: do not hold a row-2 key at reset; no external pull-up.'
+  - component_pin: R3 (row 3)
+    esp32_pin: GPIO14
+    notes: INPUT_PULLUP; idle HIGH.
+  - component_pin: R4 (row 4)
+    esp32_pin: GPIO27
+    notes: INPUT_PULLUP; idle HIGH.
+  - component_pin: C1 (column 1)
+    esp32_pin: GPIO26
+    notes: Driven LOW during its scan slot.
+  - component_pin: C2 (column 2)
+    esp32_pin: GPIO25
+    notes: Driven LOW during its scan slot.
+  - component_pin: C3 (column 3)
+    esp32_pin: GPIO33
+    notes: ADC1 pin used as digital output.
+  - component_pin: C4 (column 4)
+    esp32_pin: GPIO32
+    notes: ADC1 pin used as digital output.
+  steps:
+  - Disconnect power. Identify which 4 tail pins are rows and which 4 are columns (continuity-test a pressed key
+    if the tail is unlabelled).
+  - Connect rows to GPIO13, GPIO12, GPIO14, GPIO27 and columns to GPIO26, GPIO25, GPIO33, GPIO32.
+  - Upload the sketch and open Serial Monitor at 115200 baud. Press each key and note the printed character.
+  - If rows and columns come out swapped, swap the rowPins/colPins arrays in code rather than rewiring.
+code:
+  title: Manual matrix scan with one report per press
+  filename: matrix_keypad_4x4.ino
+  wiring: Rows R1-R4 to GPIO13/12/14/27 as pulled-up inputs; columns C1-C4 to GPIO26/25/33/32 as outputs. No VCC
+    or GND wire to the keypad itself.
+  content: "const uint8_t rowPins[4] = {13, 12, 14, 27};   // R1..R4, INPUT_PULLUP\nconst uint8_t colPins[4] = {26,\
+    \ 25, 33, 32};   // C1..C4, outputs\nconst char keys[4][4] = {\n  {'1','2','3','A'},\n  {'4','5','6','B'},\n\
+    \  {'7','8','9','C'},\n  {'*','0','#','D'}\n};\nchar lastKey = 0;\n\nchar scanKeypad() {\n  for (uint8_t c =\
+    \ 0; c < 4; c++) {\n    for (uint8_t i = 0; i < 4; i++) digitalWrite(colPins[i], i == c ? LOW : HIGH);\n   \
+    \ delayMicroseconds(50);                      // let the row lines settle\n    for (uint8_t r = 0; r < 4; r++)\
+    \ {\n      if (digitalRead(rowPins[r]) == LOW) return keys[r][c];\n    }\n  }\n  return 0;\n}\n\nvoid setup()\
+    \ {\n  Serial.begin(115200);\n  for (uint8_t r = 0; r < 4; r++) pinMode(rowPins[r], INPUT_PULLUP);\n  for (uint8_t\
+    \ c = 0; c < 4; c++) { pinMode(colPins[c], OUTPUT); digitalWrite(colPins[c], HIGH); }\n  Serial.println(\"Press\
+    \ a key...\");\n}\n\nvoid loop() {\n  char k = scanKeypad();\n  if (k != 0 && k != lastKey) {              \
+    \   // report once per press\n    Serial.print(\"Key: \");\n    Serial.println(k);\n    delay(20);         \
+    \                         // simple contact debounce\n  }\n  lastKey = k;\n  delay(10);\n}\n"
+  notes: 'GPIO12 caution: it is a strapping pin sampled at reset. The internal pull-up is only enabled after boot,
+    but do not hold a row-2 key while resetting, and never fit an external pull-up on GPIO12. If your board fails
+    to boot with the keypad attached, move R2 to GPIO4.'
+output: 'Serial Monitor prints ''Key: X'' once per press. No output at idle is correct. If the printed map is transposed
+  (pressing ''2'' prints ''4''), your tail order differs: swap the row/column pin arrays or reorder them to match
+  your keypad.'
+common_mistakes:
+- text: Keys print transposed (2 prints as 4) — Swap the rowPins and colPins arrays in the sketch, or reorder the
+    wires.
+- text: Board fails to boot or flashes fail with keypad attached — Release all keys during reset, remove any external
+    pull-up on GPIO12, or move R2 to GPIO4.
+- text: One key prints repeatedly or flickers — Increase the debounce delay to 30-50 ms and report only on state
+    change, as the sketch does.
+- text: 'Nothing prints for any key — Continuity-test the tail: pressing ''1'' should join R1 to C1. Check each
+    jumper against the wiring table.'
+how_it_works: The sketch drives one column LOW while holding the other three HIGH. Rows idle HIGH through internal
+  pull-ups; pressing a key connects its row to the active column, dragging that row LOW. Scanning all four columns
+  identifies the exact key. Reporting only on a change from the previous scan gives one event per press and basic
+  debounce.
+applications:
+- PIN pads and simple access-control keypads
+- Menu and settings entry on LCD/OLED projects
+- Calculators, timers and data-entry panels
+troubleshooting:
+- problem: Keys print transposed (2 prints as 4)
+  cause: Row and column groups are swapped on your keypad tail.
+  fix: Swap the rowPins and colPins arrays in the sketch, or reorder the wires.
+- problem: Board fails to boot or flashes fail with keypad attached
+  cause: GPIO12 (row 2) is being held in the wrong state at reset, or an external pull-up was added.
+  fix: Release all keys during reset, remove any external pull-up on GPIO12, or move R2 to GPIO4.
+- problem: One key prints repeatedly or flickers
+  cause: Contact bounce or a worn membrane contact.
+  fix: Increase the debounce delay to 30-50 ms and report only on state change, as the sketch does.
+- problem: Nothing prints for any key
+  cause: Rows/columns misidentified, or columns never go LOW.
+  fix: 'Continuity-test the tail: pressing ''1'' should join R1 to C1. Check each jumper against the wiring table.'
+faqs:
+- question: Does the keypad need power or ground?
+  answer: No. It is a passive switch matrix; the ESP32 pull-ups and column outputs provide all the signalling. There
+    is no VCC or GND pin to connect.
+- question: Why is GPIO12 flagged in the wiring?
+  answer: GPIO12 is an ESP32 strapping pin that sets the flash supply voltage at boot. It works as a keypad row
+    after boot, but holding a row-2 key during reset, or adding an external pull-up, can stop the board booting.
+    Move that row to GPIO4 if you see boot problems.
+- question: Can I detect two keys at once?
+  answer: Partly. This sketch returns the first key found. Diode-less matrices also suffer ghosting with three or
+    more keys, so treat multi-key chords as unreliable and design for one key at a time.
+- question: Should I use the Keypad library instead?
+  answer: 'For bigger projects, yes: it adds press/release/hold events and debouncing. The manual scan here shows
+    exactly what the library does and needs no installation.'
+sources:
+- title: Adafruit 4x4 matrix keypad product page
+  url: https://www.adafruit.com/product/419
+  note: Example 4x4 matrix keypad and its 8-pin row/column tail.
+- title: Keypad library for Arduino (GitHub)
+  url: https://github.com/Chris--A/Keypad
+  note: Optional library with press/release/hold events.
+- title: ESP32 datasheet (Espressif)
+  url: https://www.espressif.com/sites/default/files/documentation/esp32_datasheet_en.pdf
+  note: Strapping pins including GPIO12 and GPIO voltage limits.
+related_guides:
+- title: Multiple buttons and state detection
+  href: /guides/multiple-buttons-state-detection.html
+  description: Report one event per press instead of repeated reads.
+- title: Digital inputs and floating pins
+  href: /guides/digital-inputs-floating-pins.html
+  description: Why pulled-up inputs idle HIGH instead of floating.
+related_projects:
+- title: ESP32 Smart Door Lock
+  href: /projects/esp32-smart-door-lock.html
+  description: Use a keypad PIN as one unlock method.
+library: None required (manual scan); optional Keypad library

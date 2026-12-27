@@ -1,0 +1,242 @@
+slug: w5500-ethernet-module
+name: W5500 Ethernet Module
+category: Communication Modules
+difficulty: Intermediate
+summary: 'Give an ESP32 wired Ethernet over SPI with a W5500 module and the Arduino Ethernet library: DHCP address,
+  link status and a stable alternative to Wi-Fi.'
+date_modified: '2026-12-27'
+concise_layout: true
+show_time_estimates: false
+show_pinout_image: false
+board_family: Classic ESP32
+image: /assets/visuals/components/photos/w5500-ethernet-module-illustration.svg
+image_width: 1408
+image_height: 768
+image_alt: Illustration of W5500 Ethernet Module; not a verified physical pin layout
+hide_empty_downloads: true
+setup:
+  items:
+  - label: Board and software
+    value: 'Classic ESP32-WROOM-32 30-pin DevKit V1 (15 pins per side), Arduino IDE 2.x, esp32 by Espressif Systems
+      core. Select ESP32 Dev Module for a generic WROOM board. Serial Monitor: 115200 baud unless the code says
+      otherwise. Other ESP32 families need their own pin map.'
+  - label: Supported hardware
+    value: W5500 module documented for 3.3 V supply (some boards regulate 5 V; check yours), Ethernet cable and
+      a router/switch port with DHCP.
+  - label: Prerequisites and parts
+    value: SPI basics and a spare router port. Note the MAC address you assign must be unique on your network.
+  - label: Libraries
+    value: Install the Arduino Ethernet library from Library Manager. SPI is bundled with the core.
+  - label: Expected result
+    value: Serial Monitor prints link status and the DHCP-assigned IP address; the module link LED lights with a
+      cable connected.
+  - label: Verification status
+    value: Documentation and source review only. Not compiled or tested on hardware. The illustration is not a verified
+      physical pin layout; follow the logical wiring table and the labels/documentation for your actual module.
+related_components:
+- title: ESP32 DevKit power and pins
+  href: /components/esp32-devkit.html
+  description: Check board labels, supply rails and GPIO restrictions.
+- title: MFRC522 RFID Reader
+  href: /components/mfrc522-rfid-reader.html
+  description: Shares SPI; separate CS per device.
+- title: microSD SPI Module
+  href: /components/microsd-card-module.html
+  description: Log locally and serve over Ethernet.
+eli12: 'The W5500 is a whole wired-network card on a chip: it speaks Ethernet and TCP/IP in hardware, and the ESP32
+  talks to it over SPI. Plug in a cable and your project gets a network address like a desktop PC, with none of
+  Wi-Fi password or signal drama.'
+electrical:
+  supply: Module VCC to 3.3 V for modules documented at 3.3 V. Some W5500 boards include a 5 V regulator; follow
+    your board documentation for VCC, but keep all signals at 3.3 V logic and never feed 5 V into ESP32 GPIO.
+  signal: 'SPI: SCK GPIO18, MOSI GPIO23, MISO GPIO19, CS GPIO5, RST GPIO26, INT optional GPIO27 (polled here). Ethernet.init(5)
+    tells the library the CS pin.'
+  protection: Assign a locally administered, unique MAC address (first byte 0x02 style). Duplicate MACs on one network
+    cause maddening intermittent faults.
+  basis: WIZnet W5500 documentation and the Arduino Ethernet library reference.
+specs:
+- name: Network
+  value: 10/100 Ethernet, hardware TCP/IP
+  why: 8 hardware sockets; stack runs on the chip.
+- name: Interface
+  value: SPI, up to 80 MHz capable
+  why: ESP32 SPI speed and wiring quality set the practical rate.
+- name: Addressing
+  value: DHCP or static IP
+  why: Library supports both; DHCP first for testing.
+- name: Supply
+  value: 3.3 V module typical (check variant)
+  why: Some boards regulate 5 V; signals stay 3.3 V.
+- name: Extra pins
+  value: RST and INT
+  why: RST GPIO26 here; INT GPIO27 optional.
+- name: Cable
+  value: Standard Cat5e/Cat6 to switch/router
+  why: Link LED confirms physical connection.
+pinout:
+- pin: VCC
+  role: Supply
+  connects: ESP32 3.3 V
+  note: For 3.3 V-documented modules; check 5 V-regulator variants.
+- pin: GND
+  role: Return
+  connects: ESP32 GND
+  note: Common ground.
+- pin: SCK
+  role: SPI clock
+  connects: GPIO18
+  note: Shared SPI.
+- pin: MOSI
+  role: SPI data in
+  connects: GPIO23
+  note: Shared SPI.
+- pin: MISO
+  role: SPI data out
+  connects: GPIO19
+  note: Shared SPI.
+- pin: CS / SCS
+  role: Chip-select
+  connects: GPIO5
+  note: Pass this pin to Ethernet.init(5).
+- pin: RST
+  role: Reset
+  connects: GPIO26
+  note: Library/board reset line; keep wired for reliable startup.
+- pin: INT
+  role: Interrupt (optional)
+  connects: GPIO27 or not connected
+  note: Example polls link/DHCP state.
+wiring:
+  open_full_size: true
+  image: /assets/visuals/components/wiring/w5500-ethernet-module-wiring.svg
+  illustration_alt: Logical wiring for W5500 Ethernet Module; terminal labels rather than physical pin positions
+  summary: VCC -> ESP32 3.3 V; GND -> ESP32 GND; SCK -> GPIO18; MOSI -> GPIO23; MISO -> GPIO19; CS / SCS -> GPIO5;
+    RST -> GPIO26; INT -> GPIO27 or not connected.
+  table_columns:
+  - Component terminal
+  - ESP32 / circuit connection
+  - Purpose and qualification
+  table_rows:
+  - component_pin: VCC
+    esp32_pin: ESP32 3.3 V
+    notes: For 3.3 V-documented modules; check 5 V-regulator variants.
+  - component_pin: GND
+    esp32_pin: ESP32 GND
+    notes: Common ground.
+  - component_pin: SCK
+    esp32_pin: GPIO18
+    notes: Shared SPI.
+  - component_pin: MOSI
+    esp32_pin: GPIO23
+    notes: Shared SPI.
+  - component_pin: MISO
+    esp32_pin: GPIO19
+    notes: Shared SPI.
+  - component_pin: CS / SCS
+    esp32_pin: GPIO5
+    notes: Pass this pin to Ethernet.init(5).
+  - component_pin: RST
+    esp32_pin: GPIO26
+    notes: Library/board reset line; keep wired for reliable startup.
+  - component_pin: INT
+    esp32_pin: GPIO27 or not connected
+    notes: Example polls link/DHCP state.
+  steps:
+  - Disconnect power and confirm whether your module wants 3.3 V or regulated 5 V on VCC.
+  - Wire SPI (18/23/19), CS GPIO5, RST GPIO26, power and GND. Connect the Ethernet cable to a router/switch port.
+  - Upload, open Serial Monitor at 115200, and wait for link-up plus a DHCP address. Note the IP for browser tests.
+code:
+  title: DHCP address and link status
+  filename: w5500_ethernet_dhcp.ino
+  wiring: VCC -> ESP32 3.3 V; GND -> ESP32 GND; SCK -> GPIO18; MOSI -> GPIO23; MISO -> GPIO19; CS / SCS -> GPIO5;
+    RST -> GPIO26; INT -> GPIO27 or not connected.
+  content: "#include <Arduino.h>\n#include <SPI.h>\n#include <Ethernet.h>\nbyte mac[] = {0x02, 0x45, 0x53, 0x50,\
+    \ 0x33, 0x32};  // locally administered; make it unique\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(26,\
+    \ OUTPUT);            // RST\n  digitalWrite(26, LOW);\n  delay(10);\n  digitalWrite(26, HIGH);\n  delay(100);\n\
+    \  SPI.begin(18, 19, 23, 5);\n  Ethernet.init(5);               // CS = GPIO5\n  Serial.println(\"Requesting\
+    \ DHCP address...\");\n  if (Ethernet.begin(mac) == 0) {\n    Serial.println(\"DHCP failed; check cable, router\
+    \ port and SPI wiring\");\n    if (Ethernet.hardwareStatus() == EthernetNoHardware)\n      Serial.println(\"\
+    No W5500 detected on SPI\");\n    return;\n  }\n  Serial.print(\"IP address: \");\n  Serial.println(Ethernet.localIP());\n\
+    \  Serial.print(\"Link: \");\n  Serial.println(Ethernet.linkStatus() == LinkON ? \"ON\" : \"OFF/unknown\");\n\
+    }\nvoid loop() {\n  Ethernet.maintain();  // keep DHCP lease alive\n  delay(1000);\n}\n"
+  notes: If DHCP fails but hardware is detected, try a known-good cable/port and check for MAC duplicates. For a
+    fixed address, use Ethernet.begin(mac, ip, dns, gateway, subnet) with values from your network.
+output: 'After a few seconds: an IP address like 192.168.1.50 and Link: ON. The module link LED is lit and usually
+  blinks with traffic.'
+how_it_works: The W5500 implements Ethernet MAC/PHY plus a hardware TCP/IP stack with eight sockets. The ESP32 sends
+  register and buffer accesses over SPI; the chip handles frames, ARP, IP, TCP/UDP and DHCP support functions with
+  the library. Because the stack is in hardware, the ESP32 spends little CPU on networking, and wired links avoid
+  Wi-Fi association, passwords and RF interference, at the cost of a cable.
+applications:
+- Wired sensor gateway in a cabinet
+- Stable web dashboard without Wi-Fi
+- Industrial-style data logger
+- PoE-adjacent builds (with proper PoE hardware, not the module alone)
+troubleshooting:
+- problem: No hardware detected
+  cause: SPI wiring/CS wrong, module unpowered, or wrong VCC for the variant.
+  fix: Recheck 18/23/19, CS5, RST26, and the module supply documentation.
+- problem: Hardware found, DHCP fails
+  cause: Cable/port fault, DHCP disabled, or duplicate MAC.
+  fix: Try another cable/port, confirm DHCP on the router, change the MAC last byte.
+- problem: Link LED off
+  cause: 'No physical link: cable, switch port, or module PHY power.'
+  fix: Swap cable/port and verify module supply under load.
+- problem: Works, then drops after hours
+  cause: DHCP lease not maintained, overheating regulator, or SPI noise.
+  fix: Call Ethernet.maintain() regularly, check heat, shorten SPI wires.
+faqs:
+- question: Wi-Fi or Ethernet for ESP32?
+  answer: Ethernet wins on stability and no passwords; Wi-Fi wins on placement freedom. The W5500 also frees the
+    ESP32 radio/CPU from networking.
+- question: What MAC address should I use?
+  answer: A locally administered unique one, e.g. starting 0x02, different for every device you build. Never copy
+    the same MAC to two boards on one network.
+- question: Can I use a static IP?
+  answer: 'Yes: Ethernet.begin(mac, ip, dns, gateway, subnet). Choose an address outside the router DHCP pool to
+    avoid conflicts.'
+- question: Does the module provide PoE power?
+  answer: No. Standard W5500 modules do not extract PoE power; that needs dedicated PoE hardware designed for it.
+quick_facts:
+- label: Link
+  value: Wired 10/100 Ethernet
+  why: Hardware TCP/IP, 8 sockets.
+- label: Pins
+  value: SPI + CS5 + RST26
+  why: INT27 optional.
+- label: Address
+  value: DHCP first, static optional
+  why: Unique locally administered MAC.
+- label: Supply
+  value: 3.3 V typical, check variant
+  why: Signals always 3.3 V logic.
+- label: Library
+  value: Arduino Ethernet
+  why: Ethernet.init(5) sets CS.
+common_mistakes:
+- text: Forgetting Ethernet.init(5), so the library talks to the wrong CS pin.
+- text: Reusing the same MAC address on multiple boards.
+- text: Assuming every W5500 board takes the same VCC without checking.
+- text: Never calling Ethernet.maintain() and losing the DHCP lease days later.
+sources:
+- title: WIZnet W5500 overview
+  url: https://docs.wiznet.io/Product/iEthernet/W5500/overview
+  note: Chip features and documentation index.
+- title: Arduino Ethernet library reference
+  url: https://www.arduino.cc/reference/en/libraries/ethernet/
+  note: begin/init/maintain API used in the example.
+related_guides:
+- title: ESP32 Web Server
+  href: /guides/esp32-web-server.html
+  description: Serve pages once the board has an IP address.
+- title: ESP32 Wi-Fi Troubleshooting
+  href: /guides/esp32-wifi-troubleshooting.html
+  description: Decide wired vs wireless with eyes open.
+related_projects:
+- title: ESP32 BME280 Web Dashboard
+  href: /projects/esp32-bme280-web-dashboard.html
+  description: Dashboard that suits a wired gateway.
+- title: ESP32 Browser LED On and Off Control
+  href: /projects/esp32-web-led-control.html
+  description: Web control over a stable wired link.
+library: Ethernet (Arduino)

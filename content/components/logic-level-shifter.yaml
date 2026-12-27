@@ -1,0 +1,238 @@
+slug: logic-level-shifter
+name: Bi-Directional Logic Level Shifter
+category: Power Components
+difficulty: Beginner
+summary: 'Four-channel BSS138 level shifter between 3.3 V ESP32 logic and 5 V devices: LV to 3.3 V, HV to 5 V, common
+  ground. The example scans a 5 V I2C device through it.'
+date_modified: '2026-12-27'
+concise_layout: true
+show_time_estimates: false
+show_pinout_image: false
+board_family: Classic ESP32
+image: /assets/visuals/components/photos/logic-level-shifter-illustration.svg
+image_width: 1408
+image_height: 768
+image_alt: Illustration of Bi-Directional Logic Level Shifter; check your module pin labels
+hide_empty_downloads: true
+setup:
+  items:
+  - label: Board and software
+    value: 'Classic ESP32-WROOM-32 30-pin DevKit V1, Arduino IDE 2.x with esp32 by Espressif Systems core 3.x. Serial
+      Monitor: 115200 baud. Other ESP32 families need their own pin map.'
+  - label: Supported hardware
+    value: 4-channel BSS138 bi-directional level shifter board (LV, HV, GND, LV1-LV4, HV1-HV4). Ideal for I2C and
+      other open-drain or slow signals; not a power supply and not for fast SPI.
+  - label: Prerequisites and parts
+    value: A 5 V I2C device to test with (or any 5 V logic module) and both 3.3 V and 5 V rails available.
+  - label: Libraries
+    value: No third-party library. Wire is bundled with the core; the example is an I2C scanner.
+  - label: Expected result
+    value: The scanner prints the address of the 5 V I2C device connected on the HV side, proving signals cross
+      safely both ways.
+  - label: Verification status
+    value: Documentation and source review only; not compiled or tested on hardware. The illustration identifies
+      the module family, not a verified physical pin layout. Follow the logical wiring table and the labels printed
+      on your actual module.
+quick_facts:
+- label: LV pin
+  value: ESP32 3.3 V
+  why: Low-voltage side faces the ESP32.
+- label: HV pin
+  value: 5 V rail
+  why: High-voltage side faces the device.
+- label: Ground
+  value: Common to both sides
+  why: No ground, no translation.
+- label: Example
+  value: I2C scan through LV1/LV2
+  why: SDA 21, SCL 22 to HV-side device.
+- label: Limits
+  value: Signals only, slow/I2C
+  why: Not power, not fast SPI.
+related_components:
+- title: ESP32 DevKit power and pins
+  href: /components/esp32-devkit.html
+  description: Check board labels, supply rails and GPIO restrictions.
+- title: Through-Hole Resistors
+  href: /components/through-hole-resistors.html
+  description: Divider and pull-up resistor selection.
+eli12: 'The ESP32 speaks 3.3 V logic and many older modules speak 5 V. Connecting them directly can feed 5 V into
+  ESP32 pins, which they are not built to survive.
+
+
+  This little board is a translator: each channel passes signals both directions while keeping each side at its
+  own voltage. LV side faces the ESP32, HV side faces the 5 V device, and both share ground.'
+electrical:
+  supply: LV pin to ESP32 3.3 V, HV pin to the 5 V rail of the other device, GND common. The board powers no loads;
+    each side keeps its own supply.
+  signal: LV1/LV2 to GPIO21/22 (SDA/SCL), HV1/HV2 to the 5 V device SDA/SCL. Channels 3-4 spare for other slow signals.
+  protection: Never swap LV and HV. Do not use it to power a device, drive motors/LEDs, or shift fast push-pull
+    signals like high-speed SPI; BSS138 channels with pull-ups are happiest with I2C and slow logic.
+  basis: NXP AN10441 level-shifting application note and Adafruit/SparkFun converter documentation.
+specs:
+- name: Channels
+  value: 4 bi-directional (BSS138 MOSFETs)
+  why: Enough for I2C plus two control lines.
+- name: LV side
+  value: 1.8-3.3 V logic (use 3.3 V)
+  why: Faces the ESP32.
+- name: HV side
+  value: Up to 5 V logic (some boards 10 V)
+  why: Faces the 5 V device; check your board rating.
+- name: Best for
+  value: I2C and open-drain / slow signals
+  why: Pull-up based design suits bus signals.
+- name: Not for
+  value: Power delivery, motors, fast SPI
+  why: It shifts signals only, milliamps at most.
+- name: Pull-ups
+  value: Typically 10k on each side of each channel
+  why: Already fitted on most boards; mind total bus pull-up.
+pinout:
+- pin: LV
+  role: Low-voltage reference
+  connects: ESP32 3.3 V
+  note: Sets the LV-side logic level.
+- pin: HV
+  role: High-voltage reference
+  connects: 5 V supply of the other device
+  note: Sets the HV-side logic level.
+- pin: GND
+  role: Return
+  connects: ESP32 GND and 5 V supply GND
+  note: All grounds common.
+- pin: LV1
+  role: Channel 1 low side
+  connects: GPIO21 (SDA)
+  note: ESP32 side.
+- pin: HV1
+  role: Channel 1 high side
+  connects: 5 V device SDA
+  note: Device side.
+- pin: LV2
+  role: Channel 2 low side
+  connects: GPIO22 (SCL)
+  note: ESP32 side.
+- pin: HV2
+  role: Channel 2 high side
+  connects: 5 V device SCL
+  note: Device side.
+- pin: LV3/LV4, HV3/HV4
+  role: Spare channels
+  connects: Other slow signals as needed
+  note: For example a 5 V module RO or interrupt line.
+wiring:
+  open_full_size: true
+  image: /assets/visuals/components/wiring/logic-level-shifter-wiring.svg
+  illustration_alt: Logical wiring for Bi-Directional Logic Level Shifter; terminal labels rather than physical
+    pin positions
+  summary: 'Four-channel BSS138 level shifter between 3.3 V ESP32 logic and 5 V devices: LV to 3.3 V, HV to 5 V,
+    common ground. The example scans a 5 V I2C device through it.'
+  table_columns:
+  - Component terminal
+  - ESP32 / circuit connection
+  - Purpose and qualification
+  table_rows:
+  - component_pin: LV
+    esp32_pin: ESP32 3.3 V
+    notes: Sets the LV-side logic level.
+  - component_pin: HV
+    esp32_pin: 5 V supply of the other device
+    notes: Sets the HV-side logic level.
+  - component_pin: GND
+    esp32_pin: ESP32 GND and 5 V supply GND
+    notes: All grounds common.
+  - component_pin: LV1
+    esp32_pin: GPIO21 (SDA)
+    notes: ESP32 side.
+  - component_pin: HV1
+    esp32_pin: 5 V device SDA
+    notes: Device side.
+  - component_pin: LV2
+    esp32_pin: GPIO22 (SCL)
+    notes: ESP32 side.
+  - component_pin: HV2
+    esp32_pin: 5 V device SCL
+    notes: Device side.
+  - component_pin: LV3/LV4, HV3/HV4
+    esp32_pin: Other slow signals as needed
+    notes: For example a 5 V module RO or interrupt line.
+  steps:
+  - Disconnect power. Identify LV and HV markings on the board; swapping them defeats the protection.
+  - Connect LV to ESP32 3.3 V, HV to the 5 V rail, and GND to the common ground of both supplies.
+  - Connect LV1 to GPIO21 and LV2 to GPIO22; connect HV1/HV2 to the 5 V device SDA/SCL.
+  - Power both sides, upload the scanner and confirm the device address prints.
+code:
+  title: I2C scanner through the level shifter
+  filename: level_shifter_i2c_scan.ino
+  wiring: LV -> ESP32 3.3 V; HV -> 5 V supply of the other device; GND -> ESP32 GND and 5 V supply GND; LV1 -> GPIO21
+    (SDA); HV1 -> 5 V device SDA; LV2 -> GPIO22 (SCL); HV2 -> 5 V device SCL; LV3/LV4, HV3/HV4 -> Other slow signals
+    as needed
+  content: "#include <Arduino.h>\n#include <Wire.h>\n\n// ESP32 (3.3 V) -> LV1/LV2, 5 V I2C device -> HV1/HV2, grounds\
+    \ common.\nvoid setup() {\n  Serial.begin(115200);\n  Wire.begin(21, 22, 100000);\n  Serial.println(\"Scanning\
+    \ I2C bus through level shifter...\");\n}\n\nvoid loop() {\n  int found = 0;\n  for (uint8_t addr = 1; addr\
+    \ < 127; addr++) {\n    Wire.beginTransmission(addr);\n    if (Wire.endTransmission() == 0) {\n      Serial.printf(\"\
+    Device found at 0x%02X\\n\", addr);\n      found++;\n    }\n  }\n  if (found == 0) Serial.println(\"No devices\
+    \ - check LV/HV, power and grounds\");\n  delay(3000);\n}\n"
+  notes: 100 kHz I2C suits the pull-up based shifter; long wires or many pull-ups in parallel can distort edges
+    at 400 kHz. The same channels can shift a MAX485 RO line or a 5 V sensor interrupt, one signal per channel.
+output: The 5 V device address prints every 3 seconds, for example 0x27 for a common LCD backpack. No devices found
+  usually means LV/HV swapped, a missing rail, or grounds not joined.
+how_it_works: Each channel is a BSS138 MOSFET with pull-ups to both rails. When either side pulls low, the MOSFET
+  conducts and drags the other side low; when released, each side floats back up to its own rail. That makes it
+  bi-directional without a direction pin, perfect for I2C where both sides take turns pulling SDA/SCL down, but
+  the pull-up rise time limits speed.
+applications:
+- 5 V I2C displays and sensors on ESP32
+- MAX485 RO and other 5 V serial lines
+- Mixing 5 V Arduino shields/modules with 3.3 V boards
+common_mistakes:
+- text: Swapping LV and HV connections.
+- text: Trying to power a 5 V device through the shifter channels.
+- text: Using it for high-speed SPI or WS2812 data at long distance.
+- text: Forgetting the common ground between the two supplies.
+troubleshooting:
+- problem: Scanner finds nothing
+  cause: LV/HV swapped, one rail unpowered, or grounds separate.
+  fix: Verify LV=3.3 V, HV=5 V and a single common ground; test the device on a 5 V board if unsure.
+- problem: Works at 100 kHz, fails at 400 kHz
+  cause: Pull-up rise time too slow for the bus capacitance.
+  fix: Stay at 100 kHz, shorten wires, or reduce total pull-up resistance carefully.
+- problem: Signal looks stuck or half-level
+  cause: Trying to shift a push-pull or high-current signal.
+  fix: Use it for I2C/slow logic only; choose a proper buffer (for example 74AHCT) for fast push-pull lines.
+faqs:
+- question: Do I need this for every 5 V module?
+  answer: Only when a 5 V output can reach an ESP32 pin, or a device will not recognise 3.3 V inputs. Many 5 V modules
+    accept 3.3 V logic and only their outputs need shifting.
+- question: Can it shift UART?
+  answer: 'Yes for typical baud rates: one channel per direction. It is a common fix for 5 V MAX485 RO lines.'
+- question: Why not a simple resistor divider?
+  answer: A divider works one-way for a single output like RO. The shifter is bi-directional, which I2C requires.
+- question: What about 1.8 V sensors?
+  answer: Connect LV to 1.8 V and HV to 3.3 V; the same board translates between those rails too.
+sources:
+- title: NXP AN10441 level shifting
+  url: https://www.nxp.com/docs/en/application-note/AN10441.pdf
+  note: BSS138 bi-directional shifter theory.
+- title: Adafruit bi-directional logic level converter
+  url: https://learn.adafruit.com/bi-directional-logic-level-converter
+  note: Wiring LV/HV and I2C usage.
+- title: SparkFun level converter hookup guide
+  url: https://learn.sparkfun.com/tutorials/bi-directional-logic-level-converter-hookup-guide
+  note: Channel usage and limits.
+related_guides:
+- title: I2C communication and scanner
+  href: /guides/i2c-communication.html
+  description: Verify wiring, pull-ups and device addresses first.
+- title: ESP32 pinout guide
+  href: /guides/esp32-pinout.html
+  description: Check GPIO roles, strapping pins and ADC banks before wiring.
+related_projects:
+- title: ESP32 OLED Weather Clock
+  href: /projects/esp32-oled-weather-clock.html
+  description: Show time and weather on an OLED.
+- title: ESP32 RFID Access Control System
+  href: /projects/esp32-rfid-access-control-system.html
+  description: SPI peripherals and access logic.
+library: None (built-in Wire)

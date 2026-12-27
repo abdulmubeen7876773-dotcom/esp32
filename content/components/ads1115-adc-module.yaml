@@ -1,0 +1,243 @@
+slug: ads1115-adc-module
+name: 'ADS1115 16-Bit ADC Module with ESP32: Precise I2C Analog Inputs'
+category: Sensors
+difficulty: Intermediate
+summary: Add four 16-bit analog inputs over I2C at address 0x48. The ADS1115's programmable gain and differential
+  mode make it far more precise than the ESP32's built-in ADC for slow, small signals.
+date_modified: '2026-12-27'
+concise_layout: true
+show_time_estimates: false
+board_family: Classic ESP32
+image: /assets/visuals/components/photos/ads1115-adc-module-illustration.svg
+image_width: 1408
+image_height: 768
+image_alt: Illustration of ADS1115 16-Bit ADC Module; not a verified physical pin layout
+hide_empty_downloads: true
+setup:
+  items:
+  - label: Board and software
+    value: '30-pin ESP32-WROOM-32 DevKit V1 (15 pins per side, antenna at top, USB at bottom), 3.3 V logic. Arduino
+      IDE 2.x with esp32 by Espressif Systems 3.x; select ESP32 Dev Module for a generic WROOM board. Serial Monitor:
+      115200 baud unless the sketch says otherwise.'
+  - label: Supported hardware
+    value: ADS1115 breakout (Adafruit or generic) with VDD, GND, SCL, SDA, ADDR, ALRT and A0-A3 pins. This page
+      powers it from 3.3 V and ties ADDR to GND for address 0x48.
+  - label: Prerequisites and parts
+    value: Complete the I2C and reading-analog-sensors lessons. For the test input, a potentiometer between 3.3
+      V and GND with its wiper on A0 gives a safe, known voltage.
+  - label: Libraries
+    value: Install 'Adafruit ADS1X15' from Library Manager (pulls in Adafruit BusIO).
+  - label: Expected result
+    value: Serial Monitor prints the A0 raw count and computed volts about twice a second, tracking the potentiometer
+      smoothly from 0.00 V to about 3.30 V.
+  - label: Verification status
+    value: Documentation and source review only; not compiled or tested on hardware in this draft. The illustration
+      identifies the component family, not a verified physical pin layout. Follow the logical wiring table and the
+      labels printed on your actual module.
+related_components:
+- title: Analog joystick
+  href: /components/analog-joystick.html
+  description: A two-axis analog source to measure precisely.
+- title: ESP32 DevKit power and pins
+  href: /components/esp32-devkit.html
+  description: 3.3 V rail and I2C pin locations.
+eli12: 'The ESP32''s own analog pins are quick but noisy and not very linear. The ADS1115 is a dedicated measuring
+  chip: it converts a voltage into a 16-bit number very accurately and sends it over I2C. Its gain setting is like
+  choosing a magnifying glass for small voltages.'
+quick_facts:
+- label: Resolution
+  value: 16-bit, 4 single-ended or 2 differential inputs
+  why: Far finer and more linear than the built-in ADC.
+- label: Interface
+  value: I2C, address 0x48 (ADDR to GND)
+  why: ADDR to VDD/SDA/SCL selects 0x49/0x4A/0x4B.
+- label: Gain
+  value: Programmable, full-scale +/-0.256 V to +/-6.144 V
+  why: Gain sets sensitivity, not the safe input limit.
+- label: Input limit
+  value: Never above VDD + 0.3 V
+  why: At 3.3 V supply, keep inputs within 0-3.3 V.
+- label: Speed
+  value: 8-860 samples/second
+  why: Built for accuracy on slow signals, not audio.
+electrical:
+  supply: VDD to ESP32 3.3 V, GND to GND. Running at 3.3 V keeps I2C pull-ups at 3.3 V and matches ESP32 logic.
+  signal: SDA to GPIO21, SCL to GPIO22, ADDR to GND for I2C address 0x48. ALRT (alert/comparator output) unused
+    here.
+  protection: Analog inputs must never exceed VDD + 0.3 V (about 3.6 V here) or go below GND - 0.3 V, even though
+    the gain range can be set wider. A 5 V signal needs a resistor divider first.
+  basis: Texas Instruments ADS1115 datasheet absolute maximum ratings and gain table.
+specs:
+- name: Resolution
+  value: 16-bit signed output
+  why: About 0.19 mV per count at GAIN_ONE with 3.3 V supply headroom.
+- name: Channels
+  value: A0-A3 single-ended, or 2 differential pairs
+  why: Differential mode rejects common-mode noise.
+- name: I2C address
+  value: 0x48 with ADDR to GND
+  why: Four addresses available for multiple modules.
+- name: Gain (PGA)
+  value: GAIN_TWOTHIRDS to GAIN_SIXTEEN
+  why: Full-scale from +/-6.144 V down to +/-0.256 V.
+- name: Supply
+  value: 2.0-5.5 V; 3.3 V used here
+  why: Input limit follows VDD, not the gain setting.
+- name: Data rate
+  value: 8-860 SPS, programmable
+  why: Slower rates give lower noise.
+pinout:
+- pin: VDD
+  role: Module supply
+  connects: ESP32 3.3 V
+  note: Sets the maximum safe analog input (VDD + 0.3 V).
+- pin: GND
+  role: Common ground
+  connects: ESP32 GND
+  note: Analog and I2C reference.
+- pin: SDA
+  role: I2C data
+  connects: GPIO21
+  note: Address 0x48 with ADDR grounded.
+- pin: SCL
+  role: I2C clock
+  connects: GPIO22
+  note: Up to 400 kHz fast mode supported.
+- pin: ADDR
+  role: Address select
+  connects: ESP32 GND
+  note: GND=0x48, VDD=0x49, SDA=0x4A, SCL=0x4B.
+- pin: ALRT
+  role: Alert/comparator output
+  connects: Not connected
+  note: Optional threshold interrupt.
+- pin: A0
+  role: Analog input 0
+  connects: Potentiometer wiper (0-3.3 V)
+  note: Never exceed VDD + 0.3 V.
+- pin: A1-A3
+  role: Analog inputs 1-3
+  connects: Not connected
+  note: Tie unused inputs to GND if noise matters.
+show_pinout_image: false
+wiring:
+  open_full_size: true
+  image: /assets/visuals/components/wiring/ads1115-adc-module-wiring.svg
+  illustration_alt: Logical wiring for ADS1115 16-Bit ADC Module; terminal labels rather than physical pin positions
+  summary: VDD to 3.3 V, GND to GND, SDA to GPIO21, SCL to GPIO22, ADDR to GND (0x48), test signal into A0. ALRT
+    and A1-A3 unused.
+  table_columns:
+  - Component terminal
+  - ESP32 / circuit connection
+  - Purpose and qualification
+  table_rows:
+  - component_pin: VDD
+    esp32_pin: ESP32 3.3 V
+    notes: Sets the maximum safe analog input (VDD + 0.3 V).
+  - component_pin: GND
+    esp32_pin: ESP32 GND
+    notes: Analog and I2C reference.
+  - component_pin: SDA
+    esp32_pin: GPIO21
+    notes: Address 0x48 with ADDR grounded.
+  - component_pin: SCL
+    esp32_pin: GPIO22
+    notes: Up to 400 kHz fast mode supported.
+  - component_pin: ADDR
+    esp32_pin: ESP32 GND
+    notes: GND=0x48, VDD=0x49, SDA=0x4A, SCL=0x4B.
+  - component_pin: ALRT
+    esp32_pin: Not connected
+    notes: Optional threshold interrupt.
+  - component_pin: A0
+    esp32_pin: Potentiometer wiper (0-3.3 V)
+    notes: Never exceed VDD + 0.3 V.
+  - component_pin: A1-A3
+    esp32_pin: Not connected
+    notes: Tie unused inputs to GND if noise matters.
+  steps:
+  - Disconnect power. Connect VDD to 3.3 V, GND to GND, SDA to GPIO21, SCL to GPIO22 and ADDR to GND.
+  - Wire a potentiometer across 3.3 V and GND with its wiper to A0 for a safe test signal.
+  - Install the Adafruit ADS1X15 library and upload the sketch.
+  - Turn the potentiometer and watch raw counts and volts track smoothly in Serial Monitor.
+code:
+  title: Read A0 as raw counts and volts at GAIN_ONE
+  filename: ads1115_adc_module.ino
+  wiring: VDD to 3.3 V, GND to GND, SDA to GPIO21, SCL to GPIO22, ADDR to GND (0x48), test signal into A0. ALRT
+    and A1-A3 unused.
+  content: "#include <Wire.h>\n#include <Adafruit_ADS1X15.h>\n\nAdafruit_ADS1115 ads;\n\nvoid setup() {\n  Serial.begin(115200);\n\
+    \  Wire.begin(21, 22);\n  // GAIN_ONE = +/-4.096 V full-scale. Inputs must still stay within\n  // 0..VDD (3.3\
+    \ V here): gain does not raise the safe input limit.\n  ads.setGain(GAIN_ONE);\n  if (!ads.begin(0x48, &Wire))\
+    \ {\n    Serial.println(\"ADS1115 not found at 0x48: check wiring and ADDR pin\");\n    while (true) delay(1000);\n\
+    \  }\n  Serial.println(\"ADS1115 ready\");\n}\n\nvoid loop() {\n  int16_t raw = ads.readADC_SingleEnded(0);\n\
+    \  float volts = ads.computeVolts(raw);\n  Serial.print(\"A0 raw: \");\n  Serial.print(raw);\n  Serial.print(\"\
+    \   volts: \");\n  Serial.println(volts, 4);\n  delay(500);\n}\n"
+  notes: 'Choose gain so your signal fills much of the full-scale range without clipping: small sensor outputs may
+    need GAIN_FOUR or higher, but the pin voltage must always stay within GND-0.3 V to VDD+0.3 V. Use readADC_Differential_0_1()
+    for differential pairs.'
+output: Raw counts rise from near 0 to roughly 26400 as the potentiometer goes 0 to 3.3 V at GAIN_ONE, and volts
+  prints the matching value to 4 decimal places. Readings should be steady within a few counts, unlike the built-in
+  ADC.
+common_mistakes:
+- text: ADS1115 not found at 0x48 — Run an I2C scanner; tie ADDR to GND for 0x48 and check SDA=GPIO21, SCL=GPIO22.
+- text: Reading saturates near full-scale — Lower the gain (e.g. GAIN_TWOTHIRDS) or divide the signal down; never
+    exceed VDD + 0.3 V at the pin.
+- text: Noisy or wandering counts — Ground unused inputs, shorten wires, lower the data rate and average several
+    readings.
+- text: Volts look wrong by a fixed ratio — Use computeVolts() after setGain(), then multiply by your divider ratio
+    in code.
+how_it_works: A delta-sigma converter oversamples the input, filters it digitally, and stores a 16-bit result the
+  ESP32 reads over I2C. The programmable gain amplifier scales small signals before conversion, and the multiplexer
+  selects single-ended or differential channel pairs.
+applications:
+- Precise battery and solar voltage monitoring (via divider)
+- Load cells, pH and other small-signal sensors
+- Multi-channel analog logging without using ESP32 ADC pins
+troubleshooting:
+- problem: ADS1115 not found at 0x48
+  cause: ADDR pin not grounded, SDA/SCL swapped, or no pull-ups.
+  fix: Run an I2C scanner; tie ADDR to GND for 0x48 and check SDA=GPIO21, SCL=GPIO22.
+- problem: Reading saturates near full-scale
+  cause: Signal exceeds the selected gain range.
+  fix: Lower the gain (e.g. GAIN_TWOTHIRDS) or divide the signal down; never exceed VDD + 0.3 V at the pin.
+- problem: Noisy or wandering counts
+  cause: Floating unused inputs, long unshielded wires, or fast data rate.
+  fix: Ground unused inputs, shorten wires, lower the data rate and average several readings.
+- problem: Volts look wrong by a fixed ratio
+  cause: Gain changed without recomputing, or divider ratio not applied.
+  fix: Use computeVolts() after setGain(), then multiply by your divider ratio in code.
+faqs:
+- question: If gain allows +/-6.144 V, can I measure 5 V directly?
+  answer: No. Gain sets the conversion range, but the pin itself must stay within GND-0.3 V to VDD+0.3 V. With VDD
+    at 3.3 V, a 5 V signal needs a resistor divider (for example 10k/20k) before A0, then scale the result in code.
+- question: How is this better than the ESP32's built-in ADC?
+  answer: The ADS1115 is 16-bit, linear, has a proper internal reference and programmable gain, and works while
+    Wi-Fi is on. The built-in ADC is faster but noisier and less accurate, especially near the rails.
+- question: Can I use two ADS1115 modules together?
+  answer: Yes. Tie each ADDR pin differently to get addresses 0x48-0x4B, giving up to 16 single-ended channels on
+    one I2C bus.
+- question: What sample rate should I choose?
+  answer: For slow sensors the default 128 SPS is fine; drop to 8-32 SPS for the lowest noise, or raise toward 860
+    SPS for faster-changing signals at the cost of more noise.
+sources:
+- title: Texas Instruments ADS1115 product page and datasheet
+  url: https://www.ti.com/product/ADS1115
+  note: Gain table, input limits (VDD + 0.3 V) and I2C addressing.
+- title: Adafruit ADS1115 breakout guide
+  url: https://learn.adafruit.com/adafruit-4-channel-adc-breakouts
+  note: Wiring, address selection and gain examples.
+- title: Adafruit ADS1X15 library (GitHub)
+  url: https://github.com/adafruit/Adafruit_ADS1X15
+  note: setGain, readADC and computeVolts API.
+related_guides:
+- title: I2C communication and scanner
+  href: /guides/i2c-communication.html
+  description: Verify address 0x48 on the bus.
+- title: Reading analog sensors
+  href: /guides/reading-analog-sensors.html
+  description: Compare with the ESP32 built-in ADC approach.
+related_projects:
+- title: ESP32 AC Power Monitor
+  href: /projects/esp32-ac-power-monitor.html
+  description: Precise analog measurement in a monitoring project.
+library: Adafruit ADS1X15

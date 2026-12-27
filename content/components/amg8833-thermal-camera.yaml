@@ -1,0 +1,216 @@
+slug: amg8833-thermal-camera
+name: AMG8833 Thermal Camera
+category: Sensors
+difficulty: Intermediate
+summary: An 8x8 infrared thermal array over I2C (0x69 default, 0x68 selectable) that reports 64 pixel temperatures
+  - enough to spot people, hot parts and heat leaks as blobs.
+date_modified: '2026-12-27'
+concise_layout: true
+show_time_estimates: false
+show_pinout_image: false
+board_family: Classic ESP32
+image: /assets/visuals/components/photos/amg8833-thermal-camera-illustration.svg
+image_width: 1408
+image_height: 768
+image_alt: Branded illustration of AMG8833 Thermal Camera; not a verified physical pin layout - check your module
+  pin labels
+hide_empty_downloads: true
+setup:
+  items:
+  - label: Board and software
+    value: 'Classic ESP32-WROOM-32 30-pin DevKit V1 (15 pins per side, antenna at top, USB at bottom) with the listed
+      GPIOs exposed and unused. Arduino IDE 2.x with esp32 by Espressif Systems core; select ESP32 Dev Module for
+      a generic WROOM board. Serial Monitor: 115200 baud.'
+  - label: Supported hardware
+    value: 'Reference: AMG8833 breakout (for example Adafruit AMG8833) powered at 3.3 V. The chip supply is 3.3
+      V nominal; do not power generic modules from 5 V unless their regulator is documented.'
+  - label: Prerequisites and parts
+    value: ESP32 DevKit V1, AMG8833 module, 4 jumper wires. A warm mug or your hand is the test target.
+  - label: Libraries
+    value: Install Adafruit AMG88xx from Library Manager.
+  - label: Expected result
+    value: 64 temperatures print as an 8x8 grid every second; a hand held in front of the sensor shows up as a warm
+      blob of higher numbers.
+  - label: Verification status
+    value: Documentation and source review only; not compiled or tested on hardware for this page. The illustration
+      is a branded drawing, not a verified physical pin layout. Follow the logical wiring table and the documentation
+      for your actual module, and check its printed pin labels before powering.
+related_components:
+- title: ESP32 DevKit power and pins
+  href: /components/esp32-devkit.html
+  description: Check board labels, supply rails and GPIO restrictions.
+- title: SSD1306 OLED
+  href: /components/ssd1306-oled.html
+  description: Display a coarse thermal grid.
+- title: PIR sensor
+  href: /components/pir-sensor.html
+  description: Simpler motion/presence detection.
+eli12: 'Think of the AMG8833 as a very low-resolution thermal camera: 64 tiny infrared thermometers in an 8 by 8
+  grid. Each pixel reports the temperature of whatever it is looking at, so warm objects appear as clusters of higher
+  values. It sees heat, not visible light.'
+quick_facts:
+- label: Address
+  value: 0x69 (or 0x68)
+  why: Scan the bus; try the other address if begin fails.
+- label: Output
+  value: 64 float temperatures
+  why: readPixels fills a float[64] array in row order.
+- label: Best use
+  value: Presence and hot-spot blobs
+  why: Do not expect facial detail or precise thermometry.
+- label: Thermistor
+  value: On-chip reference
+  why: readThermistor reports the sensor own temperature.
+electrical:
+  supply: Module VIN/VCC to ESP32 3.3 V.
+  signal: SDA GPIO21, SCL GPIO22 pulled up to 3.3 V; INT optional and unused here.
+  protection: Never 5 V on GPIO or an undocumented module. Keep the lens window clean and uncovered.
+  basis: Panasonic Grid-EYE AMG8833 datasheet and Adafruit AMG8833 documentation.
+specs:
+- name: Array
+  value: 8 x 8 = 64 infrared pixels
+  why: Blob detection, not a photographic image.
+- name: Interface
+  value: I2C, 0x69 default / 0x68 selectable
+  why: Address pin or jumper selects 0x68 on many breakouts.
+- name: Temperature range
+  value: 0 to 80 °C object temperature
+  why: Outside this, readings clip or lose accuracy.
+- name: Accuracy
+  value: ±2.5 °C typical (high gain mode)
+  why: Relative patterns are more reliable than absolute values.
+- name: Frame rate
+  value: Up to 10 frames per second
+  why: This sketch prints 1 grid per second for readability.
+- name: Field of view
+  value: About 60 degrees
+  why: Pixels widen with distance; nearby targets fill more pixels.
+pinout:
+- pin: VIN / VCC
+  role: Supply
+  connects: ESP32 3.3 V
+  note: Check generic module regulator before any other voltage.
+- pin: GND
+  role: Return
+  connects: ESP32 GND
+  note: Common ground.
+- pin: SDA
+  role: I2C data
+  connects: GPIO21
+  note: Pull-ups to 3.3 V only.
+- pin: SCL
+  role: I2C clock
+  connects: GPIO22
+  note: 100 kHz works; 400 kHz also supported.
+- pin: INT
+  role: Optional interrupt
+  connects: Not connected
+  note: Polling is used here.
+wiring:
+  open_full_size: true
+  image: /assets/visuals/components/wiring/amg8833-thermal-camera-wiring.svg
+  illustration_alt: Logical wiring for AMG8833 Thermal Camera; terminal labels rather than physical pin positions
+  summary: VIN / VCC to ESP32 3.3 V; GND to ESP32 GND; SDA to GPIO21; SCL to GPIO22; INT to Not connected.
+  table_columns:
+  - Component terminal
+  - ESP32 / circuit connection
+  - Purpose and qualification
+  table_rows:
+  - component_pin: VIN / VCC
+    esp32_pin: ESP32 3.3 V
+    notes: Check generic module regulator before any other voltage.
+  - component_pin: GND
+    esp32_pin: ESP32 GND
+    notes: Common ground.
+  - component_pin: SDA
+    esp32_pin: GPIO21
+    notes: Pull-ups to 3.3 V only.
+  - component_pin: SCL
+    esp32_pin: GPIO22
+    notes: 100 kHz works; 400 kHz also supported.
+  - component_pin: INT
+    esp32_pin: Not connected
+    notes: Polling is used here.
+  steps:
+  - Disconnect power. Confirm your actual module pin labels and supply requirements before wiring; check your module
+    pin labels against the table.
+  - Connect each terminal exactly as listed for the 30-pin ESP32 DevKit V1 (Classic ESP32, 3.3 V logic; never connect
+    5 V to a GPIO).
+  - Double-check power and ground, then power up, upload the sketch and open Serial Monitor at 115200 baud to verify
+    the expected result.
+code:
+  title: Print the 8x8 temperature grid
+  filename: amg8833_thermal_camera.ino
+  wiring: VIN / VCC to ESP32 3.3 V; GND to ESP32 GND; SDA to GPIO21; SCL to GPIO22; INT to Not connected.
+  content: "#include <Wire.h>\n#include <Adafruit_AMG88xx.h>\n\nAdafruit_AMG88xx amg;\nbool ready = false;\nfloat\
+    \ pixels[AMG88xx_PIXEL_ARRAY_SIZE];  // 64\n\nvoid setup() {\n  Serial.begin(115200);\n  if (!Wire.begin(21,\
+    \ 22, 100000)) {\n    Serial.println(\"I2C bus initialization failed\");\n    return;\n  }\n  if (!amg.begin(0x69,\
+    \ &Wire)) {\n    Serial.println(\"AMG8833 not found at 0x69; scan bus, try 0x68\");\n    return;\n  }\n  ready\
+    \ = true;\n  Serial.println(\"AMG8833 ready\");\n}\n\nvoid loop() {\n  if (!ready) { delay(100); return; }\n\
+    \  amg.readPixels(pixels);\n  for (int row = 0; row < 8; row++) {\n    for (int col = 0; col < 8; col++) {\n\
+    \      Serial.printf(\"%5.1f \", pixels[row * 8 + col]);\n    }\n    Serial.println();\n  }\n  Serial.printf(\"\
+    Sensor temp: %.1f C\\n\\n\", amg.readThermistor());\n  delay(1000);\n}\n"
+  notes: Pixel order is row-major as returned by the library; if your mounting rotates the view, remap rows/columns
+    in code. For a display, map each value to a colour scale between ambient and the hottest pixel.
+output: An 8x8 grid of temperatures near room temperature, with noticeably higher values where a hand, face or warm
+  object fills the view. Values update every second.
+how_it_works: Each of the 64 thermopile pixels absorbs infrared radiation from its slice of the scene and produces
+  a tiny voltage proportional to the temperature difference from the chip itself. The chip converts all 64 plus
+  its own thermistor reading to digital temperatures over I2C.
+applications:
+- Room occupancy and presence detection
+- Hot-spot checks on electronics and motors
+- Heat-leak and insulation surveys
+- Touchless interaction experiments
+common_mistakes:
+- text: Assuming the address is always 0x69 without scanning.
+- text: Expecting photographic detail from 64 pixels.
+- text: Mounting it behind ordinary glass or plastic, which blocks long-wave infrared.
+- text: Quoting pixel values as precise temperatures without noting ±2.5 °C accuracy.
+troubleshooting:
+- problem: begin fails at 0x69
+  cause: Module address jumper set to 0x68, or wiring fault.
+  fix: I2C-scan; if 0x68 answers, pass 0x68 to amg.begin().
+- problem: All pixels read nearly the same
+  cause: Target too far away, lens covered, or scene truly uniform.
+  fix: Bring a warm hand within 30 cm and keep the window uncovered.
+- problem: Readings offset from a thermometer
+  cause: ±2.5 °C accuracy and emissivity differences are normal.
+  fix: Use patterns and differences; calibrate an offset if absolute values matter.
+faqs:
+- question: Is this a real thermal camera?
+  answer: It is a real infrared array, but at 8x8 pixels it shows blobs, not detailed images. Interpolation can
+    smooth the display but adds no real detail.
+- question: Can it measure body temperature?
+  answer: No. Accuracy and resolution are far below medical requirements; it can only show that a person is warmer
+    than the background.
+- question: How far can it see a person?
+  answer: A person is usually detectable as a warm blob within a few metres indoors, depending on background temperature
+    contrast.
+- question: Why two I2C addresses?
+  answer: The address pin lets two AMG8833 modules share one bus, or avoids a clash with another 0x69 device.
+sources:
+- title: Adafruit AMG8833 guide
+  url: https://learn.adafruit.com/adafruit-amg8833-8x8-thermal-camera-sensor
+  note: Breakout wiring, addresses and examples.
+- title: Adafruit AMG88xx library
+  url: https://github.com/adafruit/Adafruit_AMG88xx
+  note: begin, readPixels and readThermistor API.
+- title: Panasonic Grid-EYE infrared array sensors
+  url: https://industrial.panasonic.com/products/sensors/built-in-sensors/grid-eye/infrared-array-sensor-grid-eye
+  note: Manufacturer array specifications.
+related_guides:
+- title: I2C bus and scanner
+  href: /guides/i2c-communication.html
+  description: Check wiring and addresses before sensor-specific initialization.
+- title: Moving average
+  href: /guides/esp32-moving-average.html
+  description: Smooth noisy readings without long blocking delays.
+related_projects:
+- title: ESP32 AI Object Detector
+  href: /projects/esp32-ai-object-detector.html
+  description: Camera-based detection to contrast with thermal blobs.
+- title: ESP32 Smart Irrigation System
+  href: /projects/esp32-smart-irrigation-system.html
+  description: Sensor-driven automation patterns.
+library: Adafruit AMG88xx

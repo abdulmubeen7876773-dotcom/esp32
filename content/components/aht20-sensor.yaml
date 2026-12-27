@@ -1,0 +1,214 @@
+slug: aht20-sensor
+name: AHT20 Temperature and Humidity Sensor
+category: Sensors
+difficulty: Beginner
+summary: Read temperature and relative humidity over I2C at fixed address 0x38 with the Adafruit AHTX0 library.
+  A small, low-cost climate sensor for indoor monitoring.
+date_modified: '2026-12-27'
+concise_layout: true
+show_time_estimates: false
+show_pinout_image: false
+board_family: Classic ESP32
+image: /assets/visuals/components/photos/aht20-sensor-illustration.svg
+image_width: 1408
+image_height: 768
+image_alt: Branded illustration of AHT20 Temperature and Humidity Sensor; not a verified physical pin layout - check
+  your module pin labels
+hide_empty_downloads: true
+setup:
+  items:
+  - label: Board and software
+    value: 'Classic ESP32-WROOM-32 30-pin DevKit V1 (15 pins per side, antenna at top, USB at bottom) with the listed
+      GPIOs exposed and unused. Arduino IDE 2.x with esp32 by Espressif Systems core; select ESP32 Dev Module for
+      a generic WROOM board. Serial Monitor: 115200 baud.'
+  - label: Supported hardware
+    value: 'Reference: AHT20 breakout (for example Adafruit AHT20) powered at 3.3 V. The bare AHT20 chip runs from
+      2.2 to 5.5 V, but generic breakouts differ in regulator and pull-up rails, so this page powers the module
+      at 3.3 V and keeps SDA/SCL pulled up to 3.3 V only.'
+  - label: Prerequisites and parts
+    value: ESP32 DevKit V1, AHT20 module, 4 jumper wires. Complete the I2C scanner lesson first so you can confirm
+      address 0x38.
+  - label: Libraries
+    value: Install Adafruit AHTX0 and Adafruit Unified Sensor from Library Manager. Wire is bundled with the ESP32
+      core.
+  - label: Expected result
+    value: Temperature in °C and relative humidity in %RH print every 2 seconds and respond slowly to breath or
+      a warm hand nearby.
+  - label: Verification status
+    value: Documentation and source review only; not compiled or tested on hardware for this page. The illustration
+      is a branded drawing, not a verified physical pin layout. Follow the logical wiring table and the documentation
+      for your actual module, and check its printed pin labels before powering.
+related_components:
+- title: ESP32 DevKit power and pins
+  href: /components/esp32-devkit.html
+  description: Check board labels, supply rails and GPIO restrictions.
+- title: BME280 sensor
+  href: /components/bme280.html
+  description: Adds barometric pressure to temperature and humidity.
+- title: SSD1306 OLED
+  href: /components/ssd1306-oled.html
+  description: Show climate readings on a small I2C display.
+eli12: The AHT20 is a tiny chip that measures how warm the air is and how much water vapour it holds. It talks to
+  the ESP32 over the two-wire I2C bus, so wiring is just power, ground, SDA and SCL. It reports temperature and
+  humidity together in one reading.
+quick_facts:
+- label: Address
+  value: 0x38, fixed
+  why: Run an I2C scan first; if 0x38 is missing, fix wiring before code.
+- label: Pins
+  value: GPIO21 SDA, GPIO22 SCL
+  why: Standard I2C pins on the 30-pin DevKit V1.
+- label: Library
+  value: Adafruit AHTX0
+  why: One getEvent call returns both temperature and humidity.
+- label: Response
+  value: Slow, seconds
+  why: Humidity changes lag behind real air changes; do not expect instant jumps.
+electrical:
+  supply: Module VIN/VCC to ESP32 3.3 V. Do not assume a generic breakout tolerates 5 V supply or 5 V pull-ups.
+  signal: SDA on GPIO21, SCL on GPIO22, pulled up to 3.3 V. ESP32 GPIO is 3.3 V logic and is never 5 V tolerant.
+  protection: Keep the sensor opening uncovered and away from the ESP32 regulator heat; no protection is needed
+    beyond correct supply voltage.
+  basis: Aosong AHT20 datasheet and Adafruit AHT20 breakout documentation.
+specs:
+- name: Interface
+  value: I2C, address 0x38 fixed
+  why: No address-select pin; a second AHT20 needs a multiplexer or separate bus.
+- name: Temperature range
+  value: -40 to +85 °C
+  why: Chip range; accuracy is specified over a narrower band.
+- name: Temperature accuracy
+  value: ±0.3 °C typical
+  why: Good enough for room monitoring, not calibration work.
+- name: Humidity range
+  value: 0 to 100 %RH
+  why: Relative humidity, not absolute water content.
+- name: Humidity accuracy
+  value: ±2 %RH typical
+  why: Expect drift if the sensor sits in condensing conditions.
+- name: Supply (chip)
+  value: 2.2 to 5.5 V
+  why: This page still uses 3.3 V so I2C levels match the ESP32.
+pinout:
+- pin: VIN / VCC
+  role: Supply
+  connects: ESP32 3.3 V
+  note: Check your module label; some boards mark it VCC.
+- pin: GND
+  role: Return
+  connects: ESP32 GND
+  note: Common ground is required for I2C.
+- pin: SDA
+  role: I2C data
+  connects: GPIO21
+  note: Pull-ups must go to 3.3 V, never 5 V.
+- pin: SCL
+  role: I2C clock
+  connects: GPIO22
+  note: 100 kHz is plenty for this sensor.
+wiring:
+  open_full_size: true
+  image: /assets/visuals/components/wiring/aht20-sensor-wiring.svg
+  illustration_alt: Logical wiring for AHT20 Temperature and Humidity Sensor; terminal labels rather than physical
+    pin positions
+  summary: VIN / VCC to ESP32 3.3 V; GND to ESP32 GND; SDA to GPIO21; SCL to GPIO22.
+  table_columns:
+  - Component terminal
+  - ESP32 / circuit connection
+  - Purpose and qualification
+  table_rows:
+  - component_pin: VIN / VCC
+    esp32_pin: ESP32 3.3 V
+    notes: Check your module label; some boards mark it VCC.
+  - component_pin: GND
+    esp32_pin: ESP32 GND
+    notes: Common ground is required for I2C.
+  - component_pin: SDA
+    esp32_pin: GPIO21
+    notes: Pull-ups must go to 3.3 V, never 5 V.
+  - component_pin: SCL
+    esp32_pin: GPIO22
+    notes: 100 kHz is plenty for this sensor.
+  steps:
+  - Disconnect power. Confirm your actual module pin labels and supply requirements before wiring; check your module
+    pin labels against the table.
+  - Connect each terminal exactly as listed for the 30-pin ESP32 DevKit V1 (Classic ESP32, 3.3 V logic; never connect
+    5 V to a GPIO).
+  - Double-check power and ground, then power up, upload the sketch and open Serial Monitor at 115200 baud to verify
+    the expected result.
+code:
+  title: Read temperature and humidity every 2 seconds
+  filename: aht20_sensor.ino
+  wiring: VIN / VCC to ESP32 3.3 V; GND to ESP32 GND; SDA to GPIO21; SCL to GPIO22.
+  content: "#include <Wire.h>\n#include <Adafruit_AHTX0.h>\n\nAdafruit_AHTX0 aht;\nbool ready = false;\n\nvoid setup()\
+    \ {\n  Serial.begin(115200);\n  if (!Wire.begin(21, 22, 100000)) {\n    Serial.println(\"I2C bus initialization\
+    \ failed\");\n    return;\n  }\n  if (!aht.begin(&Wire)) {  // fixed address 0x38\n    Serial.println(\"AHT20\
+    \ not found at 0x38; check wiring and power\");\n    return;\n  }\n  ready = true;\n  Serial.println(\"AHT20\
+    \ ready\");\n}\n\nvoid loop() {\n  if (!ready) { delay(100); return; }\n  sensors_event_t humidity, temp;\n\
+    \  aht.getEvent(&humidity, &temp);\n  Serial.printf(\"Temp: %.2f C  Humidity: %.1f %%RH\\n\",\n            \
+    \    temp.temperature, humidity.relative_humidity);\n  delay(2000);\n}\n"
+  notes: aht.begin() checks the sensor response at 0x38; a plain I2C ACK from another device is not enough. Readings
+    are floats already converted by the library.
+output: 'Lines such as "Temp: 24.31 C  Humidity: 48.2 %RH" every 2 seconds. Breathing gently near the sensor raises
+  humidity within a few seconds; temperature moves much more slowly.'
+how_it_works: Inside the chip a capacitive polymer element changes capacitance as it absorbs moisture, giving relative
+  humidity, while a semiconductor element gives temperature. The chip factory-calibrates both, stores the coefficients
+  on-chip, and sends finished digital values over I2C when the ESP32 asks.
+applications:
+- Indoor climate monitor
+- Greenhouse or terrarium humidity logging
+- HVAC and fan control input
+- Weather station temperature/humidity channel
+common_mistakes:
+- text: Swapping SDA (GPIO21) and SCL (GPIO22).
+- text: Powering the module from 5 V and letting pull-ups raise I2C lines above 3.3 V.
+- text: Covering the sensor opening with tape, glue or an airtight enclosure.
+- text: Expecting instant humidity response; the sensing polymer needs seconds to settle.
+troubleshooting:
+- problem: AHT20 not found at 0x38
+  cause: SDA/SCL swapped, no common ground, or module unpowered.
+  fix: Run an I2C scanner; confirm 0x38 appears, then check each wire against the table.
+- problem: Humidity stuck near 99 %RH
+  cause: Sensor was breathed on heavily, wetted, or is in condensing air.
+  fix: Let it dry in normal room air; keep it away from steam and direct mist.
+- problem: Temperature reads 2-3 °C high
+  cause: Sensor sits next to the ESP32 regulator or inside a warm enclosure.
+  fix: Move it away from heat sources and allow airflow around the opening.
+faqs:
+- question: Can I use two AHT20 sensors on one bus?
+  answer: 'Not directly: the address 0x38 is fixed with no select pin. Use an I2C multiplexer such as TCA9548A,
+    or a second I2C bus on other GPIOs.'
+- question: Is the AHT20 the same as AHT10 or AHT21?
+  answer: They are close relatives and the Adafruit AHTX0 library supports the family, but accuracy and supply details
+    differ slightly; check your chip marking.
+- question: Why does humidity change when temperature changes?
+  answer: 'Relative humidity depends on temperature: warmer air can hold more vapour, so %RH falls as air warms
+    even with the same water content.'
+- question: Can I power it from 5 V?
+  answer: The bare chip allows it, but then module pull-ups may pull SDA/SCL to 5 V, which can damage ESP32 GPIO.
+    Power at 3.3 V as shown.
+sources:
+- title: Adafruit AHT20 guide
+  url: https://learn.adafruit.com/adafruit-aht20
+  note: Breakout pinout, wiring and library usage.
+- title: Adafruit AHTX0 library
+  url: https://github.com/adafruit/Adafruit_AHTX0
+  note: begin and getEvent API used in the sketch.
+- title: Aosong AHT20 product page
+  url: https://www.aosong.com/en/products-32.html
+  note: Chip ranges and accuracy figures.
+related_guides:
+- title: I2C bus and scanner
+  href: /guides/i2c-communication.html
+  description: Check wiring and addresses before sensor-specific initialization.
+- title: Environmental sensors
+  href: /guides/environmental-sensors.html
+  description: Comparing temperature, humidity and light sensing options.
+related_projects:
+- title: ESP32 IoT Weather Station
+  href: /projects/esp32-iot-weather-station.html
+  description: Publish climate readings from an ESP32 station.
+- title: ESP32 BME280 Web Dashboard
+  href: /projects/esp32-bme280-web-dashboard.html
+  description: A web dashboard pattern you can reuse for AHT20 data.
+library: Adafruit AHTX0 (with Adafruit Unified Sensor)

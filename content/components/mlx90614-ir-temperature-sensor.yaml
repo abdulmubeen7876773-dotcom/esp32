@@ -1,0 +1,204 @@
+slug: mlx90614-ir-temperature-sensor
+name: MLX90614 IR Temperature Sensor
+category: Sensors
+difficulty: Beginner
+summary: Measure surface temperature without touching it, over I2C. Point it at a motor, pan or forehead-shaped
+  target and read object and ambient temperature separately.
+date_modified: '2026-12-27'
+concise_layout: true
+show_time_estimates: false
+show_pinout_image: false
+board_family: Classic ESP32
+image: /assets/visuals/components/photos/mlx90614-ir-temperature-sensor-illustration.svg
+image_width: 1408
+image_height: 768
+image_alt: Illustration of MLX90614 IR Temperature Sensor; not a verified physical pin layout - check your module
+  pin labels
+hide_empty_downloads: true
+setup:
+  items:
+  - label: Board and software
+    value: 'Classic ESP32-WROOM-32 DevKit V1 (30-pin, 3.3 V logic) with the listed GPIOs exposed and unused. Arduino
+      IDE 2.x with the esp32 by Espressif Systems core; select ESP32 Dev Module for a generic WROOM board. Serial
+      Monitor: 115200 baud. Other board families need their own pin map.'
+  - label: Supported hardware
+    value: MLX90614 module in its 3.3 V version. The chip is sold in 3 V and 5 V variants - confirm your module
+      is the 3.3 V type before connecting it to the ESP32.
+  - label: Prerequisites and parts
+    value: Jumper wires. A matte, dark target (a mug of warm water works) for first tests.
+  - label: Libraries
+    value: Install "Adafruit MLX90614 Library" from the Library Manager.
+  - label: Expected result
+    value: Ambient and object temperature in degrees C print twice per second.
+  - label: Verification status
+    value: Documentation and source review only; not compiled or tested on hardware. The illustration identifies
+      the component family, not a verified physical pin layout. Follow the logical wiring diagram and the labels
+      printed on your actual module.
+related_components:
+- title: DS18B20 Waterproof Temperature Probe
+  href: /components/ds18b20-temperature-probe.html
+  description: Contact temperature for liquids and soil.
+- title: BME280 Sensor
+  href: /components/bme280.html
+  description: Air temperature, humidity and pressure.
+- title: ESP32 DevKit power and pins
+  href: /components/esp32-devkit.html
+  description: Check board labels, supply rails and GPIO restrictions.
+eli12: 'The MLX90614 is an infrared thermometer: everything warm glows faintly in infrared, and this sensor measures
+  that glow to estimate surface temperature from a distance - no contact needed.'
+electrical:
+  supply: 3.3 V from the ESP32, using the 3.3 V version of the sensor. A 5 V variant needs its documented supply
+    and level shifting - never feed 5 V logic into GPIO21/22.
+  signal: I2C SDA on GPIO21 and SCL on GPIO22; pull-ups must pull to 3.3 V on the ESP32 side.
+  protection: Never apply 5 V to an ESP32 GPIO. Powering this module from 3.3 V keeps SDA/SCL at 3.3 V logic.
+  basis: Melexis MLX90614 datasheet and the Adafruit MLX90614 library API.
+specs:
+- name: Measures
+  value: Object (IR) and ambient temperature
+  why: 'Two values: what you point at, and the sensor''s own surroundings.'
+- name: Object range
+  value: -70 to +380 C (chip range)
+  why: Accuracy is best in a narrower band around room-to-body temperatures.
+- name: Accuracy
+  value: About +/-0.5 C in the calibrated band
+  why: Emissivity of shiny surfaces can cause far larger errors.
+- name: Interface
+  value: I2C/SMBus at 0x5A
+  why: Works on the ESP32 I2C bus at GPIO21/22 with 3.3 V pull-ups.
+- name: Field of view
+  value: Depends on variant (commonly about 90 degrees)
+  why: The spot grows with distance; background fills the view if the target is small.
+- name: Supply
+  value: 3.3 V version on this page
+  why: Check the variant marking - 5 V versions exist.
+pinout:
+- pin: VIN / VCC
+  role: Supply
+  connects: ESP32 3.3 V
+  note: Only for the 3.3 V version; verify your module variant.
+- pin: GND
+  role: Return
+  connects: ESP32 GND
+  note: Common ground.
+- pin: SDA
+  role: I2C data
+  connects: GPIO21
+  note: Pull-ups to 3.3 V.
+- pin: SCL
+  role: I2C clock
+  connects: GPIO22
+  note: Shares the bus with other I2C devices.
+wiring:
+  open_full_size: true
+  image: /assets/visuals/components/wiring/mlx90614-ir-temperature-sensor-wiring.svg
+  illustration_alt: Logical wiring for MLX90614 IR Temperature Sensor; terminal labels rather than physical pin
+    positions
+  summary: VIN to ESP32 3.3 V (3.3 V version only), GND to GND, SDA to GPIO21, SCL to GPIO22. I2C address 0x5A.
+  table_columns:
+  - Component terminal
+  - ESP32 / circuit connection
+  - Purpose and qualification
+  table_rows:
+  - component_pin: VIN / VCC
+    esp32_pin: ESP32 3.3 V
+    notes: Only for the 3.3 V version; verify your module variant.
+  - component_pin: GND
+    esp32_pin: ESP32 GND
+    notes: Common ground.
+  - component_pin: SDA
+    esp32_pin: GPIO21
+    notes: Pull-ups to 3.3 V.
+  - component_pin: SCL
+    esp32_pin: GPIO22
+    notes: Shares the bus with other I2C devices.
+  steps:
+  - Disconnect power. Confirm the module supply voltage and pin labels printed on your board.
+  - Connect VCC to ESP32 3.3 V, GND to GND (common ground), SDA to GPIO21 and SCL to GPIO22.
+  - Install the library, upload the sketch and open Serial Monitor at 115200 baud. If nothing is found, run an I2C
+    scanner before changing code.
+code:
+  title: Read ambient and object temperature
+  filename: mlx90614_sensor.ino
+  wiring: VIN to ESP32 3.3 V (3.3 V version only), GND to GND, SDA to GPIO21, SCL to GPIO22. I2C address 0x5A.
+  content: "#include <Wire.h>\n#include <Adafruit_MLX90614.h>\n\nAdafruit_MLX90614 mlx = Adafruit_MLX90614();\n\n\
+    void setup() {\n  Serial.begin(115200);\n  Wire.begin(21, 22);\n  if (!mlx.begin()) {\n    Serial.println(\"\
+    MLX90614 not found - check wiring and 3.3 V version (I2C 0x5A)\");\n    while (true) delay(1000);\n  }\n}\n\n\
+    void loop() {\n  Serial.printf(\"Ambient: %.1f C  Object: %.1f C\\n\",\n                mlx.readAmbientTempC(),\
+    \ mlx.readObjectTempC());\n  delay(500);\n}\n"
+  notes: readObjectTempC() assumes a typical emissivity near 0.95. Shiny metal reflects ambient infrared and reads
+    wrong; a patch of matte black tape on the target gives a far more honest reading.
+output: 'Lines like "Ambient: 26.1 C  Object: 41.8 C" twice per second. Pointing at a wall gives object close to
+  ambient; a warm mug or motor reads clearly higher.'
+how_it_works: A thermopile measures infrared radiation from the target in front of the lens, while an internal sensor
+  measures the chip temperature. The difference, corrected by factory calibration and an emissivity factor, becomes
+  object temperature.
+applications:
+- Motor, bearing and electronics hotspot checks
+- Non-contact liquid or food surface temperature (indicative)
+- Presence-of-heat detection for automation experiments
+troubleshooting:
+- problem: Sensor not found at 0x5A
+  cause: 5 V variant underpowered at 3.3 V, or swapped SDA/SCL.
+  fix: Confirm the module is the 3.3 V version; run an I2C scanner to see what answers.
+- problem: Shiny metal reads near room temperature
+  cause: 'Low emissivity: the surface reflects ambient IR instead of emitting its own.'
+  fix: Add matte black tape to the measurement spot and measure the tape.
+- problem: Reading changes with distance
+  cause: The measurement spot outgrows the target and averages in background.
+  fix: Move closer so the target fills the field of view.
+faqs:
+- question: Can I measure body temperature accurately with it?
+  answer: Not to medical standard. Forehead readings depend on distance, skin emissivity and ambient conditions;
+    treat it as an experiment, never a diagnosis.
+- question: How far away can I measure?
+  answer: As far as the target still fills the field of view. With a wide-FOV variant that means close range for
+    small objects; check your variant's FOV before designing a mount.
+- question: Why are there 3.3 V and 5 V versions?
+  answer: The chip is manufactured for both supplies. The 3.3 V version connects directly to the ESP32; a 5 V version
+    needs level shifting and must never put 5 V on SDA/SCL.
+- question: Object and ambient read the same - is it broken?
+  answer: 'Probably not: pointing at a wall at room temperature should give nearly equal values. Test against a
+    warm mug to see the object value rise.'
+sources:
+- title: Melexis MLX90614
+  url: https://www.melexis.com/en/product/MLX90614/Digital-Plug-Play-Infrared-Thermometer
+  note: 'Manufacturer datasheet: variants, FOV and emissivity.'
+- title: Adafruit MLX90614 library
+  url: https://github.com/adafruit/Adafruit-MLX90614-Library
+  note: readAmbientTempC/readObjectTempC API used here.
+related_guides:
+- title: I2C communication guide
+  href: /guides/i2c-communication.html
+  description: Bus wiring, pull-ups and address scanning.
+- title: Environmental sensors overview
+  href: /guides/environmental-sensors.html
+  description: Contact versus non-contact temperature sensing.
+related_projects:
+- title: Fire Alarm System
+  href: /projects/esp32-fire-alarm-system.html
+  description: Heat detection concepts - not a certified safety device.
+- title: IoT Weather Station
+  href: /projects/esp32-iot-weather-station.html
+  description: Combine surface and air temperature logging.
+library: Adafruit MLX90614 Library
+quick_facts:
+- label: Measures
+  value: Surface temperature, no contact
+  why: Plus ambient temperature of the sensor itself.
+- label: Address
+  value: '0x5A'
+  why: SMBus/I2C on GPIO21/22.
+- label: Accuracy
+  value: About +/-0.5 C in band
+  why: Emissivity errors can dwarf this on shiny metal.
+- label: Version
+  value: 3.3 V variant required here
+  why: 5 V variants need level shifting.
+- label: Spot size
+  value: Grows with distance
+  why: Target must fill the field of view.
+common_mistakes:
+- text: Connecting a 5 V variant directly to ESP32 I2C pins.
+- text: Measuring shiny metal and trusting the number.
+- text: Standing far back so background fills the measurement spot.
+- text: Treating readings as medical-grade body temperature.

@@ -1,0 +1,219 @@
+slug: max30102-pulse-sensor
+name: MAX30102 Heart Rate and SpO2 Sensor
+category: Sensors
+difficulty: Intermediate
+summary: Red and infrared optical pulse sensing over I2C at 0x57 using the SparkFun MAX3010x library. Educational
+  raw-signal demo only - not a medical device.
+date_modified: '2026-12-27'
+concise_layout: true
+show_time_estimates: false
+show_pinout_image: false
+board_family: Classic ESP32
+image: /assets/visuals/components/photos/max30102-pulse-sensor-illustration.svg
+image_width: 1408
+image_height: 768
+image_alt: Branded illustration of MAX30102 Heart Rate and SpO2 Sensor; not a verified physical pin layout - check
+  your module pin labels
+hide_empty_downloads: true
+setup:
+  items:
+  - label: Board and software
+    value: 'Classic ESP32-WROOM-32 30-pin DevKit V1 (15 pins per side, antenna at top, USB at bottom) with the listed
+      GPIOs exposed and unused. Arduino IDE 2.x with esp32 by Espressif Systems core; select ESP32 Dev Module for
+      a generic WROOM board. Serial Monitor: 115200 baud.'
+  - label: Supported hardware
+    value: 'Reference: MAX30102 breakout (for example SparkFun MAX30105/MAX30102 boards) powered at 3.3 V. The chip
+      needs 1.8 V core and LED supplies on-module; generic boards differ, so power at 3.3 V and never feed 5 V into
+      an undocumented module or into ESP32 GPIO.'
+  - label: Prerequisites and parts
+    value: ESP32 DevKit V1, MAX30102 module, 4 jumper wires. Your fingertip is the test target; keep it still with
+      light, even pressure.
+  - label: Libraries
+    value: Install SparkFun MAX3010x Pulse and Proximity Sensor Library from Library Manager.
+  - label: Expected result
+    value: Raw red and IR counts print continuously; IR jumps well above ambient when a fingertip covers the sensor
+      and wiggles slightly with each heartbeat.
+  - label: Verification status
+    value: Documentation and source review only; not compiled or tested on hardware for this page. The illustration
+      is a branded drawing, not a verified physical pin layout. Follow the logical wiring table and the documentation
+      for your actual module, and check its printed pin labels before powering.
+related_components:
+- title: ESP32 DevKit power and pins
+  href: /components/esp32-devkit.html
+  description: Check board labels, supply rails and GPIO restrictions.
+- title: SSD1306 OLED
+  href: /components/ssd1306-oled.html
+  description: Show live counts or a pulse trace.
+- title: APDS-9960 sensor
+  href: /components/apds9960-sensor.html
+  description: Another optical I2C sensor for comparison.
+eli12: The MAX30102 shines red and infrared light into your fingertip and measures how much bounces back. Blood
+  volume changes with each heartbeat, so the reflected light pulses too. This page reads the raw counts so you can
+  see the signal; turning it into trustworthy heart rate or SpO2 needs filtering and calibration.
+quick_facts:
+- label: Address
+  value: '0x57'
+  why: Scan first if begin fails.
+- label: Finger check
+  value: IR count rises sharply
+  why: No finger means low, flat counts.
+- label: Placement
+  value: Light, still pressure
+  why: Pressing hard flattens the pulse signal.
+- label: Output here
+  value: Raw red/IR counts
+  why: Heart-rate/SpO2 algorithms are a separate, harder step.
+electrical:
+  supply: Module VIN/VCC to ESP32 3.3 V. On-module regulators make the chip 1.8 V rails.
+  signal: SDA GPIO21, SCL GPIO22 pulled up to 3.3 V; INT optional, unused here.
+  protection: Optical, non-contact sensing only. Never present readings as medical measurements. Keep LED current
+    settings modest for comfort.
+  basis: Analog Devices MAX30102 datasheet and SparkFun MAX3010x library documentation.
+specs:
+- name: Interface
+  value: I2C, address 0x57
+  why: Fixed address; confirm with a scanner.
+- name: LEDs
+  value: Red 660 nm and infrared 880 nm
+  why: Two wavelengths are what SpO2 estimation relies on.
+- name: ADC
+  value: 18-bit, up to 3200 samples/s
+  why: This demo polls raw FIFO values at a readable rate.
+- name: FIFO
+  value: 32 samples deep
+  why: Read promptly or samples are overwritten.
+- name: Supply
+  value: Module 3.3 V (chip 1.8 V + LED rail)
+  why: Use a documented breakout; do not wire the bare chip to 3.3 V logic directly.
+- name: Medical status
+  value: Not a medical device
+  why: No diagnosis, monitoring or alarm use.
+pinout:
+- pin: VIN / VCC
+  role: Supply
+  connects: ESP32 3.3 V
+  note: Documented breakout only; check generic boards.
+- pin: GND
+  role: Return
+  connects: ESP32 GND
+  note: Common ground.
+- pin: SDA
+  role: I2C data
+  connects: GPIO21
+  note: Pull-ups to 3.3 V only.
+- pin: SCL
+  role: I2C clock
+  connects: GPIO22
+  note: Library uses fast I2C here.
+- pin: INT
+  role: Optional interrupt
+  connects: Not connected
+  note: Polling the FIFO instead.
+wiring:
+  open_full_size: true
+  image: /assets/visuals/components/wiring/max30102-pulse-sensor-wiring.svg
+  illustration_alt: Logical wiring for MAX30102 Heart Rate and SpO2 Sensor; terminal labels rather than physical
+    pin positions
+  summary: VIN / VCC to ESP32 3.3 V; GND to ESP32 GND; SDA to GPIO21; SCL to GPIO22; INT to Not connected.
+  table_columns:
+  - Component terminal
+  - ESP32 / circuit connection
+  - Purpose and qualification
+  table_rows:
+  - component_pin: VIN / VCC
+    esp32_pin: ESP32 3.3 V
+    notes: Documented breakout only; check generic boards.
+  - component_pin: GND
+    esp32_pin: ESP32 GND
+    notes: Common ground.
+  - component_pin: SDA
+    esp32_pin: GPIO21
+    notes: Pull-ups to 3.3 V only.
+  - component_pin: SCL
+    esp32_pin: GPIO22
+    notes: Library uses fast I2C here.
+  - component_pin: INT
+    esp32_pin: Not connected
+    notes: Polling the FIFO instead.
+  steps:
+  - Disconnect power. Confirm your actual module pin labels and supply requirements before wiring; check your module
+    pin labels against the table.
+  - Connect each terminal exactly as listed for the 30-pin ESP32 DevKit V1 (Classic ESP32, 3.3 V logic; never connect
+    5 V to a GPIO).
+  - Double-check power and ground, then power up, upload the sketch and open Serial Monitor at 115200 baud to verify
+    the expected result.
+code:
+  title: Raw red/IR counts and finger presence
+  filename: max30102_pulse_sensor.ino
+  wiring: VIN / VCC to ESP32 3.3 V; GND to ESP32 GND; SDA to GPIO21; SCL to GPIO22; INT to Not connected.
+  content: "#include <Wire.h>\n#include \"MAX30105.h\"  // SparkFun MAX3010x library\n\nMAX30105 sensor;\nbool ready\
+    \ = false;\n\nvoid setup() {\n  Serial.begin(115200);\n  if (!Wire.begin(21, 22, 400000)) {\n    Serial.println(\"\
+    I2C bus initialization failed\");\n    return;\n  }\n  if (!sensor.begin(Wire, I2C_SPEED_FAST, 0x57)) {\n  \
+    \  Serial.println(\"MAX30102 not found at 0x57; check wiring/power\");\n    return;\n  }\n  sensor.setup();\
+    \  // default LED currents and sample settings\n  ready = true;\n  Serial.println(\"Place a fingertip lightly\
+    \ on the sensor\");\n}\n\nvoid loop() {\n  if (!ready) { delay(100); return; }\n  long ir = sensor.getIR();\n\
+    \  long red = sensor.getRed();\n  Serial.printf(\"IR=%ld Red=%ld %s\\n\", ir, red,\n                ir > 50000\
+    \ ? \"(finger detected)\" : \"(no finger)\");\n  delay(100);\n}\n"
+  notes: The 50000 IR threshold is a common SparkFun example heuristic, not a calibrated value; adjust it for your
+    module and lighting. Real heart-rate extraction needs peak detection on filtered IR; SpO2 needs a ratio-of-ratios
+    calculation and calibration.
+output: Low counts with nothing on the sensor; with a still fingertip, IR and red rise into the tens/hundreds of
+  thousands and fluctuate slightly with each pulse. Motion makes the numbers jump wildly.
+how_it_works: LEDs illuminate the fingertip and a photodiode measures reflected light. Each heartbeat increases
+  blood volume in the tissue, absorbing more light, so the reflected signal dips and recovers. Red and infrared
+  are absorbed differently by oxygenated blood, which is the basis of SpO2 estimation after heavy signal processing.
+applications:
+- Educational pulse-signal visualisation
+- Presence/finger detection experiments
+- Data logging for algorithm development
+- Wearable prototyping (non-medical)
+common_mistakes:
+- text: Presenting raw counts or hobby estimates as medical heart rate/SpO2.
+- text: Pressing the fingertip hard enough to flatten the pulse.
+- text: Powering an undocumented module from 5 V.
+- text: Ignoring motion artefacts when interpreting the signal.
+troubleshooting:
+- problem: Counts stay low with finger on sensor
+  cause: Poor contact, sensor window dirty, or LED current too low.
+  fix: Cover the window fully with the fingertip pad, clean it, keep still.
+- problem: Signal flat despite high counts
+  cause: Pressing too hard, restricting blood flow.
+  fix: Rest the finger lightly; let the sensor support its weight.
+- problem: Wild jumps and noise
+  cause: Motion, ambient light leaking in, or loose wires.
+  fix: Stay still, shade the sensor, shorten I2C wires.
+faqs:
+- question: Can this measure my SpO2 accurately?
+  answer: No. This page shows raw counts only, and even with algorithms an uncalibrated hobby setup is not a medical
+    oximeter.
+- question: MAX30102 vs MAX30105 - same code?
+  answer: The SparkFun MAX3010x library drives both; the MAX30105 adds a green LED. This sketch uses red/IR only.
+- question: Why does pressure matter so much?
+  answer: Hard pressure squeezes blood out of the fingertip tissue, shrinking the pulsatile part of the signal.
+- question: Can I wear it on the wrist?
+  answer: Wrist reflectance is much weaker and motion-prone; fingertip placement is the reliable beginner setup.
+sources:
+- title: Analog Devices MAX30102
+  url: https://www.analog.com/en/products/max30102.html
+  note: Chip specifications and LED wavelengths.
+- title: SparkFun MAX3010x library
+  url: https://github.com/sparkfun/SparkFun_MAX3010x_Sensor_Library
+  note: begin, setup, getIR and getRed API.
+- title: SparkFun Pulse Oximeter and Heart Rate Sensor
+  url: https://www.sparkfun.com/products/15219
+  note: Reference breakout documentation.
+related_guides:
+- title: I2C bus and scanner
+  href: /guides/i2c-communication.html
+  description: Check wiring and addresses before sensor-specific initialization.
+- title: Moving average
+  href: /guides/esp32-moving-average.html
+  description: Smooth noisy readings without long blocking delays.
+related_projects:
+- title: ESP32 Pulse Oximeter Logger
+  href: /projects/esp32-pulse-oximeter-logger.html
+  description: Logging project built around this sensor family.
+- title: ESP32 ECG Monitor
+  href: /projects/esp32-ecg-monitor.html
+  description: Electrical heart-signal counterpart project.
+library: SparkFun MAX3010x Pulse and Proximity Sensor Library

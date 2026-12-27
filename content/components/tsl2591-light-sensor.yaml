@@ -1,0 +1,217 @@
+slug: tsl2591-light-sensor
+name: TSL2591 Light Sensor
+category: Sensors
+difficulty: Beginner
+summary: Measure visible and infrared light over I2C at address 0x29 and estimate lux, with selectable gain and
+  integration time for dim rooms through bright daylight.
+date_modified: '2026-12-27'
+concise_layout: true
+show_time_estimates: false
+show_pinout_image: false
+board_family: Classic ESP32
+image: /assets/visuals/components/photos/tsl2591-light-sensor-illustration.svg
+image_width: 1408
+image_height: 768
+image_alt: Branded illustration of TSL2591 Light Sensor; not a verified physical pin layout - check your module
+  pin labels
+hide_empty_downloads: true
+setup:
+  items:
+  - label: Board and software
+    value: 'Classic ESP32-WROOM-32 30-pin DevKit V1 (15 pins per side, antenna at top, USB at bottom) with the listed
+      GPIOs exposed and unused. Arduino IDE 2.x with esp32 by Espressif Systems core; select ESP32 Dev Module for
+      a generic WROOM board. Serial Monitor: 115200 baud.'
+  - label: Supported hardware
+    value: 'Reference: TSL2591 breakout (for example Adafruit TSL2591) powered at 3.3 V. The chip supply is 2.7
+      to 3.6 V, so never power the module from 5 V unless its own regulator and level shifting are documented.'
+  - label: Prerequisites and parts
+    value: ESP32 DevKit V1, TSL2591 module, 4 jumper wires. A torch or phone light helps test gain and saturation.
+  - label: Libraries
+    value: Install Adafruit TSL2591 and Adafruit Unified Sensor from Library Manager.
+  - label: Expected result
+    value: Full-spectrum, infrared and visible counts plus an estimated lux value print every second and jump when
+      you shade or illuminate the sensor.
+  - label: Verification status
+    value: Documentation and source review only; not compiled or tested on hardware for this page. The illustration
+      is a branded drawing, not a verified physical pin layout. Follow the logical wiring table and the documentation
+      for your actual module, and check its printed pin labels before powering.
+related_components:
+- title: ESP32 DevKit power and pins
+  href: /components/esp32-devkit.html
+  description: Check board labels, supply rails and GPIO restrictions.
+- title: APDS-9960 sensor
+  href: /components/apds9960-sensor.html
+  description: RGB, proximity and gesture sensing over I2C.
+- title: VEML6075 UV sensor
+  href: /components/veml6075-uv-sensor.html
+  description: Ultraviolet index sensing over I2C.
+eli12: 'The TSL2591 is a light meter chip with two eyes: one sees visible plus infrared light, the other sees infrared
+  only. Subtracting gives visible light, and the library turns that into an approximate lux number. Gain and integration
+  time act like camera ISO and shutter speed.'
+quick_facts:
+- label: Address
+  value: '0x29'
+  why: Confirm with an I2C scan before debugging code.
+- label: Start settings
+  value: MED gain, 100 ms
+  why: A safe middle ground for indoor light.
+- label: Saturation
+  value: Counts near 65535
+  why: Lower the gain or shorten integration time.
+- label: Lux
+  value: Estimate, not calibrated
+  why: Good for comparisons and thresholds, not lab measurement.
+electrical:
+  supply: Module VIN/VCC to ESP32 3.3 V only; chip maximum is 3.6 V.
+  signal: SDA GPIO21, SCL GPIO22, pulled up to 3.3 V. INT is optional and unused here.
+  protection: No 5 V anywhere on this module. Keep the optical window uncovered; a tinted cover changes readings.
+  basis: ams TSL2591 datasheet and Adafruit TSL2591 breakout documentation.
+specs:
+- name: Interface
+  value: I2C, address 0x29 fixed
+  why: Shares the bus with other I2C devices at different addresses.
+- name: Channels
+  value: Full spectrum + infrared photodiodes
+  why: Visible counts are full minus infrared.
+- name: Dynamic range
+  value: Up to 600M:1 with gain/integration settings
+  why: One sensor covers dim rooms to sunlight if settings adapt.
+- name: Gain options
+  value: 1x, 25x, 428x, 9876x (LOW/MED/HIGH/MAX)
+  why: Higher gain helps in the dark but saturates sooner.
+- name: Integration time
+  value: 100 ms to 600 ms in 100 ms steps
+  why: Longer integration collects more light and slows updates.
+- name: Supply (chip)
+  value: 2.7 to 3.6 V
+  why: 3.3 V rail only; never 5 V.
+pinout:
+- pin: VIN / VCC
+  role: Supply
+  connects: ESP32 3.3 V
+  note: Chip maximum 3.6 V; never 5 V.
+- pin: GND
+  role: Return
+  connects: ESP32 GND
+  note: Common ground.
+- pin: SDA
+  role: I2C data
+  connects: GPIO21
+  note: Pull-ups to 3.3 V only.
+- pin: SCL
+  role: I2C clock
+  connects: GPIO22
+  note: 100 kHz here.
+- pin: INT
+  role: Optional interrupt
+  connects: Not connected
+  note: This sketch polls once per second.
+wiring:
+  open_full_size: true
+  image: /assets/visuals/components/wiring/tsl2591-light-sensor-wiring.svg
+  illustration_alt: Logical wiring for TSL2591 Light Sensor; terminal labels rather than physical pin positions
+  summary: VIN / VCC to ESP32 3.3 V; GND to ESP32 GND; SDA to GPIO21; SCL to GPIO22; INT to Not connected.
+  table_columns:
+  - Component terminal
+  - ESP32 / circuit connection
+  - Purpose and qualification
+  table_rows:
+  - component_pin: VIN / VCC
+    esp32_pin: ESP32 3.3 V
+    notes: Chip maximum 3.6 V; never 5 V.
+  - component_pin: GND
+    esp32_pin: ESP32 GND
+    notes: Common ground.
+  - component_pin: SDA
+    esp32_pin: GPIO21
+    notes: Pull-ups to 3.3 V only.
+  - component_pin: SCL
+    esp32_pin: GPIO22
+    notes: 100 kHz here.
+  - component_pin: INT
+    esp32_pin: Not connected
+    notes: This sketch polls once per second.
+  steps:
+  - Disconnect power. Confirm your actual module pin labels and supply requirements before wiring; check your module
+    pin labels against the table.
+  - Connect each terminal exactly as listed for the 30-pin ESP32 DevKit V1 (Classic ESP32, 3.3 V logic; never connect
+    5 V to a GPIO).
+  - Double-check power and ground, then power up, upload the sketch and open Serial Monitor at 115200 baud to verify
+    the expected result.
+code:
+  title: Visible/IR counts and estimated lux with fixed gain
+  filename: tsl2591_light_sensor.ino
+  wiring: VIN / VCC to ESP32 3.3 V; GND to ESP32 GND; SDA to GPIO21; SCL to GPIO22; INT to Not connected.
+  content: "#include <Wire.h>\n#include <Adafruit_TSL2591.h>\n\nAdafruit_TSL2591 tsl = Adafruit_TSL2591(2591);\n\
+    bool ready = false;\n\nvoid setup() {\n  Serial.begin(115200);\n  if (!Wire.begin(21, 22, 100000)) {\n    Serial.println(\"\
+    I2C bus initialization failed\");\n    return;\n  }\n  if (!tsl.begin(&Wire)) {  // address 0x29\n    Serial.println(\"\
+    TSL2591 not found at 0x29; check wiring and power\");\n    return;\n  }\n  tsl.setGain(TSL2591_GAIN_MED);  \
+    \            // 25x\n  tsl.setTiming(TSL2591_INTEGRATIONTIME_100MS);\n  ready = true;\n  Serial.println(\"TSL2591\
+    \ ready\");\n}\n\nvoid loop() {\n  if (!ready) { delay(100); return; }\n  uint32_t lum = tsl.getFullLuminosity();\n\
+    \  uint16_t ir = lum >> 16;\n  uint16_t full = lum & 0xFFFF;\n  uint16_t visible = full - ir;\n  float lux =\
+    \ tsl.calculateLux(full, ir);\n  Serial.printf(\"Full=%u IR=%u Visible=%u Lux=%.1f\\n\",\n                full,\
+    \ ir, visible, lux);\n  if (full >= 65000 || ir >= 65000) {\n    Serial.println(\"Near saturation: lower gain\
+    \ or shorten integration\");\n  }\n  delay(1000);\n}\n"
+  notes: calculateLux uses the current gain and integration settings, so change settings only through setGain/setTiming.
+    In very bright light switch to TSL2591_GAIN_LOW; in a dark room try HIGH or MAX with 300-600 ms.
+output: Counts and lux update every second. A dim room may read a few lux, office light a few hundred, and direct
+  sun tens of thousands - with saturation warnings if gain is too high for the light level.
+how_it_works: Two photodiodes integrate photocurrent for the chosen time. Channel 0 responds to visible plus infrared,
+  channel 1 to infrared only. The library subtracts infrared to estimate visible light and applies a lux formula
+  that accounts for gain and integration time.
+applications:
+- Automatic brightness and night-light control
+- Plant light logging
+- Day/night detection for outdoor projects
+- Exposure experiments with gain and integration time
+common_mistakes:
+- text: Powering the module from 5 V; the chip maximum is 3.6 V.
+- text: Leaving HIGH gain on in sunlight and trusting saturated counts.
+- text: Comparing lux values taken at different gain/integration settings without noting them.
+- text: Covering the optical window with opaque tape or a dark enclosure lid.
+troubleshooting:
+- problem: Lux reads 0 or counts stay tiny in normal light
+  cause: Gain too low, window covered, or sensor facing away from light.
+  fix: Remove any cover, face the window toward the light, then raise gain to HIGH.
+- problem: Counts pinned at 65535
+  cause: 'Saturation: too much light for the gain/integration chosen.'
+  fix: Drop to GAIN_LOW and 100 ms in bright conditions; add auto-ranging for wide ranges.
+- problem: Sensor not found at 0x29
+  cause: Wiring, power, or another device conflict.
+  fix: I2C-scan the bus and re-check SDA GPIO21 / SCL GPIO22 and 3.3 V power.
+faqs:
+- question: How accurate is the lux value?
+  answer: It is an estimate from uncalibrated counts. It tracks relative changes well but should not be quoted as
+    a calibrated light-meter reading.
+- question: Which gain should I start with?
+  answer: MED gain with 100 ms indoors. Go LOW for sunlight, HIGH/MAX with longer integration for dark rooms.
+- question: Why measure infrared separately?
+  answer: Subtracting infrared makes the visible estimate closer to human eye response and helps reject IR-heavy
+    sources.
+- question: Can it detect darkness for a night light?
+  answer: 'Yes: threshold the lux estimate with hysteresis so the lamp does not flicker at dusk.'
+sources:
+- title: Adafruit TSL2591 guide
+  url: https://learn.adafruit.com/adafruit-tsl2591
+  note: Breakout wiring, gain and timing explanation.
+- title: Adafruit TSL2591 library
+  url: https://github.com/adafruit/Adafruit_TSL2591
+  note: setGain, setTiming, getFullLuminosity and calculateLux API.
+- title: ams TSL2591 product page
+  url: https://ams-osram.com/products/sensor-solutions/ambient-light-sensors/ams-tsl2591
+  note: Chip dynamic range and supply limits.
+related_guides:
+- title: I2C bus and scanner
+  href: /guides/i2c-communication.html
+  description: Check wiring and addresses before sensor-specific initialization.
+- title: Sensor hysteresis
+  href: /guides/esp32-sensor-hysteresis.html
+  description: Stop threshold outputs chattering near the trip point.
+related_projects:
+- title: ESP32 UV Index Monitor
+  href: /projects/esp32-uv-index-monitor.html
+  description: Another light-sensing project pattern with thresholds.
+- title: ESP32 IoT Weather Station
+  href: /projects/esp32-iot-weather-station.html
+  description: Add light level to a weather station.
+library: Adafruit TSL2591 (with Adafruit Unified Sensor)

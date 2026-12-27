@@ -1,0 +1,209 @@
+slug: sound-sensor-module
+name: Sound Sensor Module KY-038 and MAX4466
+category: Sensors
+difficulty: Beginner
+summary: 'Two ways to hear with an ESP32: KY-038 comparator module for loudness threshold, and MAX4466 amplified
+  microphone whose output idles at VCC/2 for waveform sampling on GPIO34.'
+date_modified: '2026-12-27'
+concise_layout: true
+show_time_estimates: false
+show_pinout_image: false
+board_family: Classic ESP32
+image: /assets/visuals/components/photos/sound-sensor-module-illustration.svg
+image_width: 1408
+image_height: 768
+image_alt: Branded illustration of Sound Sensor Module KY-038 and MAX4466; not a verified physical pin layout -
+  check your module pin labels
+hide_empty_downloads: true
+setup:
+  items:
+  - label: Board and software
+    value: 'Classic ESP32-WROOM-32 30-pin DevKit V1 (15 pins per side, antenna at top, USB at bottom) with the listed
+      GPIOs exposed and unused. Arduino IDE 2.x with esp32 by Espressif Systems core; select ESP32 Dev Module for
+      a generic WROOM board. Serial Monitor: 115200 baud.'
+  - label: Supported hardware
+    value: 'Reference A: KY-038 module (electret mic + LM393 comparator) powered at 3.3 V. Reference B: MAX4466
+      breakout (for example Adafruit) powered at 3.3 V; its output biases at half supply, about 1.65 V, which suits
+      the ESP32 ADC. Never power either from 5 V into ESP32 GPIO.'
+  - label: Prerequisites and parts
+    value: ESP32 DevKit V1, KY-038 or MAX4466 module, jumper wires. Claps and speech are the test sounds.
+  - label: Libraries
+    value: No external library needed; sampling and peak-to-peak math are done in the sketch.
+  - label: Expected result
+    value: KY-038 DO flips on loud sounds near the set threshold; MAX4466 ADC values swing around mid-scale with
+      volume, giving a peak-to-peak loudness number.
+  - label: Verification status
+    value: Documentation and source review only; not compiled or tested on hardware for this page. The illustration
+      is a branded drawing, not a verified physical pin layout. Follow the logical wiring table and the documentation
+      for your actual module, and check its printed pin labels before powering.
+related_components:
+- title: ESP32 DevKit power and pins
+  href: /components/esp32-devkit.html
+  description: Check board labels, supply rails and GPIO restrictions.
+- title: Analog joystick
+  href: /components/analog-joystick.html
+  description: Another ADC1 analog source for practice.
+- title: Active buzzer module
+  href: /components/active-buzzer-module.html
+  description: Make sound as well as sense it.
+eli12: Both modules start with a tiny microphone. The KY-038 adds a comparator that simply answers "louder than
+  the knob setting?" The MAX4466 instead amplifies the actual sound wave and centres it at half the supply voltage,
+  so the ESP32 can sample the waveform and measure how big it is.
+quick_facts:
+- label: KY-038
+  value: Threshold switch + rough level
+  why: Good for clap detection.
+- label: MAX4466
+  value: Real waveform, VCC/2 bias
+  why: Good for loudness and simple audio features.
+- label: Analog pin
+  value: GPIO34 (ADC1)
+  why: Input-only, WiFi-safe.
+- label: Not calibrated
+  value: No true dB SPL
+  why: Compare relative loudness only.
+electrical:
+  supply: Module VCC to ESP32 3.3 V for both variants.
+  signal: Analog out to GPIO34 (ADC1). KY-038 DO to GPIO27. MAX4466 output idles near 1.65 V (VCC/2) and swings
+    either side.
+  protection: Outputs must stay within 0-3.3 V; 3.3 V module power guarantees that. This measures loudness, not
+    calibrated dB SPL.
+  basis: KY-038 module documentation, Analog Devices MAX4466 datasheet and Adafruit MAX4466 guide.
+specs:
+- name: KY-038 outputs
+  value: AO analog level + DO comparator
+  why: DO threshold set by onboard potentiometer.
+- name: MAX4466 output
+  value: Amplified waveform biased at VCC/2
+  why: Idle near 1.65 V at 3.3 V supply; swing grows with volume.
+- name: MAX4466 gain
+  value: Adjustable, about 25x to 125x on breakout
+  why: Trim pot on the board sets gain.
+- name: ADC pin
+  value: GPIO34 (ADC1)
+  why: Keeps working with WiFi on.
+- name: Useful metric
+  value: Peak-to-peak over a short window
+  why: Raw samples average near mid-scale; amplitude is the signal.
+- name: Supply
+  value: 3.3 V
+  why: Never 5 V into ESP32 GPIO.
+pinout:
+- pin: VCC
+  role: Supply
+  connects: ESP32 3.3 V
+  note: Both module types.
+- pin: GND
+  role: Return
+  connects: ESP32 GND
+  note: Common ground.
+- pin: AO / OUT
+  role: Analog audio or level
+  connects: GPIO34 (ADC1)
+  note: MAX4466 idles near 1.65 V.
+- pin: DO (KY-038 only)
+  role: Digital threshold
+  connects: GPIO27
+  note: MAX4466 has no DO pin.
+wiring:
+  open_full_size: true
+  image: /assets/visuals/components/wiring/sound-sensor-module-wiring.svg
+  illustration_alt: Logical wiring for Sound Sensor Module KY-038 and MAX4466; terminal labels rather than physical
+    pin positions
+  summary: VCC to ESP32 3.3 V; GND to ESP32 GND; AO / OUT to GPIO34 (ADC1); DO (KY-038 only) to GPIO27.
+  table_columns:
+  - Component terminal
+  - ESP32 / circuit connection
+  - Purpose and qualification
+  table_rows:
+  - component_pin: VCC
+    esp32_pin: ESP32 3.3 V
+    notes: Both module types.
+  - component_pin: GND
+    esp32_pin: ESP32 GND
+    notes: Common ground.
+  - component_pin: AO / OUT
+    esp32_pin: GPIO34 (ADC1)
+    notes: MAX4466 idles near 1.65 V.
+  - component_pin: DO (KY-038 only)
+    esp32_pin: GPIO27
+    notes: MAX4466 has no DO pin.
+  steps:
+  - Disconnect power. Confirm your actual module pin labels and supply requirements before wiring; check your module
+    pin labels against the table.
+  - Connect each terminal exactly as listed for the 30-pin ESP32 DevKit V1 (Classic ESP32, 3.3 V logic; never connect
+    5 V to a GPIO).
+  - Double-check power and ground, then power up, upload the sketch and open Serial Monitor at 115200 baud to verify
+    the expected result.
+code:
+  title: Peak-to-peak loudness from the analog output
+  filename: sound_sensor_module.ino
+  wiring: VCC to ESP32 3.3 V; GND to ESP32 GND; AO / OUT to GPIO34 (ADC1); DO (KY-038 only) to GPIO27.
+  content: "const int MIC_PIN = 34;  // ADC1; AO (KY-038) or OUT (MAX4466)\nconst int DO_PIN = 27;   // KY-038 only;\
+    \ ignore for MAX4466\n\nvoid setup() {\n  Serial.begin(115200);\n  pinMode(DO_PIN, INPUT);\n  analogReadResolution(12);\n\
+    \  analogSetPinAttenuation(MIC_PIN, ADC_11db);\n}\n\nvoid loop() {\n  int lo = 4095, hi = 0;\n  uint32_t start\
+    \ = millis();\n  while (millis() - start < 50) {       // 50 ms window\n    int v = analogRead(MIC_PIN);\n \
+    \   if (v < lo) lo = v;\n    if (v > hi) hi = v;\n  }\n  Serial.printf(\"PeakToPeak=%d DO=%d\\n\", hi - lo,\
+    \ digitalRead(DO_PIN));\n}\n"
+  notes: For MAX4466 the raw values swing around roughly 2048 counts; peak-to-peak is the loudness proxy. For KY-038,
+    AO behaviour varies by board, so DO plus potentiometer may be the more reliable signal.
+output: 'Quiet room: small peak-to-peak values. Clapping or speaking close to the mic: values jump by hundreds or
+  thousands of counts. KY-038 DO flips when sound exceeds its potentiometer threshold.'
+how_it_works: The electret microphone converts sound pressure to a tiny voltage. KY-038 compares an envelope of
+  that signal against a potentiometer threshold. MAX4466 amplifies the waveform itself with a low-noise op-amp and
+  biases it at VCC/2 so a single-supply ADC can capture both halves of the wave.
+applications:
+- Clap switch
+- Noise-level logging
+- Sound-reactive lights
+- Simple audio feature extraction for TinyML
+common_mistakes:
+- text: Powering the module from 5 V and feeding 5 V signals to GPIO.
+- text: Averaging raw MAX4466 samples and expecting loudness; amplitude is what matters.
+- text: Using an ADC2 pin that stops working with WiFi.
+- text: Expecting calibrated dB readings from an uncalibrated mic module.
+troubleshooting:
+- problem: Values stuck near 0 or 4095
+  cause: Wrong supply, OUT wired to a digital-only pin, or gain far too high.
+  fix: Confirm 3.3 V power, GPIO34 wiring, and reduce MAX4466 gain.
+- problem: KY-038 DO never flips or always on
+  cause: Potentiometer threshold at an extreme.
+  fix: Turn the pot slowly while clapping until DO responds to loud sounds only.
+- problem: Loudness numbers noisy in silence
+  cause: Electrical noise and ADC jitter are normal at high gain.
+  fix: Average several windows and set thresholds above the silence floor.
+faqs:
+- question: KY-038 or MAX4466 - which should I buy?
+  answer: KY-038 for a cheap loudness switch; MAX4466 if you want the actual waveform for level metering or features.
+- question: Can it record understandable speech?
+  answer: MAX4466 plus fast ADC sampling can capture rough audio, but quality is limited; I2S microphones are the
+    proper route.
+- question: Why does the MAX4466 output sit at 1.65 V in silence?
+  answer: The amplifier biases its output at VCC/2 so the waveform can swing up and down within a single 3.3 V supply.
+- question: Is peak-to-peak the same as decibels?
+  answer: No. It is a relative amplitude; converting to dB SPL needs a calibrated reference.
+sources:
+- title: Joy-IT KY-038 sound sensor
+  url: https://sensorkit.joy-it.net/en/sensors/ky-038
+  note: KY-038 pinout and comparator output.
+- title: Adafruit MAX4466 guide
+  url: https://learn.adafruit.com/adafruit-max4466-electret-mic-amplifier
+  note: MAX4466 wiring, bias and gain adjustment.
+- title: Analog Devices MAX4466
+  url: https://www.analog.com/en/products/max4466.html
+  note: Amplifier specifications.
+related_guides:
+- title: Reading analog sensors
+  href: /guides/reading-analog-sensors.html
+  description: ADC pins, attenuation, averaging and voltage conversion on ESP32.
+- title: Moving average
+  href: /guides/esp32-moving-average.html
+  description: Smooth noisy readings without long blocking delays.
+related_projects:
+- title: ESP32 Voice Controlled Relay
+  href: /projects/esp32-voice-controlled-relay.html
+  description: Classify sounds on-device.
+- title: ESP32 Digital Piano
+  href: /projects/esp32-digital-piano.html
+  description: Audio interaction project.
+library: None (ESP32 core analogRead/digitalRead)

@@ -1,0 +1,247 @@
+slug: max98357a-i2s-amplifier
+name: 'MAX98357A I2S Amplifier with ESP32: Digital Audio to a Speaker'
+category: Output Devices
+difficulty: Intermediate
+summary: Feed digital I2S audio from the ESP32 (BCLK GPIO27, LRC GPIO26, DIN GPIO25) into a MAX98357A class-D amplifier
+  and drive a 4-8 ohm speaker, with a clean sine-tone test using the ESP32 Arduino core I2SClass.
+date_modified: '2026-12-27'
+concise_layout: true
+show_time_estimates: false
+board_family: Classic ESP32
+image: /assets/visuals/components/photos/max98357a-i2s-amplifier-illustration.svg
+image_width: 1408
+image_height: 768
+image_alt: Illustration of MAX98357A I2S Amplifier; not a verified physical pin layout
+hide_empty_downloads: true
+setup:
+  items:
+  - label: Board and software
+    value: '30-pin ESP32-WROOM-32 DevKit V1 (15 pins per side, antenna at top, USB at bottom), 3.3 V logic. Arduino
+      IDE 2.x with esp32 by Espressif Systems 3.x; select ESP32 Dev Module for a generic WROOM board. Serial Monitor:
+      115200 baud unless the sketch says otherwise.'
+  - label: Supported hardware
+    value: 'MAX98357A breakout (Adafruit or generic) plus a 4-8 ohm speaker (1-3 W typical). The amplifier output
+      is bridged: speaker wires go to the + and - terminals only, never to GND.'
+  - label: Prerequisites and parts
+    value: 'Complete the install-libraries lesson. No extra library is needed for the tone test: ESP_I2S is part
+      of the ESP32 Arduino core 3.x. Keep volume moderate on first test.'
+  - label: Libraries
+    value: None for this sketch (built-in ESP_I2S / I2SClass). For MP3/WAV playback from SD or streams, projects
+      commonly add the ESP32-audioI2S library.
+  - label: Expected result
+    value: The speaker plays a steady 440 Hz tone at moderate volume. Silence with correct wiring usually means
+      the SD/shutdown pin state or gain pin needs checking on your module.
+  - label: Verification status
+    value: Documentation and source review only; not compiled or tested on hardware in this draft. The illustration
+      identifies the component family, not a verified physical pin layout. Follow the logical wiring table and the
+      labels printed on your actual module.
+related_components:
+- title: Passive buzzer
+  href: /components/passive-buzzer.html
+  description: Simple tones without an amplifier.
+- title: 3.5 mm audio jack
+  href: /components/3-5mm-audio-jack.html
+  description: Line-level audio connections compared.
+eli12: Instead of making analog sound itself, the ESP32 sends pure digital audio numbers over three wires (I2S).
+  The MAX98357A turns those numbers into a powerful signal that can move a speaker cone directly, like a tiny stereo
+  amplifier with a digital input.
+quick_facts:
+- label: Input
+  value: 'I2S digital audio: BCLK 27, LRC 26, DIN 25'
+  why: No DAC or analog wiring needed.
+- label: Output
+  value: Class-D bridged, about 3 W into 4 ohm at 5 V
+  why: Speaker connects between + and -, never to GND.
+- label: Speaker
+  value: 4-8 ohm, 1-3 W typical
+  why: Higher impedance is quieter but safe.
+- label: Gain
+  value: Set by GAIN pin wiring (9 dB default on Adafruit)
+  why: Tie GAIN per datasheet for 3/6/9/12/15 dB.
+- label: Supply
+  value: 5 V for full power, 3.3 V logic inputs
+  why: Works at 3.3 V too, with less output.
+electrical:
+  supply: VIN to 5 V (DevKit VIN/5V pin) for full output power; the chip runs from 2.5-5.5 V. GND common with the
+    ESP32. Logic inputs accept 3.3 V.
+  signal: 'I2S: BCLK to GPIO27, LRC/WS to GPIO26, DIN to GPIO25. These avoid the I2C pins (21/22) so sensors can
+    share the project.'
+  protection: 'Speaker + and - are a bridged (BTL) output: never connect either side to GND or to another amplifier.
+    Use a 4-8 ohm speaker and mind heat at high volume on 5 V.'
+  basis: Analog Devices MAX98357A datasheet; Adafruit breakout gain/SD pin behaviour.
+specs:
+- name: Amplifier
+  value: MAX98357A class-D with I2S input and DAC
+  why: Mono output; stereo needs two modules.
+- name: Output power
+  value: About 3.2 W into 4 ohm at 5 V (datasheet conditions)
+  why: Less at 3.3 V supply or into 8 ohm.
+- name: I2S pins
+  value: BCLK GPIO27, LRC GPIO26, DIN GPIO25
+  why: Avoids I2C GPIO21/22 for mixed projects.
+- name: Gain
+  value: 3-15 dB via GAIN pin
+  why: Unconnected GAIN on Adafruit breakout = 9 dB.
+- name: SD pin
+  value: Shutdown / channel select
+  why: Module defaults vary; check your breakout if silent.
+- name: Speaker
+  value: 4-8 ohm bridged load
+  why: Never ground either speaker terminal.
+pinout:
+- pin: VIN
+  role: Amplifier supply
+  connects: 5 V (DevKit VIN/5V pin)
+  note: Full power; 3.3 V also works, quieter.
+- pin: GND
+  role: Common ground
+  connects: ESP32 GND
+  note: Required for I2S signalling.
+- pin: BCLK
+  role: I2S bit clock
+  connects: GPIO27
+  note: Clocks each audio bit.
+- pin: LRC / WS
+  role: I2S word select (left/right clock)
+  connects: GPIO26
+  note: Marks left vs right channel frames.
+- pin: DIN
+  role: I2S serial audio data
+  connects: GPIO25
+  note: Digital samples from ESP32 to amplifier.
+- pin: GAIN
+  role: Gain select
+  connects: Not connected
+  note: Adafruit default 9 dB; tie per datasheet to change.
+- pin: SD
+  role: Shutdown / channel select
+  connects: Not connected
+  note: Check module default if there is no sound.
+- pin: Speaker + / -
+  role: Bridged speaker output
+  connects: 4-8 ohm speaker terminals
+  note: Never connect either side to GND.
+show_pinout_image: false
+wiring:
+  open_full_size: true
+  image: /assets/visuals/components/wiring/max98357a-i2s-amplifier-wiring.svg
+  illustration_alt: Logical wiring for MAX98357A I2S Amplifier; terminal labels rather than physical pin positions
+  summary: VIN to 5 V, GND common, BCLK to GPIO27, LRC to GPIO26, DIN to GPIO25, speaker across + and -. GAIN and
+    SD left at module defaults.
+  table_columns:
+  - Component terminal
+  - ESP32 / circuit connection
+  - Purpose and qualification
+  table_rows:
+  - component_pin: VIN
+    esp32_pin: 5 V (DevKit VIN/5V pin)
+    notes: Full power; 3.3 V also works, quieter.
+  - component_pin: GND
+    esp32_pin: ESP32 GND
+    notes: Required for I2S signalling.
+  - component_pin: BCLK
+    esp32_pin: GPIO27
+    notes: Clocks each audio bit.
+  - component_pin: LRC / WS
+    esp32_pin: GPIO26
+    notes: Marks left vs right channel frames.
+  - component_pin: DIN
+    esp32_pin: GPIO25
+    notes: Digital samples from ESP32 to amplifier.
+  - component_pin: GAIN
+    esp32_pin: Not connected
+    notes: Adafruit default 9 dB; tie per datasheet to change.
+  - component_pin: SD
+    esp32_pin: Not connected
+    notes: Check module default if there is no sound.
+  - component_pin: Speaker + / -
+    esp32_pin: 4-8 ohm speaker terminals
+    notes: Never connect either side to GND.
+  steps:
+  - Disconnect power. Connect VIN to 5 V and GND to ESP32 GND.
+  - Connect BCLK to GPIO27, LRC to GPIO26 and DIN to GPIO25.
+  - Connect a 4-8 ohm speaker between the + and - terminals only; never to GND.
+  - Upload the tone sketch at moderate volume first, then adjust amplitude or gain.
+code:
+  title: 440 Hz sine tone via ESP_I2S (Arduino core 3.x)
+  filename: max98357a_i2s_tone.ino
+  wiring: VIN to 5 V, GND common, BCLK to GPIO27, LRC to GPIO26, DIN to GPIO25, speaker across + and -. GAIN and
+    SD left at module defaults.
+  content: "#include <ESP_I2S.h>\n#include <math.h>\n\nI2SClass i2s;\nconst int SAMPLE_RATE = 44100;\nconst float\
+    \ FREQUENCY = 440.0f;   // A4 tone\nconst int16_t AMPLITUDE = 6000;   // keep moderate for the first test\n\n\
+    void setup() {\n  Serial.begin(115200);\n  i2s.setPins(27, 26, 25);        // BCLK, LRC/WS, DIN\n  if (!i2s.begin(I2S_MODE_STD,\
+    \ SAMPLE_RATE,\n                 I2S_DATA_BIT_WIDTH_16BIT, I2S_SLOT_MODE_STEREO)) {\n    Serial.println(\"I2S\
+    \ init failed\");\n    while (true) delay(1000);\n  }\n  Serial.println(\"Playing 440 Hz tone\");\n}\n\nvoid\
+    \ loop() {\n  static float phase = 0.0f;\n  int16_t buffer[256 * 2];        // stereo frames (L,R)\n  for (int\
+    \ i = 0; i < 256; i++) {\n    int16_t sample = (int16_t)(AMPLITUDE * sinf(phase));\n    buffer[2 * i] = sample;\
+    \       // left\n    buffer[2 * i + 1] = sample;   // right (amp mixes/uses per SD pin)\n    phase += 2.0f *\
+    \ PI * FREQUENCY / SAMPLE_RATE;\n    if (phase >= 2.0f * PI) phase -= 2.0f * PI;\n  }\n  i2s.write((const uint8_t\
+    \ *)buffer, sizeof(buffer));\n}\n"
+  notes: This uses the ESP32 Arduino core 3.x ESP_I2S API (I2SClass). Older tutorials use the legacy driver/i2s.h
+    API with different calls; do not mix them. For MP3/WAV files or internet radio, add the ESP32-audioI2S library
+    and point it at the same BCLK/LRC/DIN pins.
+output: A clean, steady 440 Hz tone from the speaker. Distortion at high amplitude means clipping or an underpowered
+  5 V rail; lower AMPLITUDE or improve the supply.
+common_mistakes:
+- text: No sound at all — Check BCLK=27, LRC=26, DIN=25; verify your module's SD default; speaker must span + and
+    - only.
+- text: Very quiet output — Power VIN from 5 V, raise AMPLITUDE, or set GAIN for more dB per the datasheet.
+- text: Harsh distortion or crackling — Lower amplitude, use a solid 5 V supply with short wires, and keep I2S leads
+    away from switching noise.
+- text: Tone plays but MP3 library is silent — Set the library's pinout to BCLK 27, LRC 26, DIN 25 and use a core-3.x
+    compatible release.
+how_it_works: I2S carries PCM samples synchronised by BCLK (bit clock) and LRC (channel/word select). The MAX98357A
+  converts samples with its internal DAC and drives the speaker with a class-D bridged output, filtering through
+  the speaker's own inductance.
+applications:
+- Voice prompts and sound effects in IoT devices
+- Internet radio and MP3 players (with ESP32-audioI2S)
+- Talking clocks, alarms and learning toys
+troubleshooting:
+- problem: No sound at all
+  cause: SD pin holding the amp in shutdown, wrong I2S pin order, or speaker wired to GND.
+  fix: Check BCLK=27, LRC=26, DIN=25; verify your module's SD default; speaker must span + and - only.
+- problem: Very quiet output
+  cause: 3.3 V supply, 8 ohm speaker, low gain setting, or small sample amplitude.
+  fix: Power VIN from 5 V, raise AMPLITUDE, or set GAIN for more dB per the datasheet.
+- problem: Harsh distortion or crackling
+  cause: Clipping, weak 5 V rail, or ground loops/long I2S wires.
+  fix: Lower amplitude, use a solid 5 V supply with short wires, and keep I2S leads away from switching noise.
+- problem: Tone plays but MP3 library is silent
+  cause: Library configured for different pins or the legacy I2S driver.
+  fix: Set the library's pinout to BCLK 27, LRC 26, DIN 25 and use a core-3.x compatible release.
+faqs:
+- question: Why are the I2S pins 27/26/25 and not the usual examples?
+  answer: Many examples use GPIO26/25/22, but GPIO22 is the I2C clock on this site. BCLK 27, LRC 26, DIN 25 keeps
+    I2C free for sensors and displays in the same project; I2S pins are freely assignable on ESP32.
+- question: Can I connect the speaker minus to GND?
+  answer: 'No. The output is bridged (BTL): both terminals are actively driven. Grounding either side can damage
+    the amplifier and will distort or silence the output.'
+- question: How do I change the volume in hardware?
+  answer: The GAIN pin selects 3, 6, 9, 12 or 15 dB depending on how it is tied (to GND, VIN, or via resistors);
+    unconnected on the Adafruit breakout gives 9 dB. Software amplitude gives finer control.
+- question: How do I play MP3 files instead of a tone?
+  answer: Add the ESP32-audioI2S library, give it the same BCLK/LRC/DIN pins, and feed it files from SD card/SPIFFS
+    or a stream URL. The wiring on this page does not change.
+sources:
+- title: Analog Devices MAX98357A product page and datasheet
+  url: https://www.analog.com/en/products/max98357a.html
+  note: Output power, gain pin table, SD behaviour and BTL warning.
+- title: Adafruit MAX98357 I2S amplifier guide
+  url: https://learn.adafruit.com/adafruit-max98357-i2s-class-d-mono-amp
+  note: Breakout wiring, gain defaults and speaker choice.
+- title: Espressif Arduino-ESP32 I2S API documentation
+  url: https://docs.espressif.com/projects/arduino-esp32/en/latest/api/i2s.html
+  note: ESP_I2S / I2SClass setPins and begin API for core 3.x.
+related_guides:
+- title: PWM fundamentals
+  href: /guides/pwm-fundamentals.html
+  description: How switched outputs make analog-like signals.
+- title: Install Arduino libraries for ESP32
+  href: /guides/esp32-install-libraries.html
+  description: Add ESP32-audioI2S for file playback.
+related_projects:
+- title: ESP32 Digital Piano
+  href: /projects/esp32-digital-piano.html
+  description: A sound project that benefits from a real speaker amplifier.
+library: None for tone test (built-in ESP_I2S); optional ESP32-audioI2S for MP3/WAV

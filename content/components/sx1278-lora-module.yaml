@@ -1,0 +1,246 @@
+slug: sx1278-lora-module
+name: SX1278 LoRa Module
+category: Communication Modules
+difficulty: Intermediate
+summary: 'Long-range 433 MHz LoRa radio on SPI: SCK 18, MISO 19, MOSI 23, NSS 5, DIO0 on GPIO26 and RST on GPIO14.
+  3.3 V only, and never transmit without an antenna.'
+date_modified: '2026-12-27'
+concise_layout: true
+show_time_estimates: false
+show_pinout_image: false
+board_family: Classic ESP32
+image: /assets/visuals/components/photos/sx1278-lora-module-illustration.svg
+image_width: 1408
+image_height: 768
+image_alt: Illustration of SX1278 LoRa Module; check your module pin labels
+hide_empty_downloads: true
+setup:
+  items:
+  - label: Board and software
+    value: 'Classic ESP32-WROOM-32 30-pin DevKit V1, Arduino IDE 2.x with esp32 by Espressif Systems core 3.x. Serial
+      Monitor: 115200 baud. Other ESP32 families need their own pin map.'
+  - label: Supported hardware
+    value: SX1278 module (433 MHz band version, Ra-02 style) with a matched 433 MHz antenna. Check your regional
+      frequency rules before transmitting; 433 MHz is not licence-free everywhere at every power.
+  - label: Prerequisites and parts
+    value: A matched antenna fitted before power-up, and ideally a second node to receive. Confirm the legal band
+      and duty-cycle limits for your country.
+  - label: Libraries
+    value: Install LoRa by Sandeep Mistry from the Library Manager. SPI is bundled with the core.
+  - label: Expected result
+    value: A numbered packet transmits every 5 seconds; a second node with the receive example prints it with RSSI.
+  - label: Verification status
+    value: Documentation and source review only; not compiled or tested on hardware. The illustration identifies
+      the module family, not a verified physical pin layout. Follow the logical wiring table and the labels printed
+      on your actual module.
+quick_facts:
+- label: SPI pins
+  value: SCK 18, MISO 19, MOSI 23, NSS 5
+  why: Plus DIO0 26 and RST 14.
+- label: Supply
+  value: 3.3 V only
+  why: Transmit peaks around 120 mA.
+- label: Antenna
+  value: Required before power/TX
+  why: Never transmit into an open port.
+- label: Band
+  value: 433 MHz; check local rules
+  why: Power and duty cycle are regulated.
+- label: Library
+  value: LoRa by Sandeep Mistry
+  why: setPins(5, 14, 26) then begin(433E6).
+related_components:
+- title: MFRC522 RFID Reader
+  href: /components/mfrc522-rfid-reader.html
+  description: Another 3.3 V SPI module.
+- title: ESP32 DevKit power and pins
+  href: /components/esp32-devkit.html
+  description: Check board labels, supply rails and GPIO restrictions.
+eli12: 'LoRa trades speed for range: it chirps data so slowly and cleverly that a receiver can dig it out of noise
+  kilometres away, using very little power. It suits small sensor packets, not streaming.
+
+
+  The SX1278 is the 433 MHz member of the family. The radio is a 3.3 V part and its power amplifier expects an antenna;
+  transmitting into nothing can damage it.'
+electrical:
+  supply: 3.3 V only, from a regulator able to supply transmit peaks (about 120 mA). Never 5 V.
+  signal: 'SPI: SCK GPIO18, MISO GPIO19, MOSI GPIO23, NSS GPIO5. DIO0 GPIO26 (interrupt), RST GPIO14. All 3.3 V
+    logic.'
+  protection: Fit the antenna before applying power and never transmit without one. Obey regional frequency, power
+    and duty-cycle rules for the 433 MHz band.
+  basis: Semtech SX1276/77/78/79 datasheet and the arduino-LoRa library documentation.
+specs:
+- name: Band
+  value: 433 MHz (SX1278 variant)
+  why: Match antenna and legal band to your region.
+- name: Interface
+  value: SPI plus DIO0 interrupt and RST
+  why: Standard ESP32 VSPI pins are used.
+- name: Supply
+  value: 1.8-3.7 V; use regulated 3.3 V
+  why: 5 V destroys the radio.
+- name: Transmit power
+  value: Up to +20 dBm PA boost
+  why: Regulations may cap you far below this.
+- name: Sensitivity
+  value: Down to about -148 dBm at slowest settings
+  why: Range comes from slow data rates.
+- name: Data rate
+  value: About 0.3-50 kbps depending on settings
+  why: Small packets only; no audio or images in real time.
+pinout:
+- pin: 3.3V / VCC
+  role: Supply
+  connects: ESP32 3.3 V
+  note: Regulated 3.3 V only, never 5 V.
+- pin: GND
+  role: Return
+  connects: ESP32 GND
+  note: Common ground; keep RF ground short.
+- pin: SCK
+  role: SPI clock
+  connects: GPIO18
+  note: VSPI clock.
+- pin: MISO
+  role: SPI data out
+  connects: GPIO19
+  note: Radio to ESP32.
+- pin: MOSI
+  role: SPI data in
+  connects: GPIO23
+  note: ESP32 to radio.
+- pin: NSS / CS
+  role: SPI chip select
+  connects: GPIO5
+  note: Active LOW.
+- pin: DIO0
+  role: Interrupt (TX/RX done)
+  connects: GPIO26
+  note: Polled by the library in this example.
+- pin: RST
+  role: Reset
+  connects: GPIO14
+  note: Library pulses it during begin().
+- pin: ANT
+  role: Antenna port
+  connects: Matched 433 MHz antenna
+  note: Fit before power; never transmit without it.
+wiring:
+  open_full_size: true
+  image: /assets/visuals/components/wiring/sx1278-lora-module-wiring.svg
+  illustration_alt: Logical wiring for SX1278 LoRa Module; terminal labels rather than physical pin positions
+  summary: 'Long-range 433 MHz LoRa radio on SPI: SCK 18, MISO 19, MOSI 23, NSS 5, DIO0 on GPIO26 and RST on GPIO14.
+    3.3 V only, and never transmit without an antenna.'
+  table_columns:
+  - Component terminal
+  - ESP32 / circuit connection
+  - Purpose and qualification
+  table_rows:
+  - component_pin: 3.3V / VCC
+    esp32_pin: ESP32 3.3 V
+    notes: Regulated 3.3 V only, never 5 V.
+  - component_pin: GND
+    esp32_pin: ESP32 GND
+    notes: Common ground; keep RF ground short.
+  - component_pin: SCK
+    esp32_pin: GPIO18
+    notes: VSPI clock.
+  - component_pin: MISO
+    esp32_pin: GPIO19
+    notes: Radio to ESP32.
+  - component_pin: MOSI
+    esp32_pin: GPIO23
+    notes: ESP32 to radio.
+  - component_pin: NSS / CS
+    esp32_pin: GPIO5
+    notes: Active LOW.
+  - component_pin: DIO0
+    esp32_pin: GPIO26
+    notes: Polled by the library in this example.
+  - component_pin: RST
+    esp32_pin: GPIO14
+    notes: Library pulses it during begin().
+  - component_pin: ANT
+    esp32_pin: Matched 433 MHz antenna
+    notes: Fit before power; never transmit without it.
+  steps:
+  - Fit the 433 MHz antenna first. Confirm 433 MHz operation, power and duty cycle are legal where you are.
+  - Disconnect power. Connect 3.3 V and GND; never use 5 V on this module.
+  - Connect SCK 18, MISO 19, MOSI 23, NSS 5, DIO0 26 and RST 14 with short wires.
+  - Upload the transmitter sketch, then flash a second node with a receive sketch to confirm packets and RSSI.
+code:
+  title: Transmit a numbered packet every 5 seconds
+  filename: sx1278_lora_tx.ino
+  wiring: 3.3V / VCC -> ESP32 3.3 V; GND -> ESP32 GND; SCK -> GPIO18; MISO -> GPIO19; MOSI -> GPIO23; NSS / CS ->
+    GPIO5; DIO0 -> GPIO26; RST -> GPIO14; ANT -> Matched 433 MHz antenna
+  content: "#include <Arduino.h>\n#include <SPI.h>\n#include <LoRa.h>\n\n// Antenna MUST be fitted. Check local\
+    \ 433 MHz rules before transmitting.\nconstexpr long LORA_FREQ = 433E6;\nint counter = 0;\n\nvoid setup() {\n\
+    \  Serial.begin(115200);\n  LoRa.setPins(5, 14, 26);        // NSS, RST, DIO0\n  if (!LoRa.begin(LORA_FREQ))\
+    \ {\n    Serial.println(\"SX1278 start failed - check wiring and 3.3 V supply\");\n    while (true) delay(1000);\n\
+    \  }\n  LoRa.setTxPower(10);            // modest power; obey local limits\n  LoRa.setSyncWord(0x12);      \
+    \   // private network sync word\n  Serial.println(\"LoRa transmitter ready\");\n}\n\nvoid loop() {\n  String\
+    \ packet = \"hello \" + String(counter++);\n  LoRa.beginPacket();\n  LoRa.print(packet);\n  LoRa.endPacket();\
+    \               // blocks until sent\n  Serial.println(\"Sent: \" + packet);\n  delay(5000);               \
+    \     // respect duty-cycle limits\n}\n"
+  notes: Both nodes must share frequency, sync word, spreading factor and bandwidth (library defaults here). endPacket()
+    blocks until transmission finishes. Lower data rates reach further but occupy the channel longer, which duty-cycle
+    rules may forbid.
+output: 'Sent: hello N prints every 5 seconds. A receiving node prints the same text with RSSI typically between
+  -40 dBm nearby and below -110 dBm at long range. Starting failure almost always means wiring or supply problems.'
+how_it_works: 'LoRa uses chirp spread spectrum: each symbol is a frequency sweep, letting the receiver recover signals
+  below the noise floor. Spreading factor, bandwidth and coding rate trade data rate against sensitivity and airtime.
+  The SX1278 handles the radio over SPI; DIO0 signals packet events, and the sync word separates your network from
+  others on the band.'
+applications:
+- Remote sensor nodes across a farm or site
+- Off-grid messaging and telemetry
+- Weather stations beyond WiFi range
+common_mistakes:
+- text: Transmitting with no antenna fitted.
+- text: Powering the module from 5 V.
+- text: Ignoring regional frequency, power and duty-cycle rules.
+- text: Expecting WiFi-like data rates from LoRa.
+troubleshooting:
+- problem: LoRa start failed
+  cause: SPI wiring wrong, 5 V damage, or weak 3.3 V rail.
+  fix: Re-check SCK/MISO/MOSI/NSS, confirm 3.3 V under load, try a known-good module if 5 V was applied.
+- problem: Receiver hears nothing
+  cause: Different frequency, sync word or radio settings between nodes.
+  fix: Match begin() frequency, setSyncWord and defaults on both ends; test close together first.
+- problem: Range is only a few metres
+  cause: Wrong-band or missing antenna, or module inside a metal box.
+  fix: Fit a matched 433 MHz antenna, raise it clear of metal and wiring, then retest.
+faqs:
+- question: SX1278 or SX1276?
+  answer: SX1278 covers the 433 MHz band; SX1276 covers 868/915 MHz. Buy the variant matching your legal band and
+    antenna.
+- question: How far will it reach?
+  answer: Hundreds of metres in built-up areas and kilometres with line of sight and good antennas, at slow data
+    rates. Buildings and terrain dominate.
+- question: Can it talk to LoRaWAN networks?
+  answer: The chip can, but this simple library speaks raw LoRa only. LoRaWAN needs a proper stack, keys and a gateway.
+- question: Why is DIO0 needed?
+  answer: It signals transmit/receive completion. The library polls it here; interrupt-driven designs use it to
+    wake or notify the ESP32.
+sources:
+- title: Semtech SX1278 product page
+  url: https://www.semtech.com/products/wireless-rf/lora-connect/sx1278
+  note: Band, sensitivity and transmit power.
+- title: arduino-LoRa library
+  url: https://github.com/sandeepmistry/arduino-LoRa
+  note: setPins, begin and packet API.
+related_guides:
+- title: ESP32 pinout guide
+  href: /guides/esp32-pinout.html
+  description: Check GPIO roles, strapping pins and ADC banks before wiring.
+- title: Installing Arduino libraries
+  href: /guides/esp32-install-libraries.html
+  description: Install the exact library named on this page.
+related_projects:
+- title: ESP32 IoT Weather Station
+  href: /projects/esp32-iot-weather-station.html
+  description: Battery-friendly environmental logging.
+- title: ESP32 RFID Access Control System
+  href: /projects/esp32-rfid-access-control-system.html
+  description: SPI peripherals and access logic.
+library: LoRa by Sandeep Mistry

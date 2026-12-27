@@ -1,0 +1,207 @@
+slug: dht11-sensor
+name: DHT11 Temperature and Humidity Sensor
+category: Sensors
+difficulty: Beginner
+summary: Read room temperature and relative humidity over one data wire. Cheap and simple, but slow and only roughly
+  accurate - good for learning, not for precision control.
+date_modified: '2026-12-27'
+concise_layout: true
+show_time_estimates: false
+show_pinout_image: false
+board_family: Classic ESP32
+image: /assets/visuals/components/photos/dht11-sensor-illustration.svg
+image_width: 1408
+image_height: 768
+image_alt: Illustration of DHT11 Temperature and Humidity Sensor; not a verified physical pin layout - check your
+  module pin labels
+hide_empty_downloads: true
+setup:
+  items:
+  - label: Board and software
+    value: 'Classic ESP32-WROOM-32 DevKit V1 (30-pin, 3.3 V logic) with the listed GPIOs exposed and unused. Arduino
+      IDE 2.x with the esp32 by Espressif Systems core; select ESP32 Dev Module for a generic WROOM board. Serial
+      Monitor: 115200 baud. Other board families need their own pin map.'
+  - label: Supported hardware
+    value: DHT11 sensor or 3-pin module. Bare sensors need a 10 kOhm pull-up from DATA to 3.3 V; most modules already
+      include one - check your board.
+  - label: Prerequisites and parts
+    value: Jumper wires; a 10 kOhm resistor if your module has no on-board pull-up. Keep the sensor away from the
+      warm ESP32 regulator.
+  - label: Libraries
+    value: Install "DHT sensor library" by Adafruit plus "Adafruit Unified Sensor" from the Library Manager.
+  - label: Expected result
+    value: Temperature in degrees C and humidity in %RH print every 2 seconds, or a clear failure message if the
+      sensor does not answer.
+  - label: Verification status
+    value: Documentation and source review only; not compiled or tested on hardware. The illustration identifies
+      the component family, not a verified physical pin layout. Follow the logical wiring diagram and the labels
+      printed on your actual module.
+related_components:
+- title: SHT31 Temperature and Humidity Sensor
+  href: /components/sht31-sensor.html
+  description: A more accurate I2C upgrade for the same two values.
+- title: BME280 Sensor
+  href: /components/bme280.html
+  description: Adds barometric pressure over I2C.
+- title: ESP32 DevKit power and pins
+  href: /components/esp32-devkit.html
+  description: Check board labels, supply rails and GPIO restrictions.
+eli12: The DHT11 is a small blue sensor that reports how warm the air is and how much moisture it holds. It talks
+  over a single data wire using its own timing-based protocol, and it can only give a fresh reading about once per
+  second.
+electrical:
+  supply: 3.3 V from the ESP32 (sensor range is about 3.3-5.5 V; 3.3 V keeps DATA at safe logic level).
+  signal: Single-wire data on GPIO4 with a 10 kOhm pull-up to 3.3 V (often built into modules).
+  protection: Do not power the module from 5 V with DATA pulled up to 5 V - that puts 5 V on GPIO4. Power from 3.3
+    V instead.
+  basis: DHT11 datasheet values and the Adafruit DHT sensor library API.
+specs:
+- name: Measures
+  value: Temperature and relative humidity
+  why: One part covers the two values most room-climate projects need.
+- name: Temperature range
+  value: 0 to 50 C, about +/-2 C accuracy
+  why: Fine for room monitoring; not for fever, food safety or tight control loops.
+- name: Humidity range
+  value: 20-90 %RH, about +/-5 %RH accuracy
+  why: Expect several percent of error; compare trends rather than absolute values.
+- name: Interface
+  value: Single-wire proprietary protocol on GPIO4
+  why: No I2C address to configure, but timing matters, so use a proven library.
+- name: Sample rate
+  value: At most about 1 reading per second
+  why: Reading faster returns stale or failed values; this sketch waits 2 seconds.
+- name: Resolution
+  value: Whole degrees and whole percent
+  why: Small changes will appear as steps, not smooth curves.
+pinout:
+- pin: VCC / +
+  role: Supply
+  connects: ESP32 3.3 V
+  note: Power from 3.3 V so DATA stays at 3.3 V logic.
+- pin: DATA / OUT
+  role: Single-wire data
+  connects: GPIO4
+  note: Needs a 10 kOhm pull-up to 3.3 V if the module lacks one.
+- pin: GND / -
+  role: Return
+  connects: ESP32 GND
+  note: Common ground with the ESP32.
+wiring:
+  open_full_size: true
+  image: /assets/visuals/components/wiring/dht11-sensor-wiring.svg
+  illustration_alt: Logical wiring for DHT11 Temperature and Humidity Sensor; terminal labels rather than physical
+    pin positions
+  summary: VCC to ESP32 3.3 V, GND to GND, DATA to GPIO4 with a 10 kOhm pull-up to 3.3 V if the module does not
+    include one.
+  table_columns:
+  - Component terminal
+  - ESP32 / circuit connection
+  - Purpose and qualification
+  table_rows:
+  - component_pin: VCC / +
+    esp32_pin: ESP32 3.3 V
+    notes: Power from 3.3 V so DATA stays at 3.3 V logic.
+  - component_pin: DATA / OUT
+    esp32_pin: GPIO4
+    notes: Needs a 10 kOhm pull-up to 3.3 V if the module lacks one.
+  - component_pin: GND / -
+    esp32_pin: ESP32 GND
+    notes: Common ground with the ESP32.
+  steps:
+  - Disconnect power and identify VCC, DATA and GND from the labels on your module - pin order varies between modules.
+  - Connect VCC to 3.3 V, GND to GND and DATA to GPIO4. Add a 10 kOhm resistor between DATA and 3.3 V if your module
+    has no pull-up.
+  - Install the DHT sensor library, upload, and open Serial Monitor at 115200 baud. Breathe gently near the sensor
+    and watch humidity rise.
+code:
+  title: Read temperature and humidity every 2 seconds
+  filename: dht11_sensor.ino
+  wiring: VCC to ESP32 3.3 V, GND to GND, DATA to GPIO4 with a 10 kOhm pull-up to 3.3 V if the module does not include
+    one.
+  content: "#include <DHT.h>\n\n#define DHT_PIN 4\n#define DHT_TYPE DHT11\n\nDHT dht(DHT_PIN, DHT_TYPE);\n\nvoid\
+    \ setup() {\n  Serial.begin(115200);\n  dht.begin();\n}\n\nvoid loop() {\n  delay(2000);  // DHT11 needs about\
+    \ 1 s between readings\n  float humidity = dht.readHumidity();\n  float temperature = dht.readTemperature();\
+    \  // Celsius\n  if (isnan(humidity) || isnan(temperature)) {\n    Serial.println(\"DHT11 read failed - check\
+    \ wiring and pull-up\");\n    return;\n  }\n  Serial.printf(\"Temperature: %.1f C  Humidity: %.1f %%RH\\n\"\
+    , temperature, humidity);\n}\n"
+  notes: readTemperature() returns Celsius by default; pass true for Fahrenheit. Always check isnan() - a failed
+    read returns NaN, not zero.
+output: 'Lines like "Temperature: 27.0 C  Humidity: 58.0 %RH" every 2 seconds. Values move in whole steps and lag
+  behind fast changes; a failure line means the sensor did not answer at all.'
+how_it_works: A capacitive humidity element and a thermistor are measured by a small internal chip, which sends
+  a 40-bit frame over the single data wire when the ESP32 pulls it low to request a reading. The library decodes
+  the pulse timings into temperature and humidity.
+applications:
+- Room temperature and humidity display
+- Greenhouse or terrarium monitoring (rough values)
+- Fan or humidifier on/off control with wide hysteresis
+troubleshooting:
+- problem: Every read fails (NaN)
+  cause: Missing pull-up, swapped DATA/VCC, or wrong pin in code.
+  fix: Confirm module pin labels, add a 10 kOhm pull-up from DATA to 3.3 V, and check DHT_PIN matches your wiring.
+- problem: Readings freeze or repeat for a while
+  cause: Polling faster than the sensor can measure.
+  fix: Wait at least 1-2 seconds between reads; the library caches very recent values.
+- problem: Temperature reads several degrees high
+  cause: Sensor sits near the ESP32 regulator, USB chip or in sunlight.
+  fix: Move the sensor away from heat sources and give it airflow; expect about +/-2 C accuracy even then.
+faqs:
+- question: Can I power the DHT11 from 5 V?
+  answer: The sensor itself tolerates it, but then DATA is pulled up toward 5 V, which must never reach an ESP32
+    GPIO. Power it from 3.3 V instead - it works fine and stays safe.
+- question: Why does my module have only 3 pins while the bare sensor has 4?
+  answer: Modules combine the pull-up resistor and leave the bare sensor's unused pin unconnected. Follow the VCC/DATA/GND
+    labels on your module, not bare-sensor diagrams.
+- question: How accurate is it really?
+  answer: About +/-2 C and +/-5 %RH. Good enough to learn with and to spot trends; choose a better sensor (for example
+    SHT31 or BME280) for decisions that need precision.
+- question: Why do readings only change in whole numbers?
+  answer: The DHT11 reports integer temperature and humidity. Smooth-looking decimals from other sensors come from
+    higher-resolution parts.
+sources:
+- title: Adafruit DHT sensor guide
+  url: https://learn.adafruit.com/dht
+  note: Wiring, pull-up guidance and library usage.
+- title: Adafruit DHT sensor library
+  url: https://github.com/adafruit/DHT-sensor-library
+  note: readTemperature/readHumidity API used in the sketch.
+related_guides:
+- title: ESP32 with DHT11 guide
+  href: /guides/esp32-dht11.html
+  description: Step-by-step first DHT11 readings.
+- title: Read temperature with DHT11
+  href: /guides/read-temperature-dht11.html
+  description: Focused temperature-reading walkthrough.
+- title: Environmental sensors overview
+  href: /guides/environmental-sensors.html
+  description: Compare common climate sensors.
+related_projects:
+- title: IoT Weather Station
+  href: /projects/esp32-iot-weather-station.html
+  description: Publish climate readings from your ESP32.
+- title: OLED Weather Clock
+  href: /projects/esp32-oled-weather-clock.html
+  description: Show temperature and humidity on a display.
+library: DHT sensor library by Adafruit (with Adafruit Unified Sensor)
+quick_facts:
+- label: Measures
+  value: Temperature + humidity
+  why: The two values most room-climate projects start with.
+- label: Data pin
+  value: GPIO4, single wire
+  why: One GPIO is enough; no I2C address to set.
+- label: Accuracy
+  value: About +/-2 C, +/-5 %RH
+  why: Plan wide thresholds; do not design tight control around it.
+- label: Speed
+  value: One fresh reading per second
+  why: Poll every 2 seconds for reliable values.
+- label: Supply
+  value: 3.3 V from ESP32
+  why: Keeps the data line at safe 3.3 V logic.
+common_mistakes:
+- text: Powering the module from 5 V so DATA pulls up to 5 V on a GPIO.
+- text: Forgetting the 10 kOhm pull-up on a bare sensor or module without one.
+- text: Reading every 100 ms and wondering why values repeat or fail.
+- text: Trusting the second decimal place - this sensor reports whole numbers with degrees of error.

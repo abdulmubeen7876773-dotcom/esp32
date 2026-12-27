@@ -1,0 +1,195 @@
+slug: potentiometer-10k
+name: 10k Potentiometer
+category: Input Devices
+difficulty: Beginner
+summary: A 10k rotary potentiometer wired as a voltage divider between 3.3 V and GND, wiper into ADC1 GPIO34 - the
+  classic analog knob for volume, brightness and setpoints.
+date_modified: '2026-12-27'
+concise_layout: true
+show_time_estimates: false
+show_pinout_image: false
+board_family: Classic ESP32
+image: /assets/visuals/components/photos/potentiometer-10k-illustration.svg
+image_width: 1408
+image_height: 768
+image_alt: Branded illustration of 10k Potentiometer; not a verified physical pin layout - check your module pin
+  labels
+hide_empty_downloads: true
+setup:
+  items:
+  - label: Board and software
+    value: 'Classic ESP32-WROOM-32 30-pin DevKit V1 (15 pins per side, antenna at top, USB at bottom) with the listed
+      GPIOs exposed and unused. Arduino IDE 2.x with esp32 by Espressif Systems core; select ESP32 Dev Module for
+      a generic WROOM board. Serial Monitor: 115200 baud.'
+  - label: Supported hardware
+    value: 'Reference: generic 10 kΩ linear (B10K) rotary potentiometer, three terminals. Outer ends go to 3.3 V
+      and GND, centre wiper to GPIO34. Never connect an end to 5 V: the wiper would then feed up to 5 V into the
+      ADC.'
+  - label: Prerequisites and parts
+    value: ESP32 DevKit V1, 10k potentiometer, 3 jumper wires or a breadboard.
+  - label: Libraries
+    value: No external library needed.
+  - label: Expected result
+    value: ADC counts sweep smoothly from near 0 to near 4095 as the knob turns, with millivolt readings from 0
+      to about 3300 mV.
+  - label: Verification status
+    value: Documentation and source review only; not compiled or tested on hardware for this page. The illustration
+      is a branded drawing, not a verified physical pin layout. Follow the logical wiring table and the documentation
+      for your actual module, and check its printed pin labels before powering.
+related_components:
+- title: ESP32 DevKit power and pins
+  href: /components/esp32-devkit.html
+  description: Check board labels, supply rails and GPIO restrictions.
+- title: Analog joystick
+  href: /components/analog-joystick.html
+  description: Two potentiometers in one module.
+- title: Through-hole resistors
+  href: /components/through-hole-resistors.html
+  description: Fixed resistors for divider circuits.
+eli12: A potentiometer is a resistor with a sliding contact. Put 3.3 V on one end and ground on the other, and the
+  middle pin picks off a voltage in between depending on knob position. The ESP32 ADC turns that voltage into a
+  number - a perfect human input knob.
+quick_facts:
+- label: Wiring
+  value: Ends 3.3 V/GND, wiper GPIO34
+  why: Swap ends to reverse direction.
+- label: Value
+  value: 10k linear (B10K)
+  why: 1k-100k also works; 10k is the sweet spot.
+- label: Smoothing
+  value: Average 16 samples
+  why: Kills most ADC jitter.
+- label: Never
+  value: 5 V on either end
+  why: Wiper could feed 5 V into the ADC.
+electrical:
+  supply: Ends across ESP32 3.3 V and GND; total current about 0.33 mA at 10 kΩ.
+  signal: Wiper to GPIO34 (ADC1, input-only). Voltage range 0 to 3.3 V matches the ADC with 11 dB attenuation.
+  protection: Never wire an end to 5 V. No extra resistor needed; the pot itself limits current.
+  basis: Standard potentiometer divider behaviour and ESP32 ADC documentation.
+specs:
+- name: Resistance
+  value: 10 kΩ total (B10K linear)
+  why: Linear taper suits position/setpoint use; log taper suits audio volume.
+- name: Divider current
+  value: About 0.33 mA at 3.3 V
+  why: Negligible load on the 3.3 V rail.
+- name: Wiper range
+  value: 0 to 3.3 V
+  why: Full ADC range with ADC_11db attenuation.
+- name: ADC pin
+  value: GPIO34 (ADC1)
+  why: WiFi-safe; input-only pin is fine for a wiper.
+- name: Resolution
+  value: 12-bit, 0-4095 counts
+  why: Real usable resolution is lower due to ADC noise; average samples.
+- name: Rotation
+  value: About 270-300 degrees typical
+  why: End stops define 0% and 100%.
+pinout:
+- pin: End A (left)
+  role: Divider top
+  connects: ESP32 3.3 V
+  note: Swap with End B to reverse knob direction.
+- pin: Wiper (centre)
+  role: Variable voltage
+  connects: GPIO34 (ADC1)
+  note: 0-3.3 V depending on position.
+- pin: End B (right)
+  role: Divider bottom
+  connects: ESP32 GND
+  note: Common ground.
+wiring:
+  open_full_size: true
+  image: /assets/visuals/components/wiring/potentiometer-10k-wiring.svg
+  illustration_alt: Logical wiring for 10k Potentiometer; terminal labels rather than physical pin positions
+  summary: End A (left) to ESP32 3.3 V; Wiper (centre) to GPIO34 (ADC1); End B (right) to ESP32 GND.
+  table_columns:
+  - Component terminal
+  - ESP32 / circuit connection
+  - Purpose and qualification
+  table_rows:
+  - component_pin: End A (left)
+    esp32_pin: ESP32 3.3 V
+    notes: Swap with End B to reverse knob direction.
+  - component_pin: Wiper (centre)
+    esp32_pin: GPIO34 (ADC1)
+    notes: 0-3.3 V depending on position.
+  - component_pin: End B (right)
+    esp32_pin: ESP32 GND
+    notes: Common ground.
+  steps:
+  - Disconnect power. Confirm your actual module pin labels and supply requirements before wiring; check your module
+    pin labels against the table.
+  - Connect each terminal exactly as listed for the 30-pin ESP32 DevKit V1 (Classic ESP32, 3.3 V logic; never connect
+    5 V to a GPIO).
+  - Double-check power and ground, then power up, upload the sketch and open Serial Monitor at 115200 baud to verify
+    the expected result.
+code:
+  title: Read knob position as counts, millivolts and percent
+  filename: potentiometer_10k.ino
+  wiring: End A (left) to ESP32 3.3 V; Wiper (centre) to GPIO34 (ADC1); End B (right) to ESP32 GND.
+  content: "const int POT_PIN = 34;  // ADC1, input-only\n\nvoid setup() {\n  Serial.begin(115200);\n  analogReadResolution(12);\n\
+    \  analogSetPinAttenuation(POT_PIN, ADC_11db);\n}\n\nvoid loop() {\n  long sum = 0;\n  for (int i = 0; i < 16;\
+    \ i++) sum += analogRead(POT_PIN);\n  int counts = sum / 16;\n  int mv = analogReadMilliVolts(POT_PIN);\n  int\
+    \ percent = map(counts, 0, 4095, 0, 100);\n  Serial.printf(\"Counts=%d  mV=%d  Percent=%d%%\\n\", counts, mv,\
+    \ percent);\n  delay(200);\n}\n"
+  notes: analogReadMilliVolts uses the ESP32 factory calibration and is more accurate than counts*3300/4095. The
+    top and bottom few percent of travel may not reach exactly 0/4095; map your measured end values if that matters.
+output: Counts, millivolts and percent track the knob smoothly. Small jitter of a few counts at rest is normal ADC
+  noise.
+how_it_works: 'The resistive track forms a divider: wiper voltage equals 3.3 V times the fraction of track resistance
+  below the wiper. The ADC samples that voltage against its reference and returns a 12-bit count proportional to
+  position.'
+applications:
+- Volume/brightness knob
+- Setpoint and threshold adjustment
+- Servo angle control input
+- Menu scrolling and parameter tuning
+common_mistakes:
+- text: Connecting one end to 5 V, exposing the ADC to 5 V.
+- text: Leaving one end unconnected and reading a floating wiper.
+- text: Using an ADC2 pin that conflicts with WiFi.
+- text: Expecting perfectly stable counts without averaging.
+troubleshooting:
+- problem: Counts jump wildly or float
+  cause: Wiper not connected, or an end left unconnected.
+  fix: Check all three terminals; a floating wiper picks up noise.
+- problem: Direction reversed
+  cause: Ends swapped relative to expectation.
+  fix: Swap the 3.3 V and GND ends, or invert in code with 4095-counts.
+- problem: Never reaches full scale
+  cause: ADC attenuation or end-stop travel limits.
+  fix: Use ADC_11db and map measured min/max counts in code.
+faqs:
+- question: Why 10k and not 1k or 100k?
+  answer: 10k draws little current yet keeps source impedance low enough for accurate ADC sampling. 1k wastes power;
+    100k can read inaccurately with fast sampling.
+- question: Linear or logarithmic taper?
+  answer: Linear (B) for position and setpoints; logarithmic (A) feels natural for audio volume.
+- question: Can I use it as a variable resistor instead?
+  answer: Yes, using wiper plus one end, but for ADC input the three-wire divider is the right connection.
+- question: Which ADC pins are safe with WiFi?
+  answer: ADC1 pins GPIO32-39. GPIO34 is input-only, ideal for a wiper.
+sources:
+- title: Adafruit analog inputs lesson
+  url: https://learn.adafruit.com/adafruit-arduino-lesson-8-analog-inputs
+  note: Potentiometer divider wiring and reading.
+- title: Espressif ESP32 ADC documentation
+  url: https://docs.espressif.com/projects/esp-idf/en/latest/esp32/api-reference/peripherals/adc_oneshot.html
+  note: ADC1 channels and attenuation behaviour.
+related_guides:
+- title: Reading analog sensors
+  href: /guides/reading-analog-sensors.html
+  description: ADC pins, attenuation, averaging and voltage conversion on ESP32.
+- title: Analog inputs
+  href: /guides/analog-inputs.html
+  description: How analogRead and ADC resolution work on the classic ESP32.
+related_projects:
+- title: ESP32 Web PWM Slider
+  href: /projects/esp32-web-pwm-slider.html
+  description: Brightness control pattern a knob can also drive.
+- title: ESP32 Rotary Encoder Menu
+  href: /projects/esp32-rotary-encoder-menu.html
+  description: Digital alternative for menu input.
+library: None (ESP32 core analogRead)

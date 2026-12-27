@@ -1,0 +1,240 @@
+slug: tp4056-charger-module
+name: TP4056 Charger Module
+category: Power Components
+difficulty: Intermediate
+summary: Charges a single 18650 lithium-ion cell from 5 V USB. Use the protection version (OUT+/OUT-), set charge
+  current for your cell, and never power the ESP32 directly from OUT without a regulator.
+date_modified: '2026-12-27'
+concise_layout: true
+show_time_estimates: false
+show_pinout_image: false
+board_family: Classic ESP32
+image: /assets/visuals/components/photos/tp4056-charger-module-illustration.svg
+image_width: 1408
+image_height: 768
+image_alt: Illustration of TP4056 Charger Module; check your module pin labels
+hide_empty_downloads: true
+setup:
+  items:
+  - label: Board and software
+    value: 'Classic ESP32-WROOM-32 30-pin DevKit V1, Arduino IDE 2.x with esp32 by Espressif Systems core 3.x. Serial
+      Monitor: 115200 baud. Other ESP32 families need their own pin map.'
+  - label: Supported hardware
+    value: TP4056 module WITH protection (DW01 + dual MOSFET, marked OUT+ and OUT-; often sold as TP4056 with protection
+      / 03962A style). Single-cell 3.7 V lithium-ion (18650) only.
+  - label: Prerequisites and parts
+    value: A genuine single 18650 cell with known capacity, a 5 V USB supply, and a multimeter. Read the lithium
+      safety notes before first charge.
+  - label: Libraries
+    value: No library. The example only reads battery voltage through a resistor divider on ADC1 GPIO34.
+  - label: Expected result
+    value: Red LED while charging, blue/green LED when full. The sketch prints estimated cell voltage through the
+      divider.
+  - label: Verification status
+    value: Documentation and source review only; not compiled or tested on hardware. The illustration identifies
+      the module family, not a verified physical pin layout. Follow the logical wiring table and the labels printed
+      on your actual module.
+quick_facts:
+- label: Input
+  value: 5 V USB on IN+/IN-
+  why: Charging only; not a project supply.
+- label: Cell
+  value: One 18650 on B+/B-
+  why: Observe polarity before connecting.
+- label: Version
+  value: Protection type with OUT+/OUT-
+  why: Guard chip protects the cell.
+- label: Charge current
+  value: Resistor-set, up to 1 A
+  why: Match it to cell capacity (about 0.5C max).
+- label: ESP32 power
+  value: Regulator required after OUT
+  why: Never wire OUT straight to 3.3 V or GPIO.
+related_components:
+- title: ESP32 DevKit power and pins
+  href: /components/esp32-devkit.html
+  description: Check board labels, supply rails and GPIO restrictions.
+- title: Through-Hole Resistors
+  href: /components/through-hole-resistors.html
+  description: Divider and pull-up resistor selection.
+eli12: 'The TP4056 is a careful single-cell lithium charger: it pushes constant current, then holds 4.2 V while
+  the current tapers, then stops. The protection version adds a guard chip that disconnects the cell if voltage
+  or current goes out of bounds.
+
+
+  It is a charger, not a power supply for your project. The OUT terminals follow raw cell voltage (about 3.0-4.2
+  V), which is too high for a 3.3 V pin and too low and variable for reliable ESP32 running without a regulator.'
+electrical:
+  supply: IN+ from 5 V USB (4.5-5.5 V), IN- to USB GND. Cell on B+/B-. Load, if any, on OUT+/OUT- through a proper
+    3.3 V regulator or boost stage.
+  signal: 'No data interface. CHRG/STDBY LEDs show state. Optional voltage sense: B+/OUT+ via 100k/100k divider
+    into GPIO34 (ADC1).'
+  protection: Single 18650 lithium-ion only; never NiMH, LiFePO4, multi-cell packs or a damaged/swollen cell. Set
+    charge current to at most about 0.5C of cell capacity. OUT up to 4.2 V must never touch ESP32 3.3 V or GPIO.
+  basis: TP4056 datasheet and common protection-module documentation.
+specs:
+- name: Input
+  value: 5 V USB, 4.5-5.5 V
+  why: A phone charger or USB port; current follows the charge setting.
+- name: Cell type
+  value: Single-cell 3.7 V lithium-ion (18650)
+  why: Not for LiFePO4 (3.2 V), NiMH or series packs.
+- name: Charge voltage
+  value: 4.2 V fixed
+  why: Correct for standard lithium-ion chemistry.
+- name: Charge current
+  value: Set by Rprog resistor; 1 A max, many modules ship at 1 A
+  why: 1.2 kohm gives 1 A; use about 0.5C or less for cell life.
+- name: Protection version
+  value: 'DW01 guard: over-charge, over-discharge, over-current'
+  why: Buy the OUT+/OUT- version for project use.
+- name: Output OUT
+  value: Raw cell voltage, roughly 3.0-4.2 V
+  why: Needs a regulator before powering an ESP32.
+pinout:
+- pin: IN+
+  role: Charge input
+  connects: 5 V USB positive
+  note: 4.5-5.5 V only.
+- pin: IN-
+  role: Charge return
+  connects: USB GND
+  note: Common with cell negative on most modules.
+- pin: B+
+  role: Cell positive
+  connects: 18650 positive terminal
+  note: Check polarity twice; reverse can destroy module and cell.
+- pin: B-
+  role: Cell negative
+  connects: 18650 negative terminal
+  note: Direct cell connection, before protection MOSFETs.
+- pin: OUT+
+  role: Protected output
+  connects: Input of your 3.3 V regulator/boost stage
+  note: Raw cell voltage 3.0-4.2 V; never ESP32 3.3 V pin directly.
+- pin: OUT-
+  role: Protected return
+  connects: Regulator GND and ESP32 GND
+  note: Common ground.
+- pin: Divider sense (optional)
+  role: Battery voltage monitor
+  connects: OUT+ -> 100k -> GPIO34 -> 100k -> GND
+  note: Halves voltage for ADC1; drains a tiny current continuously.
+wiring:
+  open_full_size: true
+  image: /assets/visuals/components/wiring/tp4056-charger-module-wiring.svg
+  illustration_alt: Logical wiring for TP4056 Charger Module; terminal labels rather than physical pin positions
+  summary: Charges a single 18650 lithium-ion cell from 5 V USB. Use the protection version (OUT+/OUT-), set charge
+    current for your cell, and never power the ESP32 directly from OUT without a regulator.
+  table_columns:
+  - Component terminal
+  - ESP32 / circuit connection
+  - Purpose and qualification
+  table_rows:
+  - component_pin: IN+
+    esp32_pin: 5 V USB positive
+    notes: 4.5-5.5 V only.
+  - component_pin: IN-
+    esp32_pin: USB GND
+    notes: Common with cell negative on most modules.
+  - component_pin: B+
+    esp32_pin: 18650 positive terminal
+    notes: Check polarity twice; reverse can destroy module and cell.
+  - component_pin: B-
+    esp32_pin: 18650 negative terminal
+    notes: Direct cell connection, before protection MOSFETs.
+  - component_pin: OUT+
+    esp32_pin: Input of your 3.3 V regulator/boost stage
+    notes: Raw cell voltage 3.0-4.2 V; never ESP32 3.3 V pin directly.
+  - component_pin: OUT-
+    esp32_pin: Regulator GND and ESP32 GND
+    notes: Common ground.
+  - component_pin: Divider sense (optional)
+    esp32_pin: OUT+ -> 100k -> GPIO34 -> 100k -> GND
+    notes: Halves voltage for ADC1; drains a tiny current continuously.
+  steps:
+  - 'Inspect the cell: no dents, swelling, torn wrapper or unknown history. Confirm the module is the protection
+    version with OUT+/OUT-.'
+  - With no USB connected, wire B+ to cell positive and B- to cell negative. Double-check polarity with a multimeter.
+  - Verify the Rprog resistor suits your cell (1 A only for cells of 2000 mAh or more; smaller cells need a larger
+    resistor).
+  - Connect 5 V USB to IN+/IN-. Red LED means charging; blue/green means full. Charge on a non-flammable surface
+    and do not leave unattended.
+  - For project power, feed OUT+/OUT- into a 3.3 V regulator or boost converter first, then to the ESP32. Optionally
+    add the divider to GPIO34.
+code:
+  title: Estimate cell voltage through a divider (ADC1 GPIO34)
+  filename: tp4056_battery_voltage.ino
+  wiring: IN+ -> 5 V USB positive; IN- -> USB GND; B+ -> 18650 positive terminal; B- -> 18650 negative terminal;
+    OUT+ -> Input of your 3.3 V regulator/boost stage; OUT- -> Regulator GND and ESP32 GND; Divider sense (optional)
+    -> OUT+ -> 100k -> GPIO34 -> 100k -> GND
+  content: "#include <Arduino.h>\n\n// OUT+ -> 100k -> GPIO34 -> 100k -> GND  (divider ratio 2.0)\nconstexpr int\
+    \ PIN_BATT = 34;\nconstexpr float DIVIDER_RATIO = 2.0f;\n// Calibrate: measure OUT+ with a multimeter and adjust\
+    \ this factor.\nconstexpr float CALIBRATION = 1.00f;\n\nvoid setup() {\n  Serial.begin(115200);\n  analogReadResolution(12);\n\
+    \  analogSetPinAttenuation(PIN_BATT, ADC_11db);\n  Serial.println(\"Battery voltage monitor (estimate only)\"\
+    );\n}\n\nvoid loop() {\n  uint32_t sum = 0;\n  for (int i = 0; i < 16; i++) sum += analogReadMilliVolts(PIN_BATT);\n\
+    \  float pinMv = sum / 16.0f;\n  float battV = pinMv * DIVIDER_RATIO * CALIBRATION / 1000.0f;\n  Serial.printf(\"\
+    Cell voltage approx %.2f V\\n\", battV);\n  delay(1000);\n}\n"
+  notes: While USB charging is connected this reads charger-held voltage, not resting state of charge. The always-connected
+    divider drains roughly 20 uA; use a switched divider for long storage. ESP32 ADC readings are approximate, so
+    calibrate against a multimeter and never use this as the only over-discharge protection.
+output: A rested full cell reads near 4.1-4.2 V, a half-used cell around 3.7 V, and a nearly empty cell approaches
+  3.0 V where protection disconnects OUT. During charging the red LED is lit and voltage climbs toward 4.2 V.
+how_it_works: 'The TP4056 charges in two phases: constant current (set by Rprog) until the cell reaches 4.2 V, then
+  constant voltage while current tapers to about 10 percent, where it terminates. The DW01 protection chip watches
+  cell voltage and current through the dual MOSFETs and disconnects OUT on over-charge, over-discharge or short
+  circuit. There is no load-sharing (power-path) circuit, so running a load while charging can confuse charge termination.'
+applications:
+- 18650-powered ESP32 sensor nodes
+- Portable instruments with USB recharging
+- Solar trickle projects with a suitable 5 V front end
+common_mistakes:
+- text: Powering the ESP32 directly from OUT+ into the 3.3 V pin.
+- text: Charging LiFePO4, NiMH or multi-cell packs on a single-cell 4.2 V charger.
+- text: Using the 1 A default on a small or unknown cell.
+- text: Reversing B+/B- or using a damaged, swollen or salvaged cell of unknown history.
+troubleshooting:
+- problem: Both LEDs off with USB connected
+  cause: No cell, reversed cell, or protection tripped.
+  fix: Remove USB, check cell polarity and voltage; a deeply discharged cell may need careful recovery or replacement.
+- problem: Charge never finishes (red LED for many hours)
+  cause: Load connected to OUT during charging, or charge current too high for a weak cell.
+  fix: Disconnect the load while charging and verify Rprog against cell capacity.
+- problem: ESP32 browns out from OUT
+  cause: Raw cell voltage sags under WiFi current peaks without a regulator.
+  fix: Add a proper 3.3 V regulator/boost stage with adequate capacitors between OUT and the ESP32.
+faqs:
+- question: Can I run the ESP32 while charging?
+  answer: Not cleanly. This module has no power-path/load-sharing, so the load steals charge current and termination
+    may never trigger. Charge first, then run, or use a charger with load sharing.
+- question: Which version should I buy?
+  answer: The protection version with OUT+/OUT- (DW01 + MOSFETs). The bare version leaves over-discharge protection
+    entirely to you.
+- question: How do I set a lower charge current?
+  answer: 'Change Rprog: about 2.4 kohm gives 500 mA, 4.7 kohm about 250 mA. Stay near or below 0.5C of the cell
+    capacity.'
+- question: Why not connect OUT to the DevKit 5 V pin?
+  answer: OUT is 3.0-4.2 V, below what the onboard regulator needs for a stable 3.3 V, so WiFi peaks cause brownouts.
+    Use a boost to 5 V or a low-dropout 3.3 V regulator instead.
+sources:
+- title: TP4056 datasheet
+  url: https://dlnmh9ip6v2uc.cloudfront.net/datasheets/Prototyping/TP4056.pdf
+  note: Charge phases, Rprog current setting and termination.
+- title: Adafruit LiPo charger guide
+  url: https://learn.adafruit.com/adafruit-micro-lipo-and-mini-lipo-battery-chargers
+  note: Safe single-cell charging practice and load-sharing explanation.
+related_guides:
+- title: Reading analog sensors
+  href: /guides/reading-analog-sensors.html
+  description: ADC1 pins, attenuation and voltage-divider basics.
+- title: ESP32 deep sleep
+  href: /guides/esp32-deep-sleep.html
+  description: Cut battery drain in always-on projects.
+related_projects:
+- title: ESP32 IoT Weather Station
+  href: /projects/esp32-iot-weather-station.html
+  description: Battery-friendly environmental logging.
+- title: ESP32 Vibration Monitor
+  href: /projects/esp32-vibration-monitor.html
+  description: Log sensor events over time.
+library: None (built-in ADC functions)

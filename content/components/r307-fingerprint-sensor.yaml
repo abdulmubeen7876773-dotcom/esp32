@@ -1,0 +1,228 @@
+slug: r307-fingerprint-sensor
+name: 'R307 Fingerprint Sensor with ESP32: UART2 Enrol and Match'
+category: Input Devices
+difficulty: Intermediate
+summary: Connect an R307 optical fingerprint module over UART2 (GPIO16 RX, GPIO17 TX) at 3.3 V, enrol fingers with
+  the Adafruit Fingerprint library, then match prints against templates stored in the sensor.
+date_modified: '2026-12-27'
+concise_layout: true
+show_time_estimates: false
+board_family: Classic ESP32
+image: /assets/visuals/components/photos/r307-fingerprint-sensor-illustration.svg
+image_width: 1408
+image_height: 768
+image_alt: Illustration of R307 Fingerprint Sensor; not a verified physical pin layout
+hide_empty_downloads: true
+setup:
+  items:
+  - label: Board and software
+    value: '30-pin ESP32-WROOM-32 DevKit V1 (15 pins per side, antenna at top, USB at bottom), 3.3 V logic. Arduino
+      IDE 2.x with esp32 by Espressif Systems 3.x; select ESP32 Dev Module for a generic WROOM board. Serial Monitor:
+      115200 baud unless the sketch says otherwise.'
+  - label: Supported hardware
+    value: 'R307 (or compatible ZFM/R30x-series) optical fingerprint module with a 6-wire tail: VCC, GND, TX, RX
+      and touch/wake lines on many versions. Pin order on the tail varies, so read the module''s own documentation
+      or silkscreen before wiring.'
+  - label: Prerequisites and parts
+    value: 'Complete the install-libraries lesson. Enrolment is a separate step: run an enrol sketch first to store
+      templates, then run the matching sketch. Keep a record of which ID belongs to which finger.'
+  - label: Libraries
+    value: Install 'Adafruit Fingerprint Sensor Library' from Library Manager. It speaks the R30x/ZFM packet protocol
+      used by the R307.
+  - label: Expected result
+    value: After enrolment, placing an enrolled finger prints its ID and a confidence score; an unknown finger prints
+      'No match'.
+  - label: Verification status
+    value: Documentation and source review only; not compiled or tested on hardware in this draft. The illustration
+      identifies the component family, not a verified physical pin layout. Follow the logical wiring table and the
+      labels printed on your actual module.
+related_components:
+- title: MFRC522 RFID reader
+  href: /components/mfrc522-rfid-reader.html
+  description: Card-based access as an alternative or second factor.
+- title: ESP32 DevKit power and pins
+  href: /components/esp32-devkit.html
+  description: UART2 pins and 3.3 V rail limits.
+eli12: 'The sensor takes a picture of your fingerprint, turns it into a mathematical template, and stores templates
+  in its own memory. The ESP32 never sees the fingerprint image: it just asks over serial ''whose finger is this?''
+  and gets back an ID number and a confidence score.'
+quick_facts:
+- label: Interface
+  value: UART (TTL serial), 57600 baud default
+  why: Two wires plus power; templates stay in the sensor.
+- label: ESP32 pins
+  value: GPIO16 RX, GPIO17 TX (UART2)
+  why: Keeps USB Serial free for debugging.
+- label: Supply
+  value: 3.3 V
+  why: Match the module version; check your datasheet.
+- label: Storage
+  value: Templates stored in sensor flash (hundreds of IDs)
+  why: The ESP32 only receives ID + confidence.
+- label: First step
+  value: Enrol before matching
+  why: Matching an empty database always fails.
+electrical:
+  supply: VCC to ESP32 3.3 V. The R307 is a 3.3 V module; do not power it from 5 V unless your exact module's datasheet
+    says so.
+  signal: 'UART2 at 57600 baud: sensor TX to GPIO16 (ESP32 RX), sensor RX to GPIO17 (ESP32 TX). Cross TX/RX; 3.3
+    V TTL levels.'
+  protection: Never feed 5 V logic into GPIO16. If your module variant is a 5 V version, use a level shifter on
+    its TX line or choose the 3.3 V version.
+  basis: R307 datasheet supply and UART interface; Adafruit library protocol implementation.
+specs:
+- name: Sensor
+  value: Optical fingerprint module (R307)
+  why: Works best with clean, dry fingers placed flat.
+- name: Interface
+  value: UART TTL, default 57600 baud
+  why: Packet protocol handled by the library.
+- name: Supply
+  value: 3.3 V DC (module dependent)
+  why: Confirm against your module's datasheet before powering.
+- name: Template storage
+  value: On-module flash, ID-addressed
+  why: Exact capacity varies by variant (often 500-1000).
+- name: Match output
+  value: Template ID + confidence score
+  why: Set a confidence threshold for your application.
+- name: Security level
+  value: Convenience biometric, not high security
+  why: Do not use as the only factor for valuables or safety.
+pinout:
+- pin: VCC
+  role: Module supply
+  connects: ESP32 3.3 V
+  note: 3.3 V version; verify your module first.
+- pin: GND
+  role: Common ground
+  connects: ESP32 GND
+  note: Required for UART signalling.
+- pin: TX (sensor)
+  role: Sensor serial output
+  connects: GPIO16 (ESP32 UART2 RX)
+  note: Cross TX to RX.
+- pin: RX (sensor)
+  role: Sensor serial input
+  connects: GPIO17 (ESP32 UART2 TX)
+  note: Cross RX to TX.
+- pin: Touch / wake (if fitted)
+  role: Finger-detect output
+  connects: Not connected
+  note: Optional; can wake the ESP32 from sleep on some variants.
+show_pinout_image: false
+wiring:
+  open_full_size: true
+  image: /assets/visuals/components/wiring/r307-fingerprint-sensor-wiring.svg
+  illustration_alt: Logical wiring for R307 Fingerprint Sensor; terminal labels rather than physical pin positions
+  summary: VCC to 3.3 V, GND to GND, sensor TX to GPIO16, sensor RX to GPIO17. Touch/wake line unused in this sketch.
+  table_columns:
+  - Component terminal
+  - ESP32 / circuit connection
+  - Purpose and qualification
+  table_rows:
+  - component_pin: VCC
+    esp32_pin: ESP32 3.3 V
+    notes: 3.3 V version; verify your module first.
+  - component_pin: GND
+    esp32_pin: ESP32 GND
+    notes: Required for UART signalling.
+  - component_pin: TX (sensor)
+    esp32_pin: GPIO16 (ESP32 UART2 RX)
+    notes: Cross TX to RX.
+  - component_pin: RX (sensor)
+    esp32_pin: GPIO17 (ESP32 UART2 TX)
+    notes: Cross RX to TX.
+  - component_pin: Touch / wake (if fitted)
+    esp32_pin: Not connected
+    notes: Optional; can wake the ESP32 from sleep on some variants.
+  steps:
+  - Disconnect power and confirm your module's tail pin order from its documentation; colours are not standardised.
+  - Connect VCC to 3.3 V, GND to GND, sensor TX to GPIO16 and sensor RX to GPIO17.
+  - Install the Adafruit Fingerprint Sensor Library. Run the library's enrol example (set to Serial2 on GPIO16/17)
+    and enrol at least one finger, noting its ID.
+  - Upload this matching sketch and test enrolled and unenrolled fingers.
+code:
+  title: Match a finger against enrolled templates
+  filename: r307_fingerprint_match.ino
+  wiring: VCC to 3.3 V, GND to GND, sensor TX to GPIO16, sensor RX to GPIO17. Touch/wake line unused in this sketch.
+  content: "#include <Adafruit_Fingerprint.h>\n\n// UART2: RX = GPIO16, TX = GPIO17\nAdafruit_Fingerprint finger\
+    \ = Adafruit_Fingerprint(&Serial2);\n\nvoid setup() {\n  Serial.begin(115200);\n  Serial2.begin(57600, SERIAL_8N1,\
+    \ 16, 17);\n  finger.begin(57600);\n  if (finger.verifyPassword()) {\n    Serial.println(\"Fingerprint sensor\
+    \ found\");\n  } else {\n    Serial.println(\"Sensor not found: check wiring, 3.3 V supply and baud\");\n  \
+    \  while (true) delay(1000);\n  }\n  finger.getTemplateCount();\n  Serial.print(\"Enrolled templates: \");\n\
+    \  Serial.println(finger.templateCount);\n  if (finger.templateCount == 0)\n    Serial.println(\"Database empty:\
+    \ run an enrol sketch first\");\n}\n\nvoid loop() {\n  uint8_t p = finger.getImage();\n  if (p != FINGERPRINT_OK)\
+    \ { delay(100); return; }   // no finger yet\n  p = finger.image2Tz();\n  if (p != FINGERPRINT_OK) { Serial.println(\"\
+    Image too messy, try again\"); return; }\n  p = finger.fingerSearch();\n  if (p == FINGERPRINT_OK) {\n    Serial.print(\"\
+    Match! ID \");\n    Serial.print(finger.fingerID);\n    Serial.print(\"  confidence \");\n    Serial.println(finger.confidence);\n\
+    \  } else {\n    Serial.println(\"No match\");\n  }\n  delay(1000);   // let the finger lift before the next\
+    \ scan\n}\n"
+  notes: 'Enrolment caveat: this sketch only matches. Templates must first be created with an enrol sketch (the
+    library ships one) using the same UART2 pins and baud. Deleting templates and changing the sensor password/baud
+    are also library calls; record any changes or you can lock yourself out of the module.'
+output: 'On boot: ''Fingerprint sensor found'' and the enrolled template count. An enrolled finger prints its ID
+  and confidence (higher is a better match); an unknown finger prints ''No match''. A messy placement asks you to
+  try again.'
+common_mistakes:
+- text: Sensor not found at boot — Swap TX/RX, confirm 57600 baud and 3.3 V, and re-check the module pinout.
+- text: Every finger says 'No match' — Check the printed template count; enrol on this module first.
+- text: Matches are unreliable — Clean the window, place the finger flat and centred, enrol the same finger twice
+    at slightly different angles.
+- text: Works on USB power but resets on battery — Use a stable 3.3 V rail with adequate current and short wires;
+    add bulk capacitance near the module.
+how_it_works: The module captures an image, extracts minutiae into a template, and searches its stored templates
+  internally. Communication is a checksummed packet protocol over UART; the library wraps enrol, search, delete
+  and count operations. The ESP32 receives only result codes, IDs and confidence values.
+applications:
+- Door locks and locker access (with a backup entry method)
+- Attendance and check-in terminals
+- Personalised settings per recognised user
+troubleshooting:
+- problem: Sensor not found at boot
+  cause: TX/RX not crossed, wrong baud, wrong supply, or tail pin order differs.
+  fix: Swap TX/RX, confirm 57600 baud and 3.3 V, and re-check the module pinout.
+- problem: Every finger says 'No match'
+  cause: No templates enrolled, or enrolment was done on a different module.
+  fix: Check the printed template count; enrol on this module first.
+- problem: Matches are unreliable
+  cause: Dirty sensor window, dry/wet fingers, or partial placement.
+  fix: Clean the window, place the finger flat and centred, enrol the same finger twice at slightly different angles.
+- problem: Works on USB power but resets on battery
+  cause: Supply dips during image capture and backlight current peaks.
+  fix: Use a stable 3.3 V rail with adequate current and short wires; add bulk capacitance near the module.
+faqs:
+- question: Do I need to enrol fingers before this sketch works?
+  answer: Yes. Matching searches templates stored in the sensor, and a new module has none. Run the library's enrol
+    example first (same GPIO16/17 wiring), note each ID, then use this matching sketch.
+- question: Where are fingerprints stored, and can I read them out?
+  answer: Templates live in the sensor's own flash. The library can count, search and delete them, but you cannot
+    extract a fingerprint image or move templates to another module in any practical way.
+- question: Can I power the R307 from 5 V?
+  answer: Only if your exact module variant's datasheet allows it. The common R307 is a 3.3 V part, and its TX line
+    must never drive 5 V into GPIO16. When in doubt, use 3.3 V.
+- question: Is this secure enough for a front door?
+  answer: 'Treat it as convenience security. Optical sensors can be fooled by lifted prints, and power or module
+    failure must not lock you out: always keep a key or PIN backup.'
+sources:
+- title: R307 fingerprint module datasheet (Hangzhou Grow)
+  url: https://www.hzgrow.com/
+  note: Supply, UART interface and protocol overview.
+- title: Adafruit Fingerprint Sensor Library (GitHub)
+  url: https://github.com/adafruit/Adafruit-Fingerprint-Sensor-Library
+  note: Enrol, search and template management API.
+- title: Adafruit optical fingerprint sensor guide
+  url: https://learn.adafruit.com/adafruit-optical-fingerprint-sensor
+  note: Wiring and enrolment workflow for this sensor family.
+related_guides:
+- title: Install Arduino libraries for ESP32
+  href: /guides/esp32-install-libraries.html
+  description: Install the Adafruit Fingerprint library correctly.
+- title: ESP32 pinout guide
+  href: /guides/esp32-pinout.html
+  description: Why UART2 uses GPIO16/17 and stays off the USB pins.
+related_projects:
+- title: ESP32 Smart Door Lock
+  href: /projects/esp32-smart-door-lock.html
+  description: Combine fingerprint match with a lock actuator and backup entry.
+library: Adafruit Fingerprint Sensor Library

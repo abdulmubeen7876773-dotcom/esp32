@@ -1,0 +1,231 @@
+slug: battery-18650-holder
+name: 18650 Li-ion Cell and Holder
+category: Power Components
+difficulty: Intermediate
+summary: Power an ESP32 project from one 18650 Li-ion cell (3.0-4.2 V) through a proper regulator, and monitor cell
+  voltage safely with a divider into GPIO34.
+date_modified: '2026-12-27'
+concise_layout: true
+show_time_estimates: false
+show_pinout_image: false
+board_family: Classic ESP32
+image: /assets/visuals/components/photos/battery-18650-holder-illustration.svg
+image_width: 1408
+image_height: 768
+image_alt: Illustration of 18650 Li-ion Cell and Holder; not a verified physical pin layout
+hide_empty_downloads: true
+setup:
+  items:
+  - label: Board and software
+    value: 'Classic ESP32-WROOM-32 30-pin DevKit V1 (15 pins per side), Arduino IDE 2.x, esp32 by Espressif Systems
+      core. Select ESP32 Dev Module for a generic WROOM board. Serial Monitor: 115200 baud unless the code says
+      otherwise. Other ESP32 families need their own pin map.'
+  - label: Supported hardware
+    value: One quality 18650 cell (protected preferred) in a holder with clear polarity, a buck-boost 3.3 V regulator
+      or boost-to-5 V module rated for ESP32 current peaks, two 100 k ohm resistors, 100 nF capacitor. A proper
+      Li-ion charger (e.g. TP4056 module) for charging, used as its documentation directs.
+  - label: Prerequisites and parts
+    value: Multimeter to verify cell voltage and polarity before connecting anything. Understand that a bare cell
+      can deliver damaging short-circuit current.
+  - label: Libraries
+    value: No library needed; analogReadMilliVolts is in the core.
+  - label: Expected result
+    value: Serial Monitor prints estimated cell voltage every two seconds, starting near 4.2 V on a full cell and
+      falling as it discharges.
+  - label: Verification status
+    value: Documentation and source review only. Not compiled or tested on hardware. The illustration is not a verified
+      physical pin layout; follow the logical wiring table and the labels/documentation for your actual module.
+related_components:
+- title: ESP32 DevKit power and pins
+  href: /components/esp32-devkit.html
+  description: Check board labels, supply rails and GPIO restrictions.
+- title: Electrolytic Capacitors
+  href: /components/electrolytic-capacitors.html
+  description: Bulk capacitance for current peaks.
+- title: Through-Hole Resistors
+  href: /components/through-hole-resistors.html
+  description: Divider resistor selection.
+- title: LM2596 Buck Converter
+  href: /components/lm2596-buck-converter.html
+  description: Step-down regulation for higher-voltage sources (not a single cell).
+eli12: 'An 18650 is a rechargeable battery the size of a fat AA. Fresh off the charger it is 4.2 V, and it is empty
+  near 3.0 V. That range is awkward: too high for the ESP32 3.3 V pin, too low and variable for the 5 V input, so
+  a regulator translates it, and a resistor divider lets the ESP32 peek at the voltage safely.'
+electrical:
+  supply: 'Cell positive -> regulator input only. Regulator output feeds the ESP32: regulated 3.3 V to the 3.3 V
+    pin, or regulated 5 V to VIN/5 V pin. NEVER connect the cell directly to the 3.3 V pin (4.2 V exceeds ESP32
+    limits) and never expect a single cell on VIN to regulate reliably.'
+  signal: 'Voltage sense: cell + -> 100 k ohm -> GPIO34 -> 100 k ohm -> GND, with 100 nF from GPIO34 to GND. Full
+    cell gives about 2.1 V at the pin, safely inside 3.3 V logic/ADC range. GPIO34 is input-only ADC1, ideal here.'
+  protection: 'Polarity is everything: holder spring is usually negative, but verify with a multimeter. Use protected
+    cells or a protection board, never short the holder leads, never charge a damaged/swollen cell, and charge only
+    with a proper Li-ion charger, supervised, on a non-flammable surface.'
+  basis: Adafruit Li-ion/LiPoly battery guide and Espressif ADC documentation.
+specs:
+- name: Cell voltage
+  value: 4.2 V full, ~3.7 V nominal, stop near 3.0 V
+  why: Below ~3.0 V you damage the cell; protection should cut off first.
+- name: Capacity
+  value: Typically 2000-3500 mAh (quality cells)
+  why: Printed capacities on cheap cells are often fiction.
+- name: Regulator need
+  value: Buck-boost 3.3 V or boost 5 V
+  why: Cell range straddles 3.3 V, so a plain buck or LDO cannot cover it.
+- name: ESP32 current
+  value: Peaks of several hundred mA with Wi-Fi
+  why: Regulator and cell must handle peaks without browning out.
+- name: Divider
+  value: 100 k + 100 k into GPIO34
+  why: Halves cell voltage for the ADC; draws about 21 uA continuously.
+- name: Charging
+  value: Dedicated Li-ion charger only (CC/CV to 4.2 V)
+  why: Never charge from a bench supply set by guesswork.
+pinout:
+- pin: Holder + (verify!)
+  role: Cell positive
+  connects: Regulator input + and 100 k ohm divider top
+  note: Verify polarity with a multimeter; do not trust spring position alone.
+- pin: Holder -
+  role: Cell negative
+  connects: Common GND and 100 k ohm divider bottom
+  note: 'All grounds common: cell, regulator, ESP32.'
+- pin: Regulator output
+  role: Regulated supply
+  connects: ESP32 3.3 V pin (3.3 V reg) OR VIN (5 V boost)
+  note: One or the other, never both, never the raw cell.
+- pin: Divider midpoint
+  role: Voltage sense
+  connects: GPIO34, with 100 nF to GND
+  note: About half the cell voltage; input-only ADC pin.
+- pin: Charger (separate)
+  role: Charging
+  connects: Cell via its protection/charger board
+  note: Charge supervised; disconnect load if the charger docs require it.
+wiring:
+  open_full_size: true
+  image: /assets/visuals/components/wiring/battery-18650-holder-wiring.svg
+  illustration_alt: Logical wiring for 18650 Li-ion Cell and Holder; terminal labels rather than physical pin positions
+  summary: Holder + (verify!) -> Regulator input + and 100 k ohm divider top; Holder - -> Common GND and 100 k ohm
+    divider bottom; Regulator output -> ESP32 3.3 V pin (3.3 V reg) OR VIN (5 V boost); Divider midpoint -> GPIO34,
+    with 100 nF to GND; Charger (separate) -> Cell via its protection/charger board.
+  table_columns:
+  - Component terminal
+  - ESP32 / circuit connection
+  - Purpose and qualification
+  table_rows:
+  - component_pin: Holder + (verify!)
+    esp32_pin: Regulator input + and 100 k ohm divider top
+    notes: Verify polarity with a multimeter; do not trust spring position alone.
+  - component_pin: Holder -
+    esp32_pin: Common GND and 100 k ohm divider bottom
+    notes: 'All grounds common: cell, regulator, ESP32.'
+  - component_pin: Regulator output
+    esp32_pin: ESP32 3.3 V pin (3.3 V reg) OR VIN (5 V boost)
+    notes: One or the other, never both, never the raw cell.
+  - component_pin: Divider midpoint
+    esp32_pin: GPIO34, with 100 nF to GND
+    notes: About half the cell voltage; input-only ADC pin.
+  - component_pin: Charger (separate)
+    esp32_pin: Cell via its protection/charger board
+    notes: Charge supervised; disconnect load if the charger docs require it.
+  steps:
+  - With the cell out, check holder polarity markings; insert the cell and measure holder leads with a multimeter
+    (expect 3.0-4.2 V, correct sign).
+  - Wire cell -> regulator input, regulator output -> ESP32 (3.3 V pin or VIN per regulator type), grounds common.
+    Add the 100 k/100 k divider to GPIO34.
+  - Power up, compare Serial voltage against your multimeter, and adjust the calibration factor in code if they
+    differ.
+code:
+  title: Read cell voltage through a divider on GPIO34
+  filename: battery_18650_monitor.ino
+  wiring: Holder + (verify!) -> Regulator input + and 100 k ohm divider top; Holder - -> Common GND and 100 k ohm
+    divider bottom; Regulator output -> ESP32 3.3 V pin (3.3 V reg) OR VIN (5 V boost); Divider midpoint -> GPIO34,
+    with 100 nF to GND; Charger (separate) -> Cell via its protection/charger board.
+  content: "#include <Arduino.h>\nconst int SENSE_PIN = 34;        // input-only ADC1 pin\nconst float DIVIDER =\
+    \ 2.0f;      // (100k+100k)/100k\nconst float CAL = 1.00f;         // adjust so Serial matches your multimeter\n\
+    void setup() {\n  Serial.begin(115200);\n  analogSetPinAttenuation(SENSE_PIN, ADC_11db);\n}\nvoid loop() {\n\
+    \  uint32_t sum = 0;\n  for (int i = 0; i < 16; i++) { sum += analogReadMilliVolts(SENSE_PIN); delay(2); }\n\
+    \  float cellV = (sum / 16.0f) / 1000.0f * DIVIDER * CAL;\n  Serial.printf(\"Cell voltage approx %.2f V%s\\\
+    n\", cellV,\n                cellV < 3.2f ? \"  LOW - recharge soon\" : \"\");\n  delay(2000);\n}\n"
+  notes: 'Voltage is a rough fuel gauge: Li-ion voltage stays near 3.7 V for much of the discharge, then falls fast.
+    Calibrate CAL against a multimeter; ESP32 ADCs vary chip to chip.'
+output: A voltage line every two seconds. A full cell reads about 4.15-4.20 V; under Wi-Fi load it dips slightly,
+  which is normal.
+how_it_works: 'The regulator (buck-boost for 3.3 V, or boost for 5 V into VIN) holds the ESP32 supply steady while
+  the cell slides from 4.2 V to 3.0 V. The divider scales cell voltage into the ADC range: equal resistors halve
+  it, so 4.2 V becomes 2.1 V at GPIO34, and software multiplies back by two. The 100 nF capacitor steadies the high-impedance
+  divider node so ADC sampling does not drag it around. Protection (in the cell or a board) disconnects the cell
+  on over-discharge, over-current or short circuit.'
+applications:
+- Portable sensor node
+- GPS tracker
+- Battery weather station
+- Handheld controller
+troubleshooting:
+- problem: ESP32 browns out when Wi-Fi starts
+  cause: Regulator or cell cannot supply current peaks, or thin holder wires.
+  fix: Use a regulator rated well above peak current, quality cell, short thick wires, bulk capacitance.
+- problem: Voltage reading is off by a fixed ratio
+  cause: Divider resistor tolerance or ADC calibration.
+  fix: Measure with a multimeter and set CAL; use 1% resistors.
+- problem: Reading jumps around
+  cause: No capacitor on the divider node, or sampling during radio bursts.
+  fix: Fit 100 nF at GPIO34 and average samples as in the example.
+- problem: Cell voltage collapses under load
+  cause: Aged/fake cell with high internal resistance.
+  fix: Replace with a quality cell from a reputable source; do not parallel mismatched cells.
+faqs:
+- question: Can I connect the cell straight to the 3.3 V pin?
+  answer: No. A full cell is 4.2 V, above the ESP32 3.3 V rail limit. Always go through a regulator.
+- question: Can I connect it to VIN instead?
+  answer: A single cell (3.0-4.2 V) is below what the DevKit VIN regulator needs for a stable 3.3 V. Use a boost
+    to 5 V for VIN, or buck-boost 3.3 V for the 3.3 V pin.
+- question: How do I charge it?
+  answer: With a proper single-cell Li-ion charger (CC/CV, 4.2 V termination), supervised, following its documentation.
+    Never leave charging unattended.
+- question: When should I stop discharging?
+  answer: Recharge by about 3.2 V in normal use and never below 3.0 V; protection cut-off is a last resort, not
+    a fuel gauge.
+quick_facts:
+- label: Range
+  value: 3.0-4.2 V
+  why: Straddles 3.3 V, so regulation is mandatory.
+- label: Never
+  value: Cell direct to 3.3 V pin
+  why: 4.2 V damages the ESP32 rail.
+- label: Regulator
+  value: Buck-boost 3.3 V or boost 5 V
+  why: Must handle Wi-Fi current peaks.
+- label: Monitor
+  value: 100k/100k divider to GPIO34
+  why: About 2.1 V at full charge; calibrate.
+- label: Safety
+  value: Protected cell, proper charger
+  why: Polarity check with a multimeter first.
+common_mistakes:
+- text: Connecting the cell directly to the 3.3 V pin because "3.7 is close enough".
+- text: Reversing polarity by trusting holder springs instead of measuring.
+- text: Charging with a random 5 V supply instead of a Li-ion charger.
+- text: Running the cell flat below 3.0 V repeatedly and wondering why it swells or dies.
+sources:
+- title: Adafruit Li-ion and LiPoly batteries guide
+  url: https://learn.adafruit.com/li-ion-and-lipoly-batteries
+  note: Voltage range, charging and safety practice.
+- title: Espressif ESP32 ADC documentation
+  url: https://docs.espressif.com/projects/esp-idf/en/latest/esp32/api-reference/peripherals/adc_oneshot.html
+  note: ADC attenuation and calibration background.
+related_guides:
+- title: ESP32 Analog Input (ADC)
+  href: /guides/analog-inputs.html
+  description: ADC pins and attenuation, including GPIO34.
+- title: ESP32 Deep Sleep
+  href: /guides/esp32-deep-sleep.html
+  description: Stretch battery life between readings.
+related_projects:
+- title: ESP32 GPS Tracker
+  href: /projects/esp32-gps-tracker.html
+  description: A classic battery-powered build.
+- title: ESP32 IoT Weather Station
+  href: /projects/esp32-iot-weather-station.html
+  description: Remote sensing on cell power.
+library: None (core ADC)

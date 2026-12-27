@@ -1,0 +1,229 @@
+slug: mt3608-boost-converter
+name: MT3608 Boost Converter
+category: Power Components
+difficulty: Intermediate
+summary: Step-up module that turns a single lithium cell into 5 V for a DevKit. Adjust the output with a multimeter
+  BEFORE connecting anything, and derate the headline current heavily.
+date_modified: '2026-12-27'
+concise_layout: true
+show_time_estimates: false
+show_pinout_image: false
+board_family: Classic ESP32
+image: /assets/visuals/components/photos/mt3608-boost-converter-illustration.svg
+image_width: 1408
+image_height: 768
+image_alt: Illustration of MT3608 Boost Converter; check your module pin labels
+hide_empty_downloads: true
+setup:
+  items:
+  - label: Board and software
+    value: 'Classic ESP32-WROOM-32 30-pin DevKit V1, Arduino IDE 2.x with esp32 by Espressif Systems core 3.x. Serial
+      Monitor: 115200 baud. Other ESP32 families need their own pin map.'
+  - label: Supported hardware
+    value: 'MT3608 boost module (IN+/IN-, OUT+/OUT-, blue multi-turn potentiometer). Typical job: 3.7 V cell in,
+      5.0 V out to the DevKit 5 V/VIN pin.'
+  - label: Prerequisites and parts
+    value: A multimeter is mandatory for setting output voltage. A single-cell lithium source or 3-5 V bench supply
+      for input.
+  - label: Libraries
+    value: No library. The example monitors output voltage through a divider on ADC1 GPIO35.
+  - label: Expected result
+    value: Output holds the set voltage (for example 5.0 V) as input varies; the sketch prints the monitored output
+      estimate.
+  - label: Verification status
+    value: Documentation and source review only; not compiled or tested on hardware. The illustration identifies
+      the module family, not a verified physical pin layout. Follow the logical wiring table and the labels printed
+      on your actual module.
+quick_facts:
+- label: Job
+  value: Boost 3.7 V cell to 5 V
+  why: Feeds DevKit 5 V/VIN pin, never 3.3 V.
+- label: First step
+  value: Adjust output before connecting
+  why: Modules may ship set far above 5 V.
+- label: Current
+  value: 'Derate: plan 1-2 A max at 5 V'
+  why: The 4 A figure is switch peak, not output.
+- label: Grounds
+  value: IN- and OUT- are common
+  why: Join with ESP32 GND.
+- label: Monitor
+  value: Divider into GPIO35
+  why: Size it for your maximum set voltage.
+related_components:
+- title: ESP32 DevKit power and pins
+  href: /components/esp32-devkit.html
+  description: Check board labels, supply rails and GPIO restrictions.
+- title: Through-Hole Resistors
+  href: /components/through-hole-resistors.html
+  description: Divider and pull-up resistor selection.
+eli12: 'A boost converter trades current for voltage: it can turn 3.7 V from one lithium cell into the 5 V a DevKit
+  expects, but the input must supply more current than the output delivers.
+
+
+  The little blue potentiometer sets the output, and modules often ship set to a high voltage. Measure and adjust
+  with nothing connected, or you can feed 12 V or more into a 5 V board.'
+electrical:
+  supply: IN+ from a single lithium cell or 2-24 V source (practically 3-5 V for 5 V output). OUT+ set to 5.0 V
+    for the DevKit 5 V/VIN pin, or to your load voltage.
+  signal: 'No data interface. Optional monitor: OUT+ via 100k/47k divider into GPIO35 (ADC1), sized for the maximum
+    voltage you will set.'
+  protection: Adjust output BEFORE connecting the load, every time. No reverse-polarity protection on most modules.
+    Never feed boosted 5 V into the ESP32 3.3 V pin or any GPIO.
+  basis: MT3608 datasheet (Aerosemi) and common module documentation.
+specs:
+- name: Input range
+  value: 2-24 V chip range; practical boost from 3 V up
+  why: Below about 3 V output current collapses.
+- name: Output range
+  value: Up to about 28 V, potentiometer set
+  why: Set and verify with a multimeter before connecting loads.
+- name: Switch current
+  value: 4 A peak internal switch (headline figure)
+  why: Real continuous output is far lower; derate heavily.
+- name: Practical output
+  value: Roughly 1-2 A at 5 V from a lithium cell, with heat
+  why: ESP32 WiFi peaks near 500 mA are comfortable.
+- name: Efficiency
+  value: Around 85-93 percent at moderate load
+  why: The rest becomes heat; input current exceeds output current.
+- name: Quiescent drain
+  value: Milliamps-level idle draw on typical modules
+  why: Not ideal for months-long sleep projects without a switch.
+pinout:
+- pin: IN+
+  role: Input positive
+  connects: Lithium cell positive / TP4056 OUT+
+  note: Observe polarity; no reverse protection.
+- pin: IN-
+  role: Input return
+  connects: Cell negative / TP4056 OUT-
+  note: Common ground.
+- pin: OUT+
+  role: Boosted output
+  connects: DevKit 5 V/VIN pin (set 5.0 V first)
+  note: Verify with a multimeter before connecting.
+- pin: OUT-
+  role: Output return
+  connects: ESP32 GND
+  note: Common ground.
+- pin: Potentiometer
+  role: Output adjust
+  connects: Blue multi-turn trimmer on module
+  note: Many turns; clockwise usually raises voltage. Measure, do not guess.
+- pin: Divider sense (optional)
+  role: Output monitor
+  connects: OUT+ -> 100k -> GPIO35 -> 47k -> GND
+  note: About 1.6 V at the pin for 5 V out; resize if you set higher.
+wiring:
+  open_full_size: true
+  image: /assets/visuals/components/wiring/mt3608-boost-converter-wiring.svg
+  illustration_alt: Logical wiring for MT3608 Boost Converter; terminal labels rather than physical pin positions
+  summary: Step-up module that turns a single lithium cell into 5 V for a DevKit. Adjust the output with a multimeter
+    BEFORE connecting anything, and derate the headline current heavily.
+  table_columns:
+  - Component terminal
+  - ESP32 / circuit connection
+  - Purpose and qualification
+  table_rows:
+  - component_pin: IN+
+    esp32_pin: Lithium cell positive / TP4056 OUT+
+    notes: Observe polarity; no reverse protection.
+  - component_pin: IN-
+    esp32_pin: Cell negative / TP4056 OUT-
+    notes: Common ground.
+  - component_pin: OUT+
+    esp32_pin: DevKit 5 V/VIN pin (set 5.0 V first)
+    notes: Verify with a multimeter before connecting.
+  - component_pin: OUT-
+    esp32_pin: ESP32 GND
+    notes: Common ground.
+  - component_pin: Potentiometer
+    esp32_pin: Blue multi-turn trimmer on module
+    notes: Many turns; clockwise usually raises voltage. Measure, do not guess.
+  - component_pin: Divider sense (optional)
+    esp32_pin: OUT+ -> 100k -> GPIO35 -> 47k -> GND
+    notes: About 1.6 V at the pin for 5 V out; resize if you set higher.
+  steps:
+  - Connect only the input source (cell or bench supply). Leave OUT disconnected from everything.
+  - Measure OUT+ with a multimeter and turn the potentiometer slowly until it reads your target, for example 5.0
+    V. It may take many turns.
+  - Power down, then connect OUT+ to the DevKit 5 V/VIN pin and OUT- to ESP32 GND. Never use the 3.3 V pin.
+  - Power up and confirm the ESP32 boots and survives WiFi activity without brownout resets.
+code:
+  title: Monitor boosted output through a divider (GPIO35)
+  filename: mt3608_output_monitor.ino
+  wiring: IN+ -> Lithium cell positive / TP4056 OUT+; IN- -> Cell negative / TP4056 OUT-; OUT+ -> DevKit 5 V/VIN
+    pin (set 5.0 V first); OUT- -> ESP32 GND; Potentiometer -> Blue multi-turn trimmer on module; Divider sense
+    (optional) -> OUT+ -> 100k -> GPIO35 -> 47k -> GND
+  content: "#include <Arduino.h>\n\n// OUT+ -> 100k -> GPIO35 -> 47k -> GND : ratio = (100+47)/47 = 3.128\n// 5.0\
+    \ V out gives about 1.6 V at the pin. Resize for higher outputs!\nconstexpr int PIN_SENSE = 35;\nconstexpr float\
+    \ DIVIDER_RATIO = 147.0f / 47.0f;\nconstexpr float CALIBRATION = 1.00f;  // trim against a multimeter\n\nvoid\
+    \ setup() {\n  Serial.begin(115200);\n  analogReadResolution(12);\n  analogSetPinAttenuation(PIN_SENSE, ADC_11db);\n\
+    \  Serial.println(\"MT3608 output monitor (estimate only)\");\n}\n\nvoid loop() {\n  uint32_t sum = 0;\n  for\
+    \ (int i = 0; i < 16; i++) sum += analogReadMilliVolts(PIN_SENSE);\n  float outV = (sum / 16.0f) * DIVIDER_RATIO\
+    \ * CALIBRATION / 1000.0f;\n  Serial.printf(\"Boost output approx %.2f V\\n\", outV);\n  if (outV < 4.6f) Serial.println(\"\
+    Warning: output sagging - check cell and load\");\n  delay(1000);\n}\n"
+  notes: The divider is sized for a 5 V output. If you ever raise the potentiometer, the pin voltage rises too and
+    can exceed 3.3 V, so resize the divider for the highest voltage you will set. ADC values are estimates; the
+    multimeter is the reference.
+output: With 5.0 V set, the monitor prints about 5.0 V and the ESP32 runs normally from the cell. Sagging readings
+  under load mean the cell is empty, the wiring is thin, or the load exceeds what the module can really deliver.
+how_it_works: The MT3608 switches current through an inductor tens of thousands of times per second; each cycle
+  stores energy in the inductor and releases it at a higher voltage into the output capacitor. A feedback divider,
+  trimmed by the potentiometer, tells the chip when the output reaches the set point. Because power is conserved,
+  boosting 3.7 V to 5 V means input current is roughly 1.5 times output current after losses.
+applications:
+- Single-18650 ESP32 builds needing 5 V
+- Powering 5 V sensors or servos from a lithium cell
+- USB power-bank style portable projects
+common_mistakes:
+- text: Connecting the load before adjusting the output voltage.
+- text: Feeding boosted 5 V into the 3.3 V pin or a GPIO.
+- text: Believing the 4 A headline as continuous output current.
+- text: Reversing IN+ and IN- on a module with no reverse protection.
+troubleshooting:
+- problem: Output stuck near input voltage
+  cause: Potentiometer at minimum, input too low, or module damaged by reverse polarity.
+  fix: Raise input above 3 V, turn the trimmer many turns while measuring, and replace a reverse-connected module.
+- problem: ESP32 browns out on WiFi
+  cause: Cell empty, thin wires, or output set below 5 V.
+  fix: Charge the cell, shorten/thicken power wires and re-verify 5.0 V under load.
+- problem: Module gets hot and voltage sags
+  cause: Load beyond the practical derated current.
+  fix: Reduce load, improve airflow, or choose a larger boost converter.
+faqs:
+- question: Can it power the ESP32 from one 18650?
+  answer: 'Yes: set 5.0 V out into the DevKit 5 V/VIN pin. Pair it with a TP4056 protection module for charging
+    and low-voltage cut-off.'
+- question: Why does the potentiometer need so many turns?
+  answer: It is a multi-turn trimmer for fine adjustment. Measure continuously while turning; direction varies by
+    module.
+- question: How much current can I really draw?
+  answer: Plan on 1-2 A at 5 V from a lithium cell with noticeable heat, less if input voltage is low. The 4 A rating
+    is the internal switch peak.
+- question: Can I boost to 12 V for a motor or LED strip?
+  answer: Yes within current limits, but input current climbs steeply and the sense divider and load wiring must
+    be resized for 12 V.
+sources:
+- title: MT3608 datasheet
+  url: https://datasheetspdf.com/pdf-file/847662/AEROSEMI/MT3608/1
+  note: Input/output range and switch current rating.
+- title: Pololu step-up regulator guidance
+  url: https://www.pololu.com/category/132/step-up-voltage-regulators
+  note: Practical derating and input-current behaviour of boost converters.
+related_guides:
+- title: Reading analog sensors
+  href: /guides/reading-analog-sensors.html
+  description: ADC1 pins, attenuation and voltage-divider basics.
+- title: ESP32 pinout guide
+  href: /guides/esp32-pinout.html
+  description: Check GPIO roles, strapping pins and ADC banks before wiring.
+related_projects:
+- title: ESP32 IoT Weather Station
+  href: /projects/esp32-iot-weather-station.html
+  description: Battery-friendly environmental logging.
+- title: ESP32 WiFi Robot Controller
+  href: /projects/esp32-wifi-robot-controller.html
+  description: Drive DC motors from a web interface.
+library: None (built-in ADC functions)

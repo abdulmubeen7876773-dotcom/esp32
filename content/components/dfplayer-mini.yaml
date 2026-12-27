@@ -1,0 +1,235 @@
+slug: dfplayer-mini
+name: DFPlayer Mini MP3 Module
+category: Output Devices
+difficulty: Beginner
+summary: Play MP3 files from a microSD card through a small speaker, controlled from ESP32 UART2 with the DFRobotDFPlayerMini
+  library.
+date_modified: '2026-12-27'
+concise_layout: true
+show_time_estimates: false
+show_pinout_image: false
+board_family: Classic ESP32
+image: /assets/visuals/components/photos/dfplayer-mini-illustration.svg
+image_width: 1408
+image_height: 768
+image_alt: Illustration of DFPlayer Mini MP3 Module; not a verified physical pin layout
+hide_empty_downloads: true
+setup:
+  items:
+  - label: Board and software
+    value: 'Classic ESP32-WROOM-32 30-pin DevKit V1 (15 pins per side), Arduino IDE 2.x, esp32 by Espressif Systems
+      core. Select ESP32 Dev Module for a generic WROOM board. Serial Monitor: 115200 baud unless the code says
+      otherwise. Other ESP32 families need their own pin map.'
+  - label: Supported hardware
+    value: DFPlayer Mini module (or documented clone), microSD card formatted FAT32, 3 W speaker (4-8 ohm), 5 V
+      supply able to deliver the module plus speaker current.
+  - label: Prerequisites and parts
+    value: 'Prepare the SD card first: FAT32, files named 0001.mp3, 0002.mp3 in the root for play(n). Keep filenames
+      simple.'
+  - label: Libraries
+    value: Install DFRobotDFPlayerMini from Library Manager. HardwareSerial is bundled with the core.
+  - label: Expected result
+    value: Track 1 plays through the speaker a few seconds after reset, and Serial Monitor confirms the module responded.
+  - label: Verification status
+    value: Documentation and source review only. Not compiled or tested on hardware. The illustration is not a verified
+      physical pin layout; follow the logical wiring table and the labels/documentation for your actual module.
+related_components:
+- title: ESP32 DevKit power and pins
+  href: /components/esp32-devkit.html
+  description: Check board labels, supply rails and GPIO restrictions.
+- title: Passive Buzzer
+  href: /components/passive-buzzer.html
+  description: Simple tones without recorded audio.
+- title: microSD SPI Module
+  href: /components/microsd-card-module.html
+  description: When the ESP32 itself must read the card.
+eli12: 'The DFPlayer Mini is a complete MP3 player on a tiny board: it reads the SD card, decodes the music, and
+  even drives a small speaker. The ESP32 just sends short serial commands like "play track 1" or "volume 20".'
+electrical:
+  supply: Module VCC to a 5 V supply (USB 5 V rail or separate 5 V regulator), common GND with the ESP32. Do not
+    power it from the ESP32 3.3 V pin; the amplifier needs 5 V-class supply and current peaks.
+  signal: 'UART2: module TX -> GPIO16 (ESP32 RX2), GPIO17 (ESP32 TX2) -> 1 k ohm series resistor -> module RX. The
+    resistor tames noise/clone quirks on the module RX line. ESP32 GPIO stays 3.3 V logic; never connect 5 V to
+    a GPIO.'
+  protection: Speaker goes across SPK_1/SPK_2 only; neither speaker wire is GND. For headphones/line-out use DAC_R/DAC_L
+    with coupling capacitors instead of the speaker outputs.
+  basis: DFRobot DFPlayer Mini wiki and the DFRobotDFPlayerMini library.
+specs:
+- name: Storage
+  value: microSD, FAT32
+  why: 'File naming matters: 0001.mp3 style in root for play(n).'
+- name: Formats
+  value: MP3 and WAV
+  why: Keep bitrates modest for clone modules.
+- name: Amplifier
+  value: Built-in, about 3 W into 4 ohm
+  why: Drives a small speaker directly from SPK_1/SPK_2.
+- name: Control
+  value: UART 9600 baud
+  why: Simple command frames; library wraps them.
+- name: Supply
+  value: 3.2-5 V module, use clean 5 V
+  why: Noisy supplies cause resets and buzzing.
+- name: Extra pins
+  value: BUSY, DAC_R/DAC_L, ADKEY
+  why: BUSY is low while playing; DAC pins are line-level.
+pinout:
+- pin: VCC
+  role: Supply
+  connects: 5 V supply (not ESP32 3.3 V)
+  note: Common GND required; allow current peaks for the speaker.
+- pin: GND
+  role: Return
+  connects: ESP32 GND
+  note: Common ground with ESP32 and 5 V supply.
+- pin: TX
+  role: Module serial out
+  connects: GPIO16 (RX2)
+  note: Module talks to ESP32 here.
+- pin: RX
+  role: Module serial in
+  connects: GPIO17 (TX2) via 1 k ohm series resistor
+  note: Resistor between ESP32 TX and module RX reduces noise issues.
+- pin: SPK_1
+  role: Speaker +
+  connects: Speaker terminal 1
+  note: Neither speaker wire goes to GND.
+- pin: SPK_2
+  role: Speaker -
+  connects: Speaker terminal 2
+  note: Use a 4-8 ohm, ~3 W speaker.
+- pin: BUSY
+  role: Playing indicator
+  connects: Not connected (optional GPIO27)
+  note: Low while playing; poll it if you need end-of-track detection.
+wiring:
+  open_full_size: true
+  image: /assets/visuals/components/wiring/dfplayer-mini-wiring.svg
+  illustration_alt: Logical wiring for DFPlayer Mini MP3 Module; terminal labels rather than physical pin positions
+  summary: VCC -> 5 V supply (not ESP32 3.3 V); GND -> ESP32 GND; TX -> GPIO16 (RX2); RX -> GPIO17 (TX2) via 1 k
+    ohm series resistor; SPK_1 -> Speaker terminal 1; SPK_2 -> Speaker terminal 2; BUSY -> Not connected (optional
+    GPIO27).
+  table_columns:
+  - Component terminal
+  - ESP32 / circuit connection
+  - Purpose and qualification
+  table_rows:
+  - component_pin: VCC
+    esp32_pin: 5 V supply (not ESP32 3.3 V)
+    notes: Common GND required; allow current peaks for the speaker.
+  - component_pin: GND
+    esp32_pin: ESP32 GND
+    notes: Common ground with ESP32 and 5 V supply.
+  - component_pin: TX
+    esp32_pin: GPIO16 (RX2)
+    notes: Module talks to ESP32 here.
+  - component_pin: RX
+    esp32_pin: GPIO17 (TX2) via 1 k ohm series resistor
+    notes: Resistor between ESP32 TX and module RX reduces noise issues.
+  - component_pin: SPK_1
+    esp32_pin: Speaker terminal 1
+    notes: Neither speaker wire goes to GND.
+  - component_pin: SPK_2
+    esp32_pin: Speaker terminal 2
+    notes: Use a 4-8 ohm, ~3 W speaker.
+  - component_pin: BUSY
+    esp32_pin: Not connected (optional GPIO27)
+    notes: Low while playing; poll it if you need end-of-track detection.
+  steps:
+  - Format the microSD card FAT32 and copy 0001.mp3 (and friends) to the root. Insert it before powering the module.
+  - Wire 5 V/GND, TX->GPIO16, GPIO17->1 k ohm->RX, and the speaker across SPK_1/SPK_2.
+  - Upload, open Serial Monitor at 115200, and listen for track 1. If silent, check the card naming before touching
+    code.
+code:
+  title: Play track 1 at moderate volume
+  filename: dfplayer_mini.ino
+  wiring: VCC -> 5 V supply (not ESP32 3.3 V); GND -> ESP32 GND; TX -> GPIO16 (RX2); RX -> GPIO17 (TX2) via 1 k
+    ohm series resistor; SPK_1 -> Speaker terminal 1; SPK_2 -> Speaker terminal 2; BUSY -> Not connected (optional
+    GPIO27).
+  content: "#include <Arduino.h>\n#include <DFRobotDFPlayerMini.h>\nHardwareSerial dfSerial(2);\nDFRobotDFPlayerMini\
+    \ player;\nvoid setup() {\n  Serial.begin(115200);\n  dfSerial.begin(9600, SERIAL_8N1, 16, 17);  // RX2=GPIO16,\
+    \ TX2=GPIO17\n  delay(1000);  // module needs time after power-up\n  if (!player.begin(dfSerial)) {\n    Serial.println(\"\
+    DFPlayer not responding; check 5 V, wiring, SD card\");\n    return;\n  }\n  player.volume(18);  // 0-30\n \
+    \ player.play(1);     // root file 0001.mp3\n  Serial.println(\"Playing track 1\");\n}\nvoid loop() {\n  if\
+    \ (player.available()) {\n    Serial.printf(\"DFPlayer event type=%d value=%d\\n\", player.readType(), player.read());\n\
+    \  }\n}\n"
+  notes: 'Clone modules vary: some need longer power-up delays, some ignore certain commands. If begin() fails,
+    swap TX/RX mentally once (module TX must land on ESP32 RX) and confirm the 5 V rail under load.'
+output: Track 1 plays through the speaker. Serial shows "Playing track 1" and later an event when the track finishes.
+how_it_works: The module contains an MP3 decoder, a DAC and a class-D-ish speaker amplifier, plus a small controller
+  that reads FAT32 and obeys UART command frames (start byte, command, parameters, checksum). The ESP32 never touches
+  audio samples; it only sends commands and can poll BUSY or listen for finished-track events. That offload is why
+  a tiny ESP32 sketch can play full songs.
+applications:
+- Talking clock or announcement box
+- Sound effects for a robot or game
+- Doorbell with custom chime
+- Audio feedback for accessibility projects
+troubleshooting:
+- problem: begin() fails / no response
+  cause: TX/RX swapped, module underpowered, or SD card missing/unformatted.
+  fix: Module TX -> GPIO16, GPIO17 -> 1 k -> module RX; solid 5 V; FAT32 card inserted.
+- problem: Module responds but silence
+  cause: Wrong file naming, unsupported file, or speaker wired to GND.
+  fix: Use 0001.mp3 in root, a plain MP3, speaker across SPK_1/SPK_2.
+- problem: Buzzing or resets when playing loud
+  cause: Weak/noisy 5 V supply sagging under amplifier peaks.
+  fix: Use a stronger 5 V supply, add capacitance near VCC, lower volume.
+- problem: Plays the wrong track
+  cause: play(n) indexing follows file copy order on some clones, or folder naming differs.
+  fix: Re-copy files in order onto a freshly formatted card, or use folder/file addressing from the library examples.
+faqs:
+- question: Can I power it from the ESP32 3.3 V pin?
+  answer: No. Use a 5 V supply with common GND. The 3.3 V regulator is not sized for the amplifier and the module
+    misbehaves.
+- question: Why the 1 k ohm resistor on RX?
+  answer: It limits noise and current into the module RX pin and fixes crackling/unreliable clones; DFRobot forums
+    recommend it.
+- question: How should files be named?
+  answer: For play(1), name root files 0001.mp3, 0002.mp3 and so on. Folder mode uses /01/001.mp3 style; do not
+    mix schemes blindly.
+- question: Can I use headphones?
+  answer: Use DAC_R/DAC_L line outputs with coupling capacitors into an amplifier/headphone stage, not the SPK outputs.
+quick_facts:
+- label: Job
+  value: MP3 player + speaker amp
+  why: ESP32 only sends UART commands.
+- label: Card
+  value: microSD FAT32
+  why: 0001.mp3 naming in root.
+- label: Supply
+  value: 5 V, common GND
+  why: Never the ESP32 3.3 V pin.
+- label: UART2
+  value: TX->GPIO16, GPIO17->1k->RX
+  why: 9600 baud.
+- label: Speaker
+  value: SPK_1/SPK_2, ~3 W
+  why: Neither wire is GND.
+common_mistakes:
+- text: Powering the module from 3.3 V and chasing random failures.
+- text: Swapping TX/RX (module TX goes to ESP32 RX GPIO16).
+- text: Grounding one speaker wire.
+- text: Copying files with long descriptive names and expecting play(1) to find them.
+sources:
+- title: DFRobot DFPlayer Mini wiki
+  url: https://wiki.dfrobot.com/DFPlayer_Mini_SKU_DFR0299
+  note: Pinout, file naming and command reference.
+- title: DFRobotDFPlayerMini library
+  url: https://github.com/DFRobot/DFRobotDFPlayerMini
+  note: Arduino API used in the example.
+related_guides:
+- title: Install Arduino Libraries for ESP32
+  href: /guides/esp32-install-libraries.html
+  description: Install DFRobotDFPlayerMini correctly.
+- title: ESP32 Pinout Explained
+  href: /guides/esp32-pinout.html
+  description: UART2 pins GPIO16/17 on the 30-pin DevKit.
+related_projects:
+- title: ESP32 Digital Piano
+  href: /projects/esp32-digital-piano.html
+  description: Add sampled sounds to a music project.
+- title: ESP32 NeoPixel Music Visualizer
+  href: /projects/esp32-neopixel-music-visualizer.html
+  description: Pair light effects with real audio playback.
+library: DFRobotDFPlayerMini

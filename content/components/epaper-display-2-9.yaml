@@ -1,0 +1,242 @@
+slug: epaper-display-2-9
+name: 2.9 inch E-Paper Display
+category: Displays
+difficulty: Intermediate
+summary: Show a static label on a 296x128 e-paper panel over SPI with GxEPD2. The image stays with power removed;
+  refresh is slow and ghosting must be managed.
+date_modified: '2026-12-27'
+concise_layout: true
+show_time_estimates: false
+show_pinout_image: false
+board_family: Classic ESP32
+image: /assets/visuals/components/photos/epaper-display-2-9-illustration.svg
+image_width: 1408
+image_height: 768
+image_alt: Illustration of 2.9 inch E-Paper Display; not a verified physical pin layout
+hide_empty_downloads: true
+setup:
+  items:
+  - label: Board and software
+    value: 'Classic ESP32-WROOM-32 30-pin DevKit V1 (15 pins per side), Arduino IDE 2.x, esp32 by Espressif Systems
+      core. Select ESP32 Dev Module for a generic WROOM board. Serial Monitor: 115200 baud unless the code says
+      otherwise. Other ESP32 families need their own pin map.'
+  - label: Supported hardware
+    value: '2.9 inch black/white e-paper module (296x128 class) documented for 3.3 V, with BUSY/DC/RST/CS pins.
+      Panel controller variants differ: the GxEPD2 display class must match your exact panel.'
+  - label: Prerequisites and parts
+    value: 'SPI basics and patience: a full refresh takes seconds and flashes black/white. Short wires.'
+  - label: Libraries
+    value: Install GxEPD2 and Adafruit GFX Library from Library Manager. SPI is bundled with the core.
+  - label: Expected result
+    value: The panel flashes during a full refresh, then shows the ESP32 Engine label and keeps it after power is
+      removed.
+  - label: Verification status
+    value: Documentation and source review only. Not compiled or tested on hardware. The illustration is not a verified
+      physical pin layout; follow the logical wiring table and the labels/documentation for your actual module.
+related_components:
+- title: ESP32 DevKit power and pins
+  href: /components/esp32-devkit.html
+  description: Check board labels, supply rails and GPIO restrictions.
+- title: SSD1306 OLED Display
+  href: /components/ssd1306-oled.html
+  description: Fast monochrome alternative on I2C.
+- title: ILI9341 TFT Touch Display
+  href: /components/ili9341-tft-touch-display.html
+  description: Colour, fast refresh, needs continuous power.
+eli12: 'E-paper is like an Etch A Sketch made of tiny ink capsules: electricity moves black and white particles
+  to form the picture, then the picture stays put with no power at all. That makes it perfect for labels and slow-changing
+  data, and terrible for animation.'
+electrical:
+  supply: Module VCC to ESP32 3.3 V for modules documented at 3.3 V. Many e-paper modules are 3.3 V only; never
+    apply 5 V unless your module explicitly documents it.
+  signal: 'SPI: SCK GPIO18, MOSI GPIO23, MISO GPIO19 (often unused). CS GPIO5, DC GPIO27, RST GPIO26, BUSY GPIO35.
+    GPIO35 is input-only, which is fine because BUSY is an output from the panel.'
+  protection: 'Do not leave the panel powered in a high-voltage driving state: call display.hibernate() (or powerOff)
+    after updating, and avoid refreshing more often than the panel datasheet allows.'
+  basis: GxEPD2 library documentation and the panel/module vendor wiki.
+specs:
+- name: Resolution
+  value: 296 x 128 pixels typical (2.9 inch B/W)
+  why: Confirm your panel; other 2.9 inch variants differ.
+- name: Refresh time
+  value: About 1-3 s full refresh
+  why: It flashes; this is normal e-paper behaviour.
+- name: Power
+  value: Near zero to hold an image
+  why: Energy is spent only while refreshing.
+- name: Partial refresh
+  value: Supported on many panels
+  why: Faster and no flash, but leaves ghosting over time.
+- name: Interface
+  value: SPI plus BUSY/DC/RST/CS
+  why: BUSY tells the ESP32 when the panel is ready.
+- name: Supply
+  value: 3.3 V typical module
+  why: Check your module; do not assume 5 V tolerance.
+pinout:
+- pin: VCC
+  role: Supply
+  connects: ESP32 3.3 V
+  note: For 3.3 V-documented modules only.
+- pin: GND
+  role: Return
+  connects: ESP32 GND
+  note: Common ground.
+- pin: CLK / SCK
+  role: SPI clock
+  connects: GPIO18
+  note: Shared SPI clock.
+- pin: DIN / MOSI
+  role: SPI data to panel
+  connects: GPIO23
+  note: Panel is mostly write-only.
+- pin: CS
+  role: Chip-select
+  connects: GPIO5
+  note: Panel select.
+- pin: DC
+  role: Command/data select
+  connects: GPIO27
+  note: Low = command, high = data.
+- pin: RST
+  role: Reset
+  connects: GPIO26
+  note: Hardware reset.
+- pin: BUSY
+  role: Busy output from panel
+  connects: GPIO35
+  note: Input-only GPIO is fine; panel drives this line.
+wiring:
+  open_full_size: true
+  image: /assets/visuals/components/wiring/epaper-display-2-9-wiring.svg
+  illustration_alt: Logical wiring for 2.9 inch E-Paper Display; terminal labels rather than physical pin positions
+  summary: VCC -> ESP32 3.3 V; GND -> ESP32 GND; CLK / SCK -> GPIO18; DIN / MOSI -> GPIO23; CS -> GPIO5; DC -> GPIO27;
+    RST -> GPIO26; BUSY -> GPIO35.
+  table_columns:
+  - Component terminal
+  - ESP32 / circuit connection
+  - Purpose and qualification
+  table_rows:
+  - component_pin: VCC
+    esp32_pin: ESP32 3.3 V
+    notes: For 3.3 V-documented modules only.
+  - component_pin: GND
+    esp32_pin: ESP32 GND
+    notes: Common ground.
+  - component_pin: CLK / SCK
+    esp32_pin: GPIO18
+    notes: Shared SPI clock.
+  - component_pin: DIN / MOSI
+    esp32_pin: GPIO23
+    notes: Panel is mostly write-only.
+  - component_pin: CS
+    esp32_pin: GPIO5
+    notes: Panel select.
+  - component_pin: DC
+    esp32_pin: GPIO27
+    notes: Low = command, high = data.
+  - component_pin: RST
+    esp32_pin: GPIO26
+    notes: Hardware reset.
+  - component_pin: BUSY
+    esp32_pin: GPIO35
+    notes: Input-only GPIO is fine; panel drives this line.
+  steps:
+  - Disconnect power and confirm the module supply rating and exact panel/controller type from its documentation.
+  - Wire SPI (18/23), CS5, DC27, RST26 and BUSY35. MISO is not needed for this panel.
+  - In the sketch, select the GxEPD2 class that matches your panel, upload, and wait for the flashing full refresh
+    to finish before judging the result.
+code:
+  title: Full-refresh label, then hibernate
+  filename: epaper_2_9.ino
+  wiring: VCC -> ESP32 3.3 V; GND -> ESP32 GND; CLK / SCK -> GPIO18; DIN / MOSI -> GPIO23; CS -> GPIO5; DC -> GPIO27;
+    RST -> GPIO26; BUSY -> GPIO35.
+  content: "#include <Arduino.h>\n#include <GxEPD2_BW.h>\n#include <Fonts/FreeSansBold12pt7b.h>\n// IMPORTANT: change\
+    \ this class to the one matching YOUR panel/controller.\n// GxEPD2 examples list the class per panel; a wrong\
+    \ class means no/garbled image.\nGxEPD2_BW<GxEPD2_290_T94, GxEPD2_290_T94::HEIGHT> display(\n  GxEPD2_290_T94(/*CS=*/5,\
+    \ /*DC=*/27, /*RST=*/26, /*BUSY=*/35));\nvoid setup() {\n  Serial.begin(115200);\n  display.init(115200);\n\
+    \  display.setRotation(1);\n  display.setFont(&FreeSansBold12pt7b);\n  display.setTextColor(GxEPD_BLACK);\n\
+    \  display.setFullWindow();\n  display.firstPage();\n  do {\n    display.fillScreen(GxEPD_WHITE);\n    display.setCursor(10,\
+    \ 40);\n    display.print(\"ESP32 Engine\");\n    display.setCursor(10, 75);\n    display.print(\"E-paper holds\
+    \ this image\");\n  } while (display.nextPage());\n  display.hibernate();  // panel keeps the image with power\
+    \ removed\n  Serial.println(\"Refresh done; panel hibernating\");\n}\nvoid loop() {}\n"
+  notes: The paged firstPage/nextPage loop redraws the same content for each buffer page; keep drawing code inside
+    it identical every pass. Use partial refresh sparingly and do a full refresh periodically to clear ghosting.
+output: 'The panel flashes black and white for a second or two, settles on the label, and Serial prints that refresh
+  is done. Unplug power: the label remains.'
+how_it_works: Each pixel is a capsule of black and white pigment particles. A voltage waveform from the controller
+  pulls one colour to the surface; once moved, particles stay, so the image persists without power. Full refresh
+  drives every pixel through black and white to clear residue (ghosting). Partial refresh only moves changed pixels,
+  which is faster but leaves faint traces of old images, so periodic full refreshes are required. BUSY stays active
+  while the controller runs its waveform; the ESP32 must wait rather than send new data.
+applications:
+- Battery sensor label that updates every few minutes
+- Price/status tag
+- Weather summary on a desk
+- QR code or room sign
+troubleshooting:
+- problem: Nothing happens at all
+  cause: Wrong GxEPD2 panel class, BUSY miswired, or 5 V applied to a 3.3 V module.
+  fix: Confirm panel type and class from GxEPD2 examples, check BUSY35, and verify 3.3 V supply.
+- problem: Faint old images remain (ghosting)
+  cause: Too many partial refreshes without a full refresh.
+  fix: Do a full refresh periodically; some panels need a full refresh at least daily in use.
+- problem: Image is mirrored or rotated wrongly
+  cause: Rotation setting does not match mounting.
+  fix: Change setRotation() and re-run a full refresh.
+- problem: Panel worked once, then stopped updating
+  cause: Panel left powered without hibernate, or refresh attempted while BUSY.
+  fix: Always hibernate/powerOff after updating and let the library wait on BUSY.
+faqs:
+- question: Why does it flash black and white?
+  answer: That is a full refresh clearing ghosting. It is normal and needed for a clean image.
+- question: Can I update it every second like an LCD?
+  answer: No. Refresh takes seconds and frequent refreshing can damage the panel. Update on change, minutes apart,
+    and hibernate between updates.
+- question: Why GPIO35 for BUSY?
+  answer: BUSY is an output from the panel, so an input-only ESP32 pin is perfect and saves a general-purpose GPIO.
+- question: Does the image really stay without power?
+  answer: Yes. The pigment particles stay where the waveform put them until the next refresh.
+quick_facts:
+- label: Image retention
+  value: Holds with no power
+  why: Ideal for labels and slow data.
+- label: Refresh
+  value: Seconds, with flashing
+  why: Full refresh clears ghosting.
+- label: Partial update
+  value: Fast but ghosts
+  why: Mix with periodic full refreshes.
+- label: Pins
+  value: SPI + CS5/DC27/RST26/BUSY35
+  why: BUSY suits input-only GPIO35.
+- label: Supply
+  value: 3.3 V typical
+  why: Verify your module before powering.
+common_mistakes:
+- text: Refreshing in a tight loop like an LCD, which ghosts and can harm the panel.
+- text: Leaving the panel powered after updating instead of hibernating.
+- text: Picking a GxEPD2 class for a different panel controller.
+- text: Applying 5 V to a 3.3 V-only module.
+sources:
+- title: GxEPD2 library
+  url: https://github.com/ZinggJM/GxEPD2
+  note: Panel classes, wiring defines and refresh API.
+- title: Waveshare 2.9 inch e-Paper Module wiki
+  url: https://www.waveshare.com/wiki/2.9inch_e-Paper_Module
+  note: Example module specifications and precautions.
+related_guides:
+- title: ESP32 Deep Sleep
+  href: /guides/esp32-deep-sleep.html
+  description: Sleep between e-paper updates for battery projects.
+- title: ESP32 OLED Display Tutorial
+  href: /guides/oled-display-esp32.html
+  description: Compare with a fast-refresh display.
+related_projects:
+- title: ESP32 OLED Weather Clock
+  href: /projects/esp32-oled-weather-clock.html
+  description: Slow-changing weather data suits e-paper.
+- title: ESP32 IoT Weather Station
+  href: /projects/esp32-iot-weather-station.html
+  description: Publish readings and show a summary label.
+library: GxEPD2 + Adafruit GFX

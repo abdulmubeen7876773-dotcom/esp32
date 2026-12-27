@@ -1,0 +1,243 @@
+slug: st7735-tft-display
+name: 'ST7735 1.8 inch TFT Display with ESP32: Colour Graphics over SPI'
+category: Displays
+difficulty: Intermediate
+summary: Drive a 128x160 colour ST7735 TFT over SPI (CLK GPIO18, MOSI GPIO23, CS GPIO5, DC GPIO27, RST GPIO26) at
+  3.3 V with the Adafruit ST7735 and GFX libraries.
+date_modified: '2026-12-27'
+concise_layout: true
+show_time_estimates: false
+board_family: Classic ESP32
+image: /assets/visuals/components/photos/st7735-tft-display-illustration.svg
+image_width: 1408
+image_height: 768
+image_alt: Illustration of ST7735 1.8 inch TFT Display; not a verified physical pin layout
+hide_empty_downloads: true
+setup:
+  items:
+  - label: Board and software
+    value: '30-pin ESP32-WROOM-32 DevKit V1 (15 pins per side, antenna at top, USB at bottom), 3.3 V logic. Arduino
+      IDE 2.x with esp32 by Espressif Systems 3.x; select ESP32 Dev Module for a generic WROOM board. Serial Monitor:
+      115200 baud unless the sketch says otherwise.'
+  - label: Supported hardware
+    value: 1.8 inch 128x160 ST7735 SPI module. Variants are sold as red/green/black 'tab' versions referring to
+      the protective film tab colour; the correct initR flag depends on the variant, so note yours before coding.
+  - label: Prerequisites and parts
+    value: Complete the install-libraries lesson. Five signal wires plus power; keep SPI wires short for reliable
+      high-speed transfers.
+  - label: Libraries
+    value: Install 'Adafruit ST7735 and ST7789 Library' and 'Adafruit GFX Library' from Library Manager.
+  - label: Expected result
+    value: The screen fills with colour bars, then shows 'ESP32 Engine' text and a counting number, proving SPI,
+      DC and reset wiring.
+  - label: Verification status
+    value: Documentation and source review only; not compiled or tested on hardware in this draft. The illustration
+      identifies the component family, not a verified physical pin layout. Follow the logical wiring table and the
+      labels printed on your actual module.
+related_components:
+- title: SSD1306 OLED display
+  href: /components/ssd1306-oled.html
+  description: Smaller monochrome I2C alternative.
+- title: MAX7219 LED matrix
+  href: /components/max7219-led-matrix.html
+  description: LED-matrix graphics over SPI-style wiring.
+eli12: Unlike a text LCD, this little screen is a grid of 128 by 160 coloured dots the ESP32 paints itself. SPI
+  is the fast one-way street used to push pixels; two extra pins (DC and RST) tell the display whether incoming
+  bytes are commands or picture data, and reset it at startup.
+quick_facts:
+- label: Resolution
+  value: 128 x 160 pixels, 65K colours
+  why: Enough for dashboards, gauges and small images.
+- label: Interface
+  value: 'SPI: CLK 18, MOSI 23, CS 5, DC 27, RST 26'
+  why: Write-only; MISO stays unconnected.
+- label: Supply
+  value: 3.3 V
+  why: Safe for all module variants.
+- label: Variant check
+  value: Red/green/black tab init flag
+  why: Wrong tab flag shifts or inverts the image.
+- label: Best use
+  value: Colour dashboards and graphics
+  why: Faster and prettier than a character LCD.
+electrical:
+  supply: VCC to ESP32 3.3 V. Many modules include a regulator and claim 5 V tolerance, but 3.3 V is safe for every
+    variant and matches ESP32 logic.
+  signal: 'SPI: CLK/SCK to GPIO18, MOSI/SDA to GPIO23, CS to GPIO5, DC/A0 to GPIO27, RST/RES to GPIO26. MISO is
+    not connected; the display is write-only here.'
+  protection: Never drive display inputs from 5 V logic. If your module's LED/BLK pin has no series resistor, feed
+    it from 3.3 V through a resistor (about 10-47 ohm) or check the module schematic; many modules already include
+    one.
+  basis: Sitronix ST7735 controller; Adafruit ST7735 library wiring conventions.
+specs:
+- name: Controller
+  value: Sitronix ST7735
+  why: Common on 1.8 inch 128x160 modules.
+- name: Resolution
+  value: 128 x 160, RGB565 colour
+  why: Full-screen framebuffer would be about 40 KB; library draws directly.
+- name: Interface
+  value: 4-wire SPI plus DC and RST
+  why: Clock can run at tens of MHz with short wires.
+- name: Supply
+  value: 3.3 V used here
+  why: Backlight LED pin may need a series resistor on some modules.
+- name: Rotation
+  value: setRotation(0-3)
+  why: Swaps width/height for landscape layouts.
+- name: Text/graphics
+  value: Adafruit GFX API
+  why: Fonts, shapes, bitmaps shared with other Adafruit displays.
+pinout:
+- pin: VCC
+  role: Module supply
+  connects: ESP32 3.3 V
+  note: Safe for every variant.
+- pin: GND
+  role: Common ground
+  connects: ESP32 GND
+  note: Required for SPI signalling.
+- pin: CLK / SCK
+  role: SPI clock
+  connects: GPIO18
+  note: VSPI clock on classic ESP32.
+- pin: MOSI / SDA
+  role: SPI data to display
+  connects: GPIO23
+  note: VSPI MOSI; display is write-only here.
+- pin: CS
+  role: Chip select
+  connects: GPIO5
+  note: VSPI chip select; LOW during transfers.
+- pin: DC / A0
+  role: Data/command select
+  connects: GPIO27
+  note: Tells the controller if bytes are commands or pixels.
+- pin: RST / RES
+  role: Reset
+  connects: GPIO26
+  note: Pulsed by the library at startup.
+- pin: BLK / LED
+  role: Backlight power
+  connects: ESP32 3.3 V
+  note: Check if your module needs a series resistor.
+show_pinout_image: false
+wiring:
+  open_full_size: true
+  image: /assets/visuals/components/wiring/st7735-tft-display-wiring.svg
+  illustration_alt: Logical wiring for ST7735 1.8 inch TFT Display; terminal labels rather than physical pin positions
+  summary: VCC and BLK to 3.3 V, GND to GND, CLK to GPIO18, MOSI to GPIO23, CS to GPIO5, DC to GPIO27, RST to GPIO26.
+  table_columns:
+  - Component terminal
+  - ESP32 / circuit connection
+  - Purpose and qualification
+  table_rows:
+  - component_pin: VCC
+    esp32_pin: ESP32 3.3 V
+    notes: Safe for every variant.
+  - component_pin: GND
+    esp32_pin: ESP32 GND
+    notes: Required for SPI signalling.
+  - component_pin: CLK / SCK
+    esp32_pin: GPIO18
+    notes: VSPI clock on classic ESP32.
+  - component_pin: MOSI / SDA
+    esp32_pin: GPIO23
+    notes: VSPI MOSI; display is write-only here.
+  - component_pin: CS
+    esp32_pin: GPIO5
+    notes: VSPI chip select; LOW during transfers.
+  - component_pin: DC / A0
+    esp32_pin: GPIO27
+    notes: Tells the controller if bytes are commands or pixels.
+  - component_pin: RST / RES
+    esp32_pin: GPIO26
+    notes: Pulsed by the library at startup.
+  - component_pin: BLK / LED
+    esp32_pin: ESP32 3.3 V
+    notes: Check if your module needs a series resistor.
+  steps:
+  - Disconnect power. Connect VCC and BLK/LED to 3.3 V and GND to GND (add a backlight resistor if your module lacks
+    one).
+  - Connect CLK to GPIO18, MOSI/SDA to GPIO23, CS to GPIO5, DC/A0 to GPIO27 and RST/RES to GPIO26.
+  - Install the Adafruit ST7735 and GFX libraries.
+  - Set the initR tab flag for your module variant, upload, and check colours and alignment.
+code:
+  title: Colour test, title text and counter
+  filename: st7735_tft_display.ino
+  wiring: VCC and BLK to 3.3 V, GND to GND, CLK to GPIO18, MOSI to GPIO23, CS to GPIO5, DC to GPIO27, RST to GPIO26.
+  content: "#include <Adafruit_GFX.h>\n#include <Adafruit_ST7735.h>\n#include <SPI.h>\n\n#define TFT_CS  5\n#define\
+    \ TFT_DC  27\n#define TFT_RST 26\n// SPI pins are the classic ESP32 defaults: CLK = GPIO18, MOSI = GPIO23\n\
+    Adafruit_ST7735 tft = Adafruit_ST7735(TFT_CS, TFT_DC, TFT_RST);\n\nvoid setup() {\n  // Match the flag to your\
+    \ module: INITR_BLACKTAB, INITR_REDTAB or INITR_GREENTAB\n  tft.initR(INITR_BLACKTAB);\n  tft.setRotation(1);\
+    \              // landscape, 160 x 128\n  tft.fillScreen(ST77XX_BLACK);\n  tft.setTextColor(ST77XX_WHITE);\n\
+    \  tft.setTextSize(2);\n  tft.setCursor(8, 10);\n  tft.print(\"ESP32 Engine\");\n  tft.fillRect(8, 40, 40, 24,\
+    \ ST77XX_RED);\n  tft.fillRect(56, 40, 40, 24, ST77XX_GREEN);\n  tft.fillRect(104, 40, 40, 24, ST77XX_BLUE);\n\
+    }\n\nvoid loop() {\n  tft.fillRect(8, 80, 120, 20, ST77XX_BLACK);\n  tft.setTextColor(ST77XX_YELLOW);\n  tft.setTextSize(2);\n\
+    \  tft.setCursor(8, 80);\n  tft.print(\"Sec: \");\n  tft.print(millis() / 1000);\n  delay(250);\n}\n"
+  notes: If the image is shifted, has noise at an edge, or colours look inverted, try the other initR tab flags
+    and tft.invertDisplay(true/false). Redraw only the changing area (as the counter does) to avoid flicker from
+    full-screen clears.
+output: Landscape screen with title text, red/green/blue blocks and a yellow seconds counter. Correct colours and
+  no edge noise confirm the tab flag and wiring.
+common_mistakes:
+- text: White screen, backlight on — Verify DC=GPIO27, RST=GPIO26, CS=GPIO5, then try each INITR_*TAB flag.
+- text: Image shifted or noisy edge strip — Cycle through BLACKTAB/REDTAB/GREENTAB; one matches your panel's offsets.
+- text: Colours inverted (black looks white) — Call tft.invertDisplay(true) or false after initR.
+- text: Flickering updates — Redraw only the changed rectangle, as the counter code does.
+how_it_works: The ESP32 streams commands and RGB565 pixel data over SPI; DC distinguishes command bytes from pixel
+  bytes and CS frames each transfer. The ST7735 stores the image in its own display RAM, so the ESP32 only sends
+  changes.
+applications:
+- Colour sensor dashboards and gauges
+- Photo/icon displays for status devices
+- Handheld game and menu screens
+troubleshooting:
+- problem: White screen, backlight on
+  cause: Wrong initR tab flag, DC/RST swapped, or CS not connected.
+  fix: Verify DC=GPIO27, RST=GPIO26, CS=GPIO5, then try each INITR_*TAB flag.
+- problem: Image shifted or noisy edge strip
+  cause: Tab variant mismatch in the init sequence.
+  fix: Cycle through BLACKTAB/REDTAB/GREENTAB; one matches your panel's offsets.
+- problem: Colours inverted (black looks white)
+  cause: Panel needs colour inversion toggled.
+  fix: Call tft.invertDisplay(true) or false after initR.
+- problem: Flickering updates
+  cause: Whole screen cleared every loop.
+  fix: Redraw only the changed rectangle, as the counter code does.
+faqs:
+- question: What do red, green and black tab mean?
+  answer: They refer to the colour of the protective-film tab on Adafruit-style modules, each needing a slightly
+    different init sequence (INITR_REDTAB, INITR_GREENTAB, INITR_BLACKTAB). Generic modules vary; if the image is
+    shifted or inverted, try the other flags.
+- question: Can I power it from 5 V?
+  answer: Some modules have a regulator and tolerate 5 V VCC, but signal pins are still 3.3 V logic and backlight
+    arrangements vary. Powering from 3.3 V works on all variants and is the safe default with ESP32.
+- question: Why is there no MISO wire?
+  answer: This sketch only writes to the display. MISO would be needed to read display RAM back, which most projects
+    never do, so it stays unconnected.
+- question: How fast can it update?
+  answer: SPI at tens of MHz moves a full 128x160 frame in tens of milliseconds. Partial updates of small areas
+    feel instant; full-screen animation is possible but watch flicker.
+sources:
+- title: Adafruit 1.8 inch colour TFT guide
+  url: https://learn.adafruit.com/adafruit-1-8-color-tft-breakout
+  note: Tab variants, wiring and initR flags.
+- title: Adafruit ST7735 library (GitHub)
+  url: https://github.com/adafruit/Adafruit-ST7735-Library
+  note: initR, rotation and GFX drawing API.
+- title: Sitronix ST7735 product information
+  url: https://www.sitronix.com.tw/en
+  note: Controller family overview.
+related_guides:
+- title: Install Arduino libraries for ESP32
+  href: /guides/esp32-install-libraries.html
+  description: Install ST7735 plus GFX together.
+- title: OLED display with ESP32
+  href: /guides/oled-display-esp32.html
+  description: Compare monochrome I2C graphics with colour SPI.
+related_projects:
+- title: ESP32 OLED Weather Clock
+  href: /projects/esp32-oled-weather-clock.html
+  description: A display project that adapts well to colour TFT.
+library: Adafruit ST7735 and ST7789 Library + Adafruit GFX

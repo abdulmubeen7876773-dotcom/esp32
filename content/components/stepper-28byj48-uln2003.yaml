@@ -1,0 +1,235 @@
+slug: stepper-28byj48-uln2003
+name: 28BYJ-48 Stepper Motor with ULN2003
+category: Motors
+difficulty: Beginner
+summary: 'Cheap geared stepper with its ULN2003 driver board: IN1-IN4 on GPIO13, 12, 14 and 27, motor power from
+  a separate 5 V supply, about 2048 steps per output revolution.'
+date_modified: '2026-12-27'
+concise_layout: true
+show_time_estimates: false
+show_pinout_image: false
+board_family: Classic ESP32
+image: /assets/visuals/components/photos/stepper-28byj48-uln2003-illustration.svg
+image_width: 1408
+image_height: 768
+image_alt: Illustration of 28BYJ-48 Stepper Motor with ULN2003; check your module pin labels
+hide_empty_downloads: true
+setup:
+  items:
+  - label: Board and software
+    value: 'Classic ESP32-WROOM-32 30-pin DevKit V1, Arduino IDE 2.x with esp32 by Espressif Systems core 3.x. Serial
+      Monitor: 115200 baud. Other ESP32 families need their own pin map.'
+  - label: Supported hardware
+    value: 28BYJ-48 5 V geared stepper with the common ULN2003 driver board (IN1-IN4, 5V and GND terminals, motor
+      socket). Use the 5 V version of the motor, not the 12 V one.
+  - label: Prerequisites and parts
+    value: A separate regulated 5 V supply (USB power bank or bench supply) for the motor; the ESP32 runs from its
+      own USB.
+  - label: Libraries
+    value: No third-party library. The Arduino Stepper library is bundled with the IDE/core.
+  - label: Expected result
+    value: The shaft turns one full revolution one way, pauses, then returns; the four driver LEDs chase in sequence.
+  - label: Verification status
+    value: Documentation and source review only; not compiled or tested on hardware. The illustration identifies
+      the module family, not a verified physical pin layout. Follow the logical wiring table and the labels printed
+      on your actual module.
+quick_facts:
+- label: ESP32 pins
+  value: IN1 13, IN2 12, IN3 14, IN4 27
+  why: GPIO12 is a strapping pin; see the boot note.
+- label: Motor power
+  value: Separate regulated 5 V
+  why: Grounds common with the ESP32.
+- label: Steps/rev
+  value: About 2048
+  why: Approximate because of the gear ratio.
+- label: Library
+  value: Bundled Stepper library
+  why: Pin order in code is IN1, IN3, IN2, IN4.
+- label: Speed
+  value: Around 10 RPM
+  why: This motor is built for torque, not speed.
+related_components:
+- title: L298N Motor Driver
+  href: /components/l298n-motor-driver.html
+  description: Older dual H-bridge driver for comparison.
+- title: ESP32 DevKit power and pins
+  href: /components/esp32-devkit.html
+  description: Check board labels, supply rails and GPIO restrictions.
+eli12: 'A stepper motor moves in small fixed steps instead of spinning freely, so you can command exact positions
+  without any feedback sensor. The 28BYJ-48 has a built-in gearbox, which makes it slow but surprisingly strong.
+
+
+  The ULN2003 board is just four transistor switches: the ESP32 GPIOs only send signals, while the separate 5 V
+  supply provides the actual motor current.'
+electrical:
+  supply: Driver board 5V terminal from a separate regulated 5 V supply; GND common with ESP32. Do not power the
+    motor from the ESP32 5 V pin for sustained use.
+  signal: IN1 GPIO13, IN2 GPIO12, IN3 GPIO14, IN4 GPIO27 at 3.3 V logic into the ULN2003 inputs.
+  protection: 'GPIO12 is a strapping pin: it must not be pulled HIGH at boot. The ULN2003 input normally leaves
+    it low; if the board fails to boot, disconnect IN2 while flashing. Never drive coils directly from GPIOs.'
+  basis: TI ULN2003A datasheet and common 28BYJ-48 module documentation.
+specs:
+- name: Motor type
+  value: Unipolar geared stepper, 5 V version
+  why: Check the label; a 12 V version will barely move on 5 V.
+- name: Steps per revolution
+  value: About 2048 full steps at the output shaft
+  why: Gear ratio is roughly 64:1; exact value varies slightly per unit.
+- name: Step angle
+  value: 5.625 degrees per step before gearing
+  why: Tiny steps give smooth slow motion.
+- name: Coil current
+  value: Roughly 100 mA per coil at 5 V
+  why: Far beyond GPIO capability; the ULN2003 switches it.
+- name: Speed
+  value: Practical range about 5-15 RPM output
+  why: Faster commands just make it buzz and miss steps.
+- name: Driver
+  value: ULN2003 Darlington array
+  why: Includes flyback diodes via the COM pin on most boards.
+pinout:
+- pin: IN1
+  role: Coil A drive input
+  connects: GPIO13
+  note: 3.3 V logic into ULN2003.
+- pin: IN2
+  role: Coil B drive input
+  connects: GPIO12
+  note: 'Strapping pin: must be LOW/floating at boot.'
+- pin: IN3
+  role: Coil C drive input
+  connects: GPIO14
+  note: 3.3 V logic.
+- pin: IN4
+  role: Coil D drive input
+  connects: GPIO27
+  note: 3.3 V logic.
+- pin: 5V (driver board)
+  role: Motor supply
+  connects: Separate regulated 5 V positive
+  note: Not the ESP32 5 V pin for sustained running.
+- pin: GND (driver board)
+  role: Return
+  connects: 5 V supply negative and ESP32 GND
+  note: Common ground is required.
+- pin: Motor socket
+  role: 5-wire motor plug
+  connects: 28BYJ-48 cable
+  note: Plug in with power off; match the keyed connector.
+wiring:
+  open_full_size: true
+  image: /assets/visuals/components/wiring/stepper-28byj48-uln2003-wiring.svg
+  illustration_alt: Logical wiring for 28BYJ-48 Stepper Motor with ULN2003; terminal labels rather than physical
+    pin positions
+  summary: 'Cheap geared stepper with its ULN2003 driver board: IN1-IN4 on GPIO13, 12, 14 and 27, motor power from
+    a separate 5 V supply, about 2048 steps per output revolution.'
+  table_columns:
+  - Component terminal
+  - ESP32 / circuit connection
+  - Purpose and qualification
+  table_rows:
+  - component_pin: IN1
+    esp32_pin: GPIO13
+    notes: 3.3 V logic into ULN2003.
+  - component_pin: IN2
+    esp32_pin: GPIO12
+    notes: 'Strapping pin: must be LOW/floating at boot.'
+  - component_pin: IN3
+    esp32_pin: GPIO14
+    notes: 3.3 V logic.
+  - component_pin: IN4
+    esp32_pin: GPIO27
+    notes: 3.3 V logic.
+  - component_pin: 5V (driver board)
+    esp32_pin: Separate regulated 5 V positive
+    notes: Not the ESP32 5 V pin for sustained running.
+  - component_pin: GND (driver board)
+    esp32_pin: 5 V supply negative and ESP32 GND
+    notes: Common ground is required.
+  - component_pin: Motor socket
+    esp32_pin: 28BYJ-48 cable
+    notes: Plug in with power off; match the keyed connector.
+  steps:
+  - Disconnect power. Plug the motor cable into the ULN2003 board socket.
+  - Connect IN1-IN4 to GPIO13, 12, 14 and 27. Remember GPIO12 must stay LOW at boot.
+  - Connect the driver 5V terminal to a separate regulated 5 V supply and join its negative to ESP32 GND.
+  - Upload the sketch and watch one full turn each way; if it only vibrates, check the code pin order.
+code:
+  title: One revolution each way with the Stepper library
+  filename: stepper_28byj48.ino
+  wiring: IN1 -> GPIO13; IN2 -> GPIO12; IN3 -> GPIO14; IN4 -> GPIO27; 5V (driver board) -> Separate regulated 5
+    V positive; GND (driver board) -> 5 V supply negative and ESP32 GND; Motor socket -> 28BYJ-48 cable
+  content: "#include <Arduino.h>\n#include <Stepper.h>\n\n// About 2048 full steps per output revolution (approx.\
+    \ 64:1 gearbox)\nconstexpr int STEPS_PER_REV = 2048;\n\n// Wiring: IN1=13 IN2=12 IN3=14 IN4=27.\n// The Stepper\
+    \ library needs the order IN1, IN3, IN2, IN4 for this motor.\nStepper motor(STEPS_PER_REV, 13, 14, 12, 27);\n\
+    \nvoid setup() {\n  Serial.begin(115200);\n  motor.setSpeed(10);            // RPM at the output shaft\n  Serial.println(\"\
+    28BYJ-48 ready\");\n}\n\nvoid loop() {\n  Serial.println(\"One revolution clockwise\");\n  motor.step(STEPS_PER_REV);\n\
+    \  delay(1000);\n  Serial.println(\"One revolution back\");\n  motor.step(-STEPS_PER_REV);\n  delay(1000);\n\
+    }\n"
+  notes: The constructor pin order (13, 14, 12, 27) is deliberately IN1, IN3, IN2, IN4; wiring order in the table
+    stays IN1-IN4. step() blocks until finished, so buttons and sensors will not respond mid-move. Coils stay energised
+    after a move and the motor warms up; that is normal for short tests.
+output: The shaft makes one slow full turn (about 6 seconds at 10 RPM), pauses, and returns. Driver LEDs chase in
+  sequence. Vibration without rotation means the phase order or a coil wire is wrong.
+how_it_works: Four coils are energised in a rotating sequence, pulling the rotor around in 5.625-degree steps. The
+  roughly 64:1 gearbox divides that down to about 2048 steps per output revolution and multiplies torque. The ULN2003
+  transistors sink each coil current to ground; its internal diodes absorb the inductive kick when a coil switches
+  off.
+applications:
+- Camera sliders and slow pan mounts
+- Automatic blinds, vents and valve turners
+- Clock hands and gauge needles
+common_mistakes:
+- text: Powering the motor from the ESP32 5 V pin and browning out the board.
+- text: Ignoring the GPIO12 strapping warning and blaming the code for boot failures.
+- text: Passing pins to Stepper in wiring order instead of IN1, IN3, IN2, IN4.
+- text: Expecting exactly 2048.000 steps per revolution from an approximate gearbox.
+troubleshooting:
+- problem: Motor vibrates but does not turn
+  cause: Wrong phase order in code or a loose coil wire.
+  fix: Keep wiring IN1-IN4 as tabled and code order 13, 14, 12, 27; reseat the motor plug.
+- problem: ESP32 fails to boot or flash
+  cause: GPIO12 pulled HIGH by the driver board at reset.
+  fix: Disconnect IN2 (GPIO12) during flashing, or move IN2 to a free non-strapping GPIO and update the code.
+- problem: Motor is weak or stalls
+  cause: 5 V supply sagging, or speed set too high.
+  fix: Use a supply rated 1 A or more, keep speed near 10 RPM and reduce load.
+faqs:
+- question: Why about 2048 steps and not exactly?
+  answer: The gearbox ratio is approximately 64:1 (often quoted 63.68395:1), so a full turn is near 2038-2048 steps
+    depending on the unit. Calibrate if exact angles matter.
+- question: Can I run it faster?
+  answer: A little, with half-stepping libraries and a stiff 5 V supply, but this motor tops out around 15-20 RPM
+    under load.
+- question: Why does the motor get warm when stopped?
+  answer: The last coil pattern stays energised to hold position. For long idle periods, drive IN1-IN4 LOW to release
+    the coils.
+- question: Is GPIO12 safe to use here?
+  answer: Usually, because the ULN2003 input does not pull it HIGH. If boot or flashing fails with the board attached,
+    that is the first suspect.
+sources:
+- title: TI ULN2003A datasheet
+  url: https://www.ti.com/lit/ds/symlink/uln2003a.pdf
+  note: Driver ratings and flyback diode arrangement.
+- title: Arduino Stepper library reference
+  url: https://docs.arduino.cc/libraries/stepper/
+  note: Constructor pin order and step/setSpeed API.
+- title: 28BYJ-48 motor overview
+  url: https://components101.com/motors/28byj-48-stepper-motor
+  note: Gear ratio, step angle and coil details.
+related_guides:
+- title: ESP32 pinout guide
+  href: /guides/esp32-pinout.html
+  description: Check GPIO roles, strapping pins and ADC banks before wiring.
+- title: PWM fundamentals
+  href: /guides/pwm-fundamentals.html
+  description: How duty cycle controls servos, motors and LEDs.
+related_projects:
+- title: ESP32 Smart Door Lock
+  href: /projects/esp32-smart-door-lock.html
+  description: Actuator control with feedback.
+- title: ESP32 Robot Arm Controller
+  href: /projects/esp32-robot-arm-controller.html
+  description: Multiple servos working together.
+library: Stepper (bundled with Arduino IDE/core)

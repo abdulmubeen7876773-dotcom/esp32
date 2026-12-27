@@ -1,0 +1,243 @@
+slug: tb6612fng-motor-driver
+name: TB6612FNG Motor Driver
+category: Motors
+difficulty: Intermediate
+summary: 'Efficient dual H-bridge for small DC motors: PWMA on GPIO25, AIN1/AIN2 on GPIO26/27 and STBY on GPIO14,
+  with motor power (VM) from a separate supply.'
+date_modified: '2026-12-27'
+concise_layout: true
+show_time_estimates: false
+show_pinout_image: false
+board_family: Classic ESP32
+image: /assets/visuals/components/photos/tb6612fng-motor-driver-illustration.svg
+image_width: 1408
+image_height: 768
+image_alt: Illustration of TB6612FNG Motor Driver; check your module pin labels
+hide_empty_downloads: true
+setup:
+  items:
+  - label: Board and software
+    value: 'Classic ESP32-WROOM-32 30-pin DevKit V1, Arduino IDE 2.x with esp32 by Espressif Systems core 3.x. Serial
+      Monitor: 115200 baud. Other ESP32 families need their own pin map.'
+  - label: Supported hardware
+    value: 'TB6612FNG breakout (SparkFun-style pin labels: VM, VCC, GND, AO1/AO2, BO1/BO2, PWMA, AIN1, AIN2, STBY,
+      BIN1, BIN2, PWMB). This page drives one motor on channel A.'
+  - label: Prerequisites and parts
+    value: A small DC motor (3-12 V) and a separate motor supply matched to it, plus a 100 uF capacitor across VM/GND
+      for brush noise.
+  - label: Libraries
+    value: No third-party library needed; the example drives the pins manually with LEDC PWM. The SparkFun TB6612
+      library is an alternative.
+  - label: Expected result
+    value: The motor ramps up forward, stops, ramps up in reverse and stops, printing each phase.
+  - label: Verification status
+    value: Documentation and source review only; not compiled or tested on hardware. The illustration identifies
+      the module family, not a verified physical pin layout. Follow the logical wiring table and the labels printed
+      on your actual module.
+quick_facts:
+- label: ESP32 pins
+  value: PWMA 25, AIN1 26, AIN2 27, STBY 14
+  why: Channel B can reuse the same pattern.
+- label: Motor power
+  value: Separate VM supply
+  why: Never from ESP32 pins.
+- label: Logic
+  value: VCC 3.3 V
+  why: Direct ESP32 compatibility.
+- label: Current
+  value: 1.2 A continuous per channel
+  why: Check your motor stall current.
+- label: Library
+  value: None required (manual LEDC)
+  why: SparkFun library also exists.
+related_components:
+- title: L298N Motor Driver
+  href: /components/l298n-motor-driver.html
+  description: Older dual H-bridge driver for comparison.
+- title: ESP32 DevKit power and pins
+  href: /components/esp32-devkit.html
+  description: Check board labels, supply rails and GPIO restrictions.
+eli12: 'An H-bridge is four switches arranged so current can flow through the motor either way, giving forward and
+  reverse. The TB6612FNG packs two of those bridges into one efficient chip, so it wastes far less power as heat
+  than an old L298N.
+
+
+  The ESP32 only sends logic signals. The motor current comes from VM, a separate supply you choose for your motor.'
+electrical:
+  supply: VCC to ESP32 3.3 V for logic. VM to a separate motor supply (2.5-13.5 V, matched to the motor); grounds
+    common.
+  signal: PWMA GPIO25 (LEDC PWM), AIN1 GPIO26, AIN2 GPIO27, STBY GPIO14, all 3.3 V logic.
+  protection: Add a 100 uF capacitor across VM/GND near the board. Never connect VM to the ESP32 3.3 V pin, and
+    keep motor wiring away from I2C/sensor lines.
+  basis: Toshiba TB6612FNG datasheet and SparkFun hookup guide.
+specs:
+- name: Channels
+  value: 2 H-bridges (this page uses channel A)
+  why: Drive two motors for a robot, or parallel channels carefully.
+- name: Motor supply VM
+  value: 2.5-13.5 V
+  why: Match VM to your motor rating.
+- name: Output current
+  value: 1.2 A continuous, 3.2 A peak per channel
+  why: Much cooler running than an L298N at the same load.
+- name: Logic supply VCC
+  value: 2.7-5.5 V (use 3.3 V)
+  why: 3.3 V logic matches the ESP32 directly.
+- name: PWM frequency
+  value: Up to 100 kHz; example uses 20 kHz
+  why: Above hearing range, so no motor whine.
+- name: Standby
+  value: STBY LOW puts outputs in high impedance
+  why: A hardware kill switch for the motors.
+pinout:
+- pin: VCC
+  role: Logic supply
+  connects: ESP32 3.3 V
+  note: Logic only, not motor power.
+- pin: VM
+  role: Motor supply
+  connects: Separate motor supply positive
+  note: 2.5-13.5 V matched to the motor.
+- pin: GND
+  role: Return
+  connects: ESP32 GND and motor supply negative
+  note: All grounds common; capacitor across VM/GND.
+- pin: PWMA
+  role: Channel A speed (PWM)
+  connects: GPIO25
+  note: LEDC at 20 kHz in the example.
+- pin: AIN1
+  role: Channel A direction 1
+  connects: GPIO26
+  note: HIGH/LOW with AIN2 sets direction.
+- pin: AIN2
+  role: Channel A direction 2
+  connects: GPIO27
+  note: Both LOW = coast, both HIGH = brake.
+- pin: STBY
+  role: Standby (active HIGH to run)
+  connects: GPIO14
+  note: LOW disables both channels.
+- pin: AO1 / AO2
+  role: Motor outputs
+  connects: DC motor terminals
+  note: Swap to reverse the default direction.
+wiring:
+  open_full_size: true
+  image: /assets/visuals/components/wiring/tb6612fng-motor-driver-wiring.svg
+  illustration_alt: Logical wiring for TB6612FNG Motor Driver; terminal labels rather than physical pin positions
+  summary: 'Efficient dual H-bridge for small DC motors: PWMA on GPIO25, AIN1/AIN2 on GPIO26/27 and STBY on GPIO14,
+    with motor power (VM) from a separate supply.'
+  table_columns:
+  - Component terminal
+  - ESP32 / circuit connection
+  - Purpose and qualification
+  table_rows:
+  - component_pin: VCC
+    esp32_pin: ESP32 3.3 V
+    notes: Logic only, not motor power.
+  - component_pin: VM
+    esp32_pin: Separate motor supply positive
+    notes: 2.5-13.5 V matched to the motor.
+  - component_pin: GND
+    esp32_pin: ESP32 GND and motor supply negative
+    notes: All grounds common; capacitor across VM/GND.
+  - component_pin: PWMA
+    esp32_pin: GPIO25
+    notes: LEDC at 20 kHz in the example.
+  - component_pin: AIN1
+    esp32_pin: GPIO26
+    notes: HIGH/LOW with AIN2 sets direction.
+  - component_pin: AIN2
+    esp32_pin: GPIO27
+    notes: Both LOW = coast, both HIGH = brake.
+  - component_pin: STBY
+    esp32_pin: GPIO14
+    notes: LOW disables both channels.
+  - component_pin: AO1 / AO2
+    esp32_pin: DC motor terminals
+    notes: Swap to reverse the default direction.
+  steps:
+  - Disconnect power. Connect VCC to 3.3 V and GND to ESP32 GND.
+  - Connect PWMA to GPIO25, AIN1 to GPIO26, AIN2 to GPIO27 and STBY to GPIO14.
+  - Connect the motor to AO1/AO2. Connect VM to the separate motor supply and join its negative to common GND; fit
+    100 uF across VM/GND.
+  - Upload the sketch with the wheels/motor unloaded and confirm forward, stop and reverse.
+code:
+  title: Ramp one DC motor forward and reverse (manual control)
+  filename: tb6612fng_motor.ino
+  wiring: VCC -> ESP32 3.3 V; VM -> Separate motor supply positive; GND -> ESP32 GND and motor supply negative;
+    PWMA -> GPIO25; AIN1 -> GPIO26; AIN2 -> GPIO27; STBY -> GPIO14; AO1 / AO2 -> DC motor terminals
+  content: "#include <Arduino.h>\n\nconstexpr int PIN_PWMA = 25;\nconstexpr int PIN_AIN1 = 26;\nconstexpr int PIN_AIN2\
+    \ = 27;\nconstexpr int PIN_STBY = 14;\n\nvoid drive(int speed) {          // -255..255, sign = direction\n \
+    \ speed = constrain(speed, -255, 255);\n  digitalWrite(PIN_AIN1, speed > 0 ? HIGH : LOW);\n  digitalWrite(PIN_AIN2,\
+    \ speed < 0 ? HIGH : LOW);\n  ledcWrite(PIN_PWMA, abs(speed));\n}\n\nvoid setup() {\n  Serial.begin(115200);\n\
+    \  pinMode(PIN_AIN1, OUTPUT);\n  pinMode(PIN_AIN2, OUTPUT);\n  pinMode(PIN_STBY, OUTPUT);\n  digitalWrite(PIN_STBY,\
+    \ HIGH);  // enable driver\n  ledcAttach(PIN_PWMA, 20000, 8);  // 20 kHz, 8-bit\n  drive(0);\n  Serial.println(\"\
+    TB6612FNG ready\");\n}\n\nvoid loop() {\n  Serial.println(\"Forward ramp\");\n  for (int s = 0; s <= 255; s\
+    \ += 5) { drive(s); delay(30); }\n  delay(1000);\n  drive(0); delay(500);\n  Serial.println(\"Reverse ramp\"\
+    );\n  for (int s = 0; s >= -255; s -= 5) { drive(s); delay(30); }\n  delay(1000);\n  drive(0); delay(500);\n\
+    }\n"
+  notes: ledcAttach/ledcWrite are the esp32 core 3.x PWM API. drive(0) sets both direction pins LOW (coast). For
+    braking, set AIN1 and AIN2 HIGH with PWM high. Channel B works identically with BIN1/BIN2/PWMB on free GPIOs.
+output: The motor spins up smoothly in one direction, stops, then spins up the other way. If it only hums, VM is
+  missing or too low for the motor; if direction is backwards, swap AO1/AO2.
+how_it_works: Each H-bridge uses MOSFETs instead of the bipolar transistors in an L298N, so voltage drop and heat
+  are far lower. AIN1/AIN2 choose which diagonal pair conducts (direction), PWMA chops the enable for speed, and
+  STBY shuts both bridges down. Internal protection handles over-current and thermal faults, but it is not a substitute
+  for correct supply sizing.
+applications:
+- Two-wheel robot drive (both channels)
+- Small pumps, fans and conveyor motors
+- Battery robots where L298N losses hurt runtime
+common_mistakes:
+- text: Powering VM from the ESP32 3.3 V or 5 V pin.
+- text: Forgetting STBY, then debugging code that was never enabled.
+- text: Skipping the VM capacitor and chasing random resets from brush noise.
+- text: Ignoring stall current because the running current looks small.
+troubleshooting:
+- problem: Motor does not turn, no sound
+  cause: STBY LOW or VM not connected.
+  fix: Confirm GPIO14 is HIGH and measure VM at the board.
+- problem: ESP32 resets when motor starts
+  cause: Motor supply shared with or sagging into the ESP32 rail.
+  fix: Separate VM supply, common ground only, 100 uF across VM/GND.
+- problem: Driver chip gets hot
+  cause: Motor stall current above 1.2 A continuous.
+  fix: Use a smaller motor, lower VM, or a driver rated for the stall current.
+faqs:
+- question: How is this better than an L298N?
+  answer: MOSFET bridges drop far less voltage, so more of your battery reaches the motor and the chip runs cooler.
+    The L298N only wins on raw voltage/current headroom.
+- question: Can I drive two motors?
+  answer: 'Yes, channel B mirrors channel A: BIN1, BIN2 and PWMB on three more GPIOs, same VM supply.'
+- question: What PWM frequency should I use?
+  answer: 20 kHz avoids audible whine and suits most small motors; the chip allows up to 100 kHz.
+- question: Coast or brake when stopping?
+  answer: Both direction pins LOW coasts; both HIGH brakes. Braking stops faster but stresses the driver and mechanics
+    more.
+sources:
+- title: Toshiba TB6612FNG datasheet
+  url: https://toshiba.semicon-storage.com/info/TB6612FNG_datasheet_en_20141001.pdf
+  note: Ratings, truth table and standby behaviour.
+- title: SparkFun TB6612FNG hookup guide
+  url: https://learn.sparkfun.com/tutorials/tb6612fng-hookup-guide
+  note: Breakout wiring and supply guidance.
+- title: SparkFun TB6612 Arduino library
+  url: https://github.com/sparkfun/SparkFun_TB6612FNG_Arduino_Library
+  note: Optional library alternative to manual control.
+related_guides:
+- title: PWM fundamentals
+  href: /guides/pwm-fundamentals.html
+  description: How duty cycle controls servos, motors and LEDs.
+- title: ESP32 pinout guide
+  href: /guides/esp32-pinout.html
+  description: Check GPIO roles, strapping pins and ADC banks before wiring.
+related_projects:
+- title: ESP32 WiFi Robot Controller
+  href: /projects/esp32-wifi-robot-controller.html
+  description: Drive DC motors from a web interface.
+- title: ESP32 Line Following Robot
+  href: /projects/esp32-line-following-robot.html
+  description: Motor control with sensor feedback.
+library: None required (manual LEDC); SparkFun TB6612 library optional
