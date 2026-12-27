@@ -15,6 +15,7 @@ not 5 V tolerant).
 | [lesson05-button-led](lesson05-button-led/) | 05 — Button Controls LED with ESP32 | [Written guide](https://esp32engine.com/guides/button-led-control.html) | [YouTube](https://www.youtube.com/watch?v=8qq8yby1Qpk) |
 | [lesson06-digital-inputs](lesson06-digital-inputs/) | 06 — Digital Inputs & Floating Pins | [Written guide](https://esp32engine.com/guides/digital-inputs-floating-pins.html) | [YouTube](https://www.youtube.com/watch?v=BgzWPt1XU7Y) |
 | [lesson07-pull-resistors](lesson07-pull-resistors/) | 07 — Pull-Up vs Pull-Down Resistors | [Written guide](https://esp32engine.com/guides/pull-up-vs-pull-down-resistors.html) | [YouTube](https://www.youtube.com/watch?v=gR8h6l4hJoI) |
+| [lesson08-debouncing](lesson08-debouncing/) | 08 — Button Debouncing | [Written guide](https://esp32engine.com/guides/debouncing-buttons.html) | [YouTube](https://www.youtube.com/watch?v=zlXZtJtY0hw) |
 
 Free browser tools: [interactive pinout tool](https://esp32engine.com/tools/esp32-pinout-tool.html) ·
 [ADC calculator](https://esp32engine.com/tools/esp32-adc-calculator.html) ·

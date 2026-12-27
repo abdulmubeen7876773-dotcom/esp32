@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>(function(){
+  function cleanPath(path){
+    path = (path || "/").replace(/\/+/g, "/");
+    path = path.replace(/^\/esp32(?=\/|$)/i, "");
+    if (!path || path === "/index.html") return "/";
+    if (/\/index\.html$/i.test(path)) return path.replace(/index\.html$/i, "");
+    if (/^\/(projects|guides|components|learning|academy|parents|teachers|downloads|tools|news|search|about|contact|privacy|terms|disclaimer|sitemap)\/$/i.test(path)) {
+      return path.replace(/\/$/, ".html");
+    }
+    return path;
+  }
+  var normalized = cleanPath(location.pathname);
+  if (normalized !== location.pathname) {
+    location.replace(normalized + (location.search || "") + (location.hash || ""));
+  }
+})();</script>
+<script>window.SITE_GA4 = "G-WLHZKSEFP3";</script>
+<script>
+(function(){
+  if (!/^(www\.)?esp32engine\.com$/.test(location.hostname)) return;
+  window.googlefc = window.googlefc || {};
+  window.googlefc.callbackQueue = window.googlefc.callbackQueue || [];
+  if (document.getElementById("adsbygoogle-js")) return;
+  var script = document.createElement("script");
+  script.id = "adsbygoogle-js";
+  script.async = true;
+  script.crossOrigin = "anonymous";
+  script.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1799305676376920";
+  document.head.appendChild(script);
+})();
+</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesson 08: Button Debouncing | ESP32 Engine Academy</title>
+<meta name="description" content="ESP32 Engine Academy Lesson 08: button debouncing with a millis() state machine on GPIO22 INPUT_PULLUP, contact bounce explained, DEBOUNCE_MS tuning and one press counts once.">
+<meta name="theme-color" content="#FCFBF7">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://esp32engine.com/academy/course-1/lesson-08.html">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/icons/icon-192.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="alternate" type="application/rss+xml" title="ESP32 Engine" href="/feed.xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ESP32 Engine">
+<meta property="og:title" content="Lesson 08: Button Debouncing | ESP32 Engine Academy">
+<meta property="og:description" content="ESP32 Engine Academy Lesson 08: button debouncing with a millis() state machine on GPIO22 INPUT_PULLUP, contact bounce explained, DEBOUNCE_MS tuning and one press counts once.">
+<meta property="og:url" content="https://esp32engine.com/academy/course-1/lesson-08.html">
+<meta property="og:image" content="https://esp32engine.com/assets/images/og/esp32-engine-home.webp">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="ESP32 Engine — ESP32 projects and tutorials">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Lesson 08: Button Debouncing | ESP32 Engine Academy">
+<meta name="twitter:description" content="ESP32 Engine Academy Lesson 08: button debouncing with a millis() state machine on GPIO22 INPUT_PULLUP, contact bounce explained, DEBOUNCE_MS tuning and one press counts once.">
+<meta name="twitter:image" content="https://esp32engine.com/assets/images/og/esp32-engine-home.webp">
+<meta name="p:domain_verify" content="f71bc8cce0ff2c76eeea8b5cf86dc70b">
+<meta name="google-site-verification" content="Els4sebtkOekRXaW0BMxMlzn9iBdaqDHmuUCmMvfkCI">
+<script>(function(){try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light"){document.documentElement.setAttribute("data-theme",t);return;}if(window.matchMedia("(prefers-color-scheme: dark)").matches){document.documentElement.setAttribute("data-theme","dark");return;}document.documentElement.setAttribute("data-theme","light");}catch(e){document.documentElement.setAttribute("data-theme","light");}})();</script>
+<script>document.documentElement.classList.add("js")</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400&display=optional" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400&display=optional"></noscript>
+<link rel="preload" href="/assets/style.compact.css?v=86514990e7fc" as="style">
+<link rel="stylesheet" href="/assets/style.compact.css?v=86514990e7fc">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"ESP32 Engine","url":"https://esp32engine.com/","logo":"https://esp32engine.com/assets/images/og/esp32-engine-home.webp","sameAs":["https://github.com/abdulmubeen7876773-dotcom/esp32","https://www.youtube.com/@ESP32Engine","https://www.youtube.com/@ESP32EngineUrdu","https://www.youtube.com/@ESP32-ENGINE"],"contactPoint":{"@type":"ContactPoint","contactType":"customer support","url":"https://github.com/abdulmubeen7876773-dotcom/esp32/issues"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Lesson 08: Button Debouncing | ESP32 Engine Academy","description":"ESP32 Engine Academy Lesson 08: button debouncing with a millis() state machine on GPIO22 INPUT_PULLUP, contact bounce explained, DEBOUNCE_MS tuning and one press counts once.","url":"https://esp32engine.com/academy/course-1/lesson-08.html","isPartOf":{"@type":"WebSite","name":"ESP32 Engine","url":"https://esp32engine.com/"},"publisher":{"@type":"Organization","name":"ESP32 Engine","url":"https://esp32engine.com/"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://esp32engine.com/"},{"@type":"ListItem","position":2,"name":"Lesson 08: Button Debouncing","item":"https://esp32engine.com/academy/course-1/lesson-08.html"}]}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Lesson 08: Button Debouncing","description":"ESP32 Engine Academy Lesson 08: button debouncing with a millis() state machine on GPIO22 INPUT_PULLUP, contact bounce explained, DEBOUNCE_MS tuning and one press counts once.","url":"https://esp32engine.com/academy/course-1/lesson-08.html","learningResourceType":"Video lesson","educationalLevel":"Beginner","inLanguage":"en","isAccessibleForFree":true,"provider":{"@type":"Organization","name":"ESP32 Engine","url":"https://esp32engine.com/"},"isPartOf":{"@type":"Course","name":"Course 1 — ESP32 Fundamentals","url":"https://esp32engine.com/academy.html"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"VideoObject","name":"Lesson 08: Button Debouncing","description":"ESP32 Engine Academy Lesson 08: button debouncing with a millis() state machine on GPIO22 INPUT_PULLUP, contact bounce explained, DEBOUNCE_MS tuning and one press counts once.","thumbnailUrl":"https://i.ytimg.com/vi/zlXZtJtY0hw/hqdefault.jpg","uploadDate":"2026-12-27","embedUrl":"https://www.youtube-nocookie.com/embed/zlXZtJtY0hw","contentUrl":"https://www.youtube.com/watch?v=zlXZtJtY0hw","publisher":{"@type":"Organization","name":"ESP32 Engine","url":"https://esp32engine.com/"}}</script>
+</head>
+<body class="academy-page">
+<main>
+<div class="site-nav-sticky">
+<header class="site-header"><div class="wrap header-inner">
+  <a class="site-logo" href="/"><img class="site-logo-img" src="/assets/visuals/brand/esp32engine-logo-header.webp" alt="ESP32 Engine" width="132" height="56" decoding="async" fetchpriority="low"></a>
+  <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+  <nav class="top-nav" aria-label="Main">
+    <a href="/">Home</a><a href="/guides.html">Guides</a><a href="/projects.html">Projects</a><a href="/components.html">Components</a><a href="/learning.html">Learning</a><a href="/academy.html" class="active">Academy</a>
+  </nav>
+  <form class="header-search" action="/search.html" method="get" role="search">
+    <label class="visually-hidden" for="header-search-input">Search projects, guides, components</label>
+    <input id="header-search-input" name="q" type="search" placeholder="Search projects, guides, components..." autocomplete="off" aria-label="Search projects, guides and components">
+    <button type="submit" aria-label="Search"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3-3" stroke-linecap="round"/></svg></button>
+  </form>
+  <div class="header-actions">
+    <button type="button" class="icon-btn theme-toggle" id="theme-toggle" aria-label="Switch to dark mode"><span class="theme-icon theme-icon-moon" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="theme-icon theme-icon-sun" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" stroke-linecap="round"/></svg></span></button>
+    <button type="button" class="icon-btn" id="search-open" aria-label="Search"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3-3" stroke-linecap="round"/></svg></button>
+    <a class="icon-btn" href="https://github.com/abdulmubeen7876773-dotcom/esp32" rel="noopener noreferrer" target="_blank" aria-label="GitHub"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg></a>
+    <a class="icon-btn" href="https://www.youtube.com/@ESP32Engine" rel="noopener noreferrer" target="_blank" aria-label="YouTube — Academy English (@ESP32Engine)"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
+  </div>
+</div></header>
+<div class="nav-spotlight" aria-label="New and popular content">
+  <div class="wrap nav-spotlight-scroll">
+    <div class="nav-spotlight-inner">
+    <span class="nav-spotlight-label">Explore</span>
+    <a class="nav-spotlight-link" href="/components/bme280.html">BME280 Sensor</a><a class="nav-spotlight-link" href="/projects/esp32-line-following-robot.html">Line Following Robot</a><a class="nav-spotlight-link nav-spotlight-badge" href="/projects.html">51 Projects</a>
+    </div>
+  </div>
+</div>
+</div>
+<div class="search-overlay" id="search-overlay" hidden inert>
+  <div class="search-overlay-backdrop" data-close-search></div>
+  <div class="search-overlay-panel" role="dialog" aria-label="Search everything">
+    <form class="search-overlay-form" id="global-search-form" action="/search.html" method="get">
+      <label class="visually-hidden" for="global-search">Search</label>
+      <input id="global-search" name="q" type="search" placeholder="Search components, projects, guides…" autocomplete="off" aria-label="Search components, projects and guides">
+      <button type="submit" class="btn btn-primary">Search</button>
+      <button type="button" class="search-close" data-close-search aria-label="Close search">×</button>
+    </form>
+    <div class="search-results" id="search-results-live" hidden></div>
+  </div>
+</div>
+<section class="section-block wrap page-head static-page">
+  <nav class="breadcrumb" aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/academy.html">Academy</a></li><li aria-current="page">Course 1 Lesson 08</li></ol></nav>
+  <section class="premium-page-hero"><div class="premium-page-copy"><p class="section-eyebrow">ESP32 Engine Academy · Course 1 · Lesson 08</p><h1>ESP32 Button Debouncing — One Press Counts Once</h1><p class="section-sub">You press once, but your counter jumps by five. That is contact bounce: the metal contacts inside the button literally bounce for a few milliseconds, and your fast ESP32 counts every flip. We watch the bounce in Serial Monitor, see why delay() debouncing freezes your whole program, and build the proper millis() state machine that accepts a press only after 40 ms of quiet.</p><p><label><input type="checkbox" data-lesson-done="8"> Mark lesson done</label> · <a href="/academy.html#lesson-8">Course 1 hub & progress</a></p></div>
+  <div class="premium-page-visual"><img src="/assets/images/generated/guides/debouncing-buttons-640.webp" srcset="/assets/images/generated/guides/debouncing-buttons-480.webp 480w, /assets/images/generated/guides/debouncing-buttons-640.webp 640w, /assets/images/generated/guides/debouncing-buttons-1024.webp 1024w" sizes="(max-width:640px) 100vw, 50vw" alt="Button Debouncing — ESP32 Engine Academy Lesson 08" width="640" height="360" loading="eager" decoding="async" style="width:100%;height:100%;min-height:300px;object-fit:cover;display:block;"></div></section>
+  <section><h2>Watch the lesson (12:02)</h2><div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:14px;"><iframe src="https://www.youtube-nocookie.com/embed/zlXZtJtY0hw" title="ESP32 Button Debouncing — One Press Counts Once with millis()" loading="lazy" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0;"></iframe></div>
+  <h2>What you will learn</h2><ul><li>Explain contact bounce: one press, many flips for roughly 1–20 ms, on press and release</li><li>Why delay() debouncing blocks the whole loop and hurts real projects</li><li>Build the millis() state machine: lastReading, stableState and lastChangeTime</li><li>Tune DEBOUNCE_MS (test 10/30/50/120 ms) and tell edge detection from level detection</li></ul>
+  <h2>Hardware for this lesson</h2><ul><li>ESP32-WROOM-32 DevKit V1 (30-pin)</li><li>Push button on GPIO22 to GND, INPUT_PULLUP (released HIGH, pressed LOW)</li><li>LED on GPIO2 with 220Ω resistor</li><li>Breadboard and jumper wires</li></ul><p>Every Academy lesson uses the ESP32-WROOM-32 on a 30-pin DevKit V1 (antenna top, USB bottom) at 3.3V logic. Unplug USB before wiring and never connect 5V to a GPIO pin. The written guide uses GPIO27; this lesson keeps GPIO22 for continuity with Lessons 05–07 — the method is identical.</p>
+  <h2>Chapters</h2><ol><li><a href="https://www.youtube.com/watch?v=zlXZtJtY0hw&t=0s" target="_blank" rel="noopener noreferrer">00:00 One Press Counts Five — The Hook</a></li><li><a href="https://www.youtube.com/watch?v=zlXZtJtY0hw&t=18s" target="_blank" rel="noopener noreferrer">00:18 Where We Are in Course 1</a></li><li><a href="https://www.youtube.com/watch?v=zlXZtJtY0hw&t=39s" target="_blank" rel="noopener noreferrer">00:39 What You Need</a></li><li><a href="https://www.youtube.com/watch?v=zlXZtJtY0hw&t=63s" target="_blank" rel="noopener noreferrer">01:03 One Press, Many Flips</a></li><li><a href="https://www.youtube.com/watch?v=zlXZtJtY0hw&t=88s" target="_blank" rel="noopener noreferrer">01:28 Why Metal Contacts Bounce</a></li><li><a href="https://www.youtube.com/watch?v=zlXZtJtY0hw&t=112s" target="_blank" rel="noopener noreferrer">01:52 Release Bounces Too</a></li><li><a href="https://www.youtube.com/watch?v=zlXZtJtY0hw&t=129s" target="_blank" rel="noopener noreferrer">02:09 See It: Raw Transitions in Serial</a></li><li><a href="https://www.youtube.com/watch?v=zlXZtJtY0hw&t=155s" target="_blank" rel="noopener noreferrer">02:35 Reading the Evidence</a></li><li><a href="https://www.youtube.com/watch?v=zlXZtJtY0hw&t=178s" target="_blank" rel="noopener noreferrer">02:58 Why delay() Debounce Is Bad</a></li><li><a href="https://www.youtube.com/watch?v=zlXZtJtY0hw&t=199s" target="_blank" rel="noopener noreferrer">03:19 Blocking Hurts Your Project</a></li><li><a href="https://www.youtube.com/watch?v=zlXZtJtY0hw&t=215s" target="_blank" rel="noopener noreferrer">03:35 The millis() Idea</a></li><li><a href="https://www.youtube.com/watch?v=zlXZtJtY0hw&t=239s" target="_blank" rel="noopener noreferrer">03:59 Three Variables: The State Machine</a></li><li><a href="https://www.youtube.com/watch?v=zlXZtJtY0hw&t=265s" target="_blank" rel="noopener noreferrer">04:25 The Acceptance Rule</a></li><li><a href="https://www.youtube.com/watch?v=zlXZtJtY0hw&t=292s" target="_blank" rel="noopener noreferrer">04:52 Same Wiring as Lesson 05</a></li><li><a href="https://www.youtube.com/watch?v=zlXZtJtY0hw&t=315s" target="_blank" rel="noopener noreferrer">05:15 The Complete Sketch</a></li><li><a href="https://www.youtube.com/watch?v=zlXZtJtY0hw&t=330s" target="_blank" rel="noopener noreferrer">05:30 Pins and the Debounce Window</a></li><li><a href="https://www.youtube.com/watch?v=zlXZtJtY0hw&t=352s" target="_blank" rel="noopener noreferrer">05:52 State Variables</a></li><li><a href="https://www.youtube.com/watch?v=zlXZtJtY0hw&t=373s" target="_blank" rel="noopener noreferrer">06:13 setup() — INPUT_PULLUP</a></li><li><a href="https://www.youtube.com/watch?v=zlXZtJtY0hw&t=393s" target="_blank" rel="noopener noreferrer">06:33 Any Flip Restarts the Timer</a></li><li><a href="https://www.youtube.com/watch?v=zlXZtJtY0hw&t=415s" target="_blank" rel="noopener noreferrer">06:55 Accepting a Stable State</a></li><li><a href="https://www.youtube.com/watch?v=zlXZtJtY0hw&t=433s" target="_blank" rel="noopener noreferrer">07:13 Counting the Press</a></li><li><a href="https://www.youtube.com/watch?v=zlXZtJtY0hw&t=450s" target="_blank" rel="noopener noreferrer">07:30 Proof: One Press, One Count</a></li><li><a href="https://www.youtube.com/watch?v=zlXZtJtY0hw&t=474s" target="_blank" rel="noopener noreferrer">07:54 Choosing DEBOUNCE_MS (10/30/50/120)</a></li><li><a href="https://www.youtube.com/watch?v=zlXZtJtY0hw&t=500s" target="_blank" rel="noopener noreferrer">08:20 Edge vs Level</a></li><li><a href="https://www.youtube.com/watch?v=zlXZtJtY0hw&t=525s" target="_blank" rel="noopener noreferrer">08:45 Long-Press Preview</a></li><li><a href="https://www.youtube.com/watch?v=zlXZtJtY0hw&t=545s" target="_blank" rel="noopener noreferrer">09:05 Hardware Debounce: RC and Schmitt</a></li><li><a href="https://www.youtube.com/watch?v=zlXZtJtY0hw&t=565s" target="_blank" rel="noopener noreferrer">09:25 Common Mistakes</a></li><li><a href="https://www.youtube.com/watch?v=zlXZtJtY0hw&t=591s" target="_blank" rel="noopener noreferrer">09:51 Subtle Mistakes</a></li><li><a href="https://www.youtube.com/watch?v=zlXZtJtY0hw&t=617s" target="_blank" rel="noopener noreferrer">10:17 Safety First</a></li><li><a href="https://www.youtube.com/watch?v=zlXZtJtY0hw&t=642s" target="_blank" rel="noopener noreferrer">10:42 Recap</a></li><li><a href="https://www.youtube.com/watch?v=zlXZtJtY0hw&t=666s" target="_blank" rel="noopener noreferrer">11:06 Assignment — Break It, Then Tune It</a></li><li><a href="https://www.youtube.com/watch?v=zlXZtJtY0hw&t=693s" target="_blank" rel="noopener noreferrer">11:33 Next: Lesson 09 Multiple Buttons</a></li></ol>
+  <h2>Step summary</h2><ol><li>First print every raw transition with no debounce and count how many flips one press makes on your button.</li><li>Run the millis() sketch: any flip restarts the timer, and a new state is accepted only after 40 ms of quiet.</li><li>Confirm 10 presses give a count of 10, then test DEBOUNCE_MS at 10, 30, 50 and 120 ms to find the smallest value that never double-counts.</li></ol>
+  <h2>Sketch</h2><p>Full runnable sketch, also on GitHub: <a href="https://github.com/abdulmubeen7876773-dotcom/esp32/tree/main/examples/lesson08-debouncing" target="_blank" rel="noopener noreferrer">examples/lesson08-debouncing</a>. Written companion guide: <a href="/guides/debouncing-buttons.html">Debouncing Buttons guide</a>.</p><pre class="lm-code">// ESP32 Engine Academy — Lesson 08: Button Debouncing
+  // Guide: https://esp32engine.com/guides/debouncing-buttons.html
+  // Video: https://www.youtube.com/watch?v=zlXZtJtY0hw
+  // Wiring (unplug USB before wiring):
+  //   Button: GPIO22 -&gt; button -&gt; GND, INPUT_PULLUP
+  //           (released = HIGH, pressed = LOW)
+  //   LED:    GPIO2 -&gt; 220 ohm resistor -&gt; LED anode, cathode -&gt; GND
+  // Contact bounce flips the reading for a few milliseconds on every
+  // press and release. This sketch accepts a new state only after
+  // DEBOUNCE_MS of quiet, without ever blocking the loop with delay().
+
+  #include &lt;Arduino.h&gt;
+
+  const int BUTTON_PIN = 22;
+  const int LED_PIN = 2;
+  const unsigned long DEBOUNCE_MS = 40;
+
+  int lastReading = HIGH;
+  int stableState = HIGH;
+  unsigned long lastChangeTime = 0;
+  int pressCount = 0;
+  bool ledOn = false;
+
+  void setup() {
+    Serial.begin(115200);
+    pinMode(BUTTON_PIN, INPUT_PULLUP);
+    pinMode(LED_PIN, OUTPUT);
+    digitalWrite(LED_PIN, LOW);
+    Serial.println(&quot;Debounce ready&quot;);
+  }
+
+  void loop() {
+    int reading = digitalRead(BUTTON_PIN);
+    if (reading != lastReading) {
+      lastChangeTime = millis();
+      lastReading = reading;
+    }
+    if (millis() - lastChangeTime &gt;= DEBOUNCE_MS &amp;&amp; reading != stableState) {
+      stableState = reading;
+      if (stableState == LOW) {
+        pressCount++;
+        ledOn = !ledOn;
+        digitalWrite(LED_PIN, ledOn ? HIGH : LOW);
+        Serial.print(&quot;Press count: &quot;);
+        Serial.println(pressCount);
+      } else {
+        Serial.println(&quot;Released&quot;);
+      }
+    }
+  }
+  </pre>
+  <h2>Common mistakes</h2><ul><li>Debouncing with delay() after every read — the whole program freezes while it waits</li><li>A debounce window so long (120 ms+) that fast real presses get swallowed</li><li>Counting the level instead of the edge, so holding the button counts again and again</li></ul>
+  <h2>Assignment</h2><p>Run the raw transition log and count the flips from one press, then run button_debounce.ino and confirm 10 presses = count 10. Test DEBOUNCE_MS at 10/30/50/120 ms and note the smallest value that never double-counts.</p>
+  <h2>Quick quiz</h2><details><summary>Why does one press count five times without debouncing?</summary><p>The metal contacts bounce for a few milliseconds, flipping the reading repeatedly, and the ESP32 is fast enough to count every flip.</p></details><details><summary>What do lastReading, stableState and lastChangeTime each track?</summary><p>The latest raw reading, the last accepted (debounced) state, and when the raw reading last changed.</p></details><details><summary>Why is millis() debouncing better than delay()?</summary><p>The loop never blocks, so the ESP32 can keep doing other work while waiting for the button to settle.</p></details>
+
+  <h2>Keep going</h2><p><a class="btn btn-secondary" href="/academy/course-1/lesson-07.html">← Lesson 07: Pull-Up vs Pull-Down Resistors</a> <span>Next: Lesson 09 Multiple Buttons &amp; State Detection (coming soon) · <a href="/academy.html">Back to Academy hub</a></span></p></section>
+  <script>(function(){var key="esp32-academy-course1-done";try{localStorage.setItem("esp32-academy-last-lesson",JSON.stringify("8"))}catch(e){}var done=[];try{done=JSON.parse(localStorage.getItem(key)||"[]")}catch(e){}document.querySelectorAll("[data-lesson-done]").forEach(function(b){b.checked=done.indexOf(b.getAttribute("data-lesson-done"))>=0;b.addEventListener("change",function(){var v=b.getAttribute("data-lesson-done");done=done.filter(function(x){return x!==v});if(b.checked)done.push(v);try{localStorage.setItem(key,JSON.stringify(done))}catch(e){}})});})();</script>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div class="footer-brand">
+      <strong>ESP32 Engine</strong>
+      <p class="footer-tagline">Learn · Build · Explore</p>
+      <p>The world's friendliest ESP32 learning platform — built for students, trusted by parents, loved by makers.</p>
+      <div class="footer-social">
+        <a href="https://github.com/abdulmubeen7876773-dotcom/esp32" rel="noopener noreferrer" target="_blank" aria-label="GitHub"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg></a>
+        <a href="https://www.youtube.com/@ESP32Engine" rel="noopener noreferrer" target="_blank" aria-label="YouTube — Academy English (@ESP32Engine)"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg></a>
+      </div>
+    </div>
+    <div class="footer-col"><p class="footer-col-title">Learn</p><a href="/academy.html">Academy</a><a href="/learning.html">Learn ESP32 Roadmap</a><a href="/guides.html">Guides</a><a href="/components.html">Components</a><a href="/projects.html">Projects</a><a href="/category/">Project Categories</a></div>
+    <div class="footer-col"><p class="footer-col-title">Resources</p><a href="/parents.html">For Parents</a><a href="/teachers.html">For Teachers</a><a href="/downloads.html">Learning Resources</a><a href="/tools.html">Tools</a><a href="/testing-methodology.html">Testing Methodology</a><a href="/news.html">News &amp; Updates</a></div>
+    <div class="footer-col"><p class="footer-col-title">YouTube Channels</p><a href="https://www.youtube.com/@ESP32Engine" rel="noopener noreferrer" target="_blank">Academy English (@ESP32Engine)</a><a href="https://www.youtube.com/@ESP32EngineUrdu" rel="noopener noreferrer" target="_blank">Academy Urdu (@ESP32EngineUrdu)</a><a href="https://www.youtube.com/@ESP32-ENGINE" rel="noopener noreferrer" target="_blank">Reference Guides (@ESP32-ENGINE)</a></div>
+    <div class="footer-col"><p class="footer-col-title">Company</p><a href="/about.html">About</a><a href="/author.html">Author</a><a href="/editorial-policy.html">Editorial Policy</a><a href="/contact.html">Contact</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/disclaimer.html">Disclaimer</a></div>
+  </div>
+  <div class="wrap footer-bottom"><button type="button" class="btn btn-secondary" data-cookie-settings>Analytics choices</button><button type="button" class="btn btn-secondary" data-ad-privacy hidden style="display:none">Privacy and cookie settings (ads)</button><p>© 2026 ESP32 Engine. All rights reserved.</p></div>
+</footer>
+<script src="/search.js?v=20261225-search-filters" defer></script>
+<script src="/ui.js?v=20261102-layout-batching" defer></script>
+</body>
+</html>
