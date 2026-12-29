@@ -58,7 +58,8 @@ STATIC_PAGES = [
     ("academy/course-1/lesson-05.html", "monthly", "0.85"),
     ("academy/course-1/lesson-06.html", "monthly", "0.85"),
     ("academy/course-1/lesson-07.html", "monthly", "0.85"),
-    ("academy/course-1/lesson-08.html", "monthly", "0.85"),  # Academy Course 1 published lessons
+    ("academy/course-1/lesson-08.html", "monthly", "0.85"),
+    ("academy/course-1/lesson-09.html", "monthly", "0.85"),  # Academy Course 1 published lessons
     ("news.html", "weekly", "0.6"),
     ("about.html", "monthly", "0.5"),
     ("author.html", "monthly", "0.5"),

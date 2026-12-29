@@ -16,6 +16,8 @@ not 5 V tolerant).
 | [lesson06-digital-inputs](lesson06-digital-inputs/) | 06 — Digital Inputs & Floating Pins | [Written guide](https://esp32engine.com/guides/digital-inputs-floating-pins.html) | [YouTube](https://www.youtube.com/watch?v=BgzWPt1XU7Y) |
 | [lesson07-pull-resistors](lesson07-pull-resistors/) | 07 — Pull-Up vs Pull-Down Resistors | [Written guide](https://esp32engine.com/guides/pull-up-vs-pull-down-resistors.html) | [YouTube](https://www.youtube.com/watch?v=gR8h6l4hJoI) |
 | [lesson08-debouncing](lesson08-debouncing/) | 08 — Button Debouncing | [Written guide](https://esp32engine.com/guides/debouncing-buttons.html) | [YouTube](https://www.youtube.com/watch?v=zlXZtJtY0hw) |
+| [lesson09-multiple-buttons](lesson09-multiple-buttons/) | 09 — Multiple Buttons & State Detection | [Written guide](https://esp32engine.com/guides/multiple-buttons-state-detection.html) | [YouTube](https://www.youtube.com/watch?v=-JzVe5wJ2sk) |
+| [lesson05-urdu](lesson05-urdu/) | 05 Urdu — Button Se LED Control | [Written guide](https://esp32engine.com/guides/button-led-control.html) | [YouTube Urdu](https://www.youtube.com/watch?v=iSzSX1UYsiQ) |
 
 Free browser tools: [interactive pinout tool](https://esp32engine.com/tools/esp32-pinout-tool.html) ·
 [ADC calculator](https://esp32engine.com/tools/esp32-adc-calculator.html) ·
