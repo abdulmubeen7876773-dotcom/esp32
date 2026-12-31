@@ -12,7 +12,7 @@ lead: Use millis() to schedule two ESP32 Serial messages while accepting command
 proficiency_level: Beginner
 reading_time: Learning reference
 date_published: '2026-10-30'
-date_modified: '2026-10-30'
+date_modified: '2026-12-31'
 primary_keyword: ESP32 millis() vs delay()
 keywords: 'ESP32 millis() vs delay(): Non-Blocking Timing for Beginners'
 learning_resource_type: Guide
@@ -102,6 +102,18 @@ sections:
     Then inspect your Blink sketch and identify the output state and timestamp needed to replace its long waits.
     Keep its original wiring and safety assumptions. Running the example on your board is your own verification
     step.'
+- id: real-project-pattern
+  heading: 'The pattern in a real project: blink, button, sensor together'
+  text: 'Imagine a project that blinks an LED every 500 ms, reads a button, and prints a sensor value once a second. Written with delay(), the button is only checked when the current wait finishes, so short presses disappear and the sensor print drifts. Written with millis() timestamps, each job keeps its own last-run time and the loop checks all three on every pass, so the button feels instant while the LED and sensor keep their own rhythms.
+
+
+    The discipline is simple: never wait inside loop(). Record when something last happened, compare with now, act only when the interval has passed, and return immediately. Once that habit forms, adding a fourth job is adding one more timestamp and one more comparison, not rewriting the sketch around a new chain of delays.'
+- id: common-mistakes
+  heading: 'Three millis() mistakes beginners make'
+  text: 'The first is storing the timestamp in a signed or 16-bit variable. millis() returns an unsigned long; squeezing it into an int breaks the subtraction long before the counter itself rolls over. The second is comparing with addition, writing now >= last + interval, which fails at rollover; the subtraction form, now - last >= interval, stays correct across the wrap.
+
+
+    The third is resetting the timestamp to now after a long blocking job elsewhere in the loop, which silently stretches every interval. If timing must stay steady, advance the schedule by the interval instead of snapping to now, and keep every job in the loop short so the checks themselves run often.'
 - id: back-to-roadmap
   heading: Continue your learning path
   html: <p><a href="/learning.html#programming">Back to this Learning path</a> · <a href="/learning.html">See the
