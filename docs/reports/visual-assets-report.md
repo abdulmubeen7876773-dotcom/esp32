@@ -1,6 +1,6 @@
 # Visual Assets Report
 
-Generated: 2027-01-01T17:38:22Z
+Generated: 2027-01-01T17:42:00Z
 
 Manifest: [assets/visuals/manifest.json](../../assets/visuals/manifest.json)
 
@@ -8,11 +8,11 @@ Run `py tools/validate_visual_assets.py` to refresh this report.
 
 ## Summary
 
-- Total assets required: **1227**
-- Completed: **802**
+- Total assets required: **1235**
+- Completed: **810**
 - Missing: **0**
 - Placeholder: **425**
-- Completion: **65.4%**
+- Completion: **65.6%**
 
 ## By type
 
@@ -26,7 +26,7 @@ Run `py tools/validate_visual_assets.py` to refresh this report.
 | guide_output | 15 | 0 | 0 | 15 |
 | icon | 16 | 0 | 0 | 16 |
 | project_hero | 77 | 26 | 0 | 51 |
-| project_illustration | 374 | 323 | 0 | 51 |
+| project_illustration | 382 | 331 | 0 | 51 |
 | project_output | 51 | 0 | 0 | 51 |
 | project_wiring | 52 | 44 | 0 | 8 |
 | wiring_diagram | 16 | 16 | 0 | 0 |
