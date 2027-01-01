@@ -6,6 +6,7 @@ import re
 
 from cms_loader import load_home, load_home_recommendations, load_site_settings
 from project_icons import pick_icon, thumb_class, featured_cat_bar
+from responsive_images import responsive_attributes
 from project_text import card_description, project_meta_description, project_title
 from site_counts import site_counts
 
@@ -295,7 +296,7 @@ def card_media_html(
     if featured_image and not str(featured_image).startswith("TODO"):
         return (
             f'<div class="card-media card-media--has-image">'
-            f'<img class="card-media-img" src="{esc(featured_image)}" alt="{esc(alt)}" width="{width}" height="{height}" loading="lazy" decoding="async" '
+            f'<img class="card-media-img" src="{esc(featured_image)}"{responsive_attributes(featured_image, "(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 400px")} alt="{esc(alt)}" width="{width}" height="{height}" loading="lazy" decoding="async" '
             f'onerror="this.closest(&#39;.card-media&#39;).classList.add(&#39;is-fallback&#39;)">'
             f'<div class="card-media-fallback {tc}">{icon}</div>'
             f"</div>"
